@@ -340,11 +340,12 @@ def theme_page(p: Palette, toml_text: str, files: dict, wall_name: str | None, b
                 f'<label>Its address <input class="field" data-webapp-address type="text" inputmode="url" '
                 f'autocomplete="off" spellcheck="false" placeholder="mail.example.com"></label>'
                 f'<p class="webapp-msg" data-webapp-msg role="status"></p></div>')
-        acts = ('<button type="button" class="button" data-webapp="download">Download</button>'
+        acts = ('<button type="button" class="button" data-webapp="install">Install</button>'
+                '<button type="button" class="button ghost" data-webapp="download">Download</button>'
                 '<button type="button" class="button ghost" data-webapp="copy">Copy</button>')
-        cards.append(("Web apps", f"Run {names} yourself? Type its address for a userscript in these colours. "
-                      "The address stays in your browser. Install Tampermonkey, then Create a new script, "
-                      "paste, and Save; or open the downloaded file.", form, acts))
+        cards.append(("Web apps", f"Run {names} yourself? Type its address for a userscript in these colours, "
+                      "then Install in Tampermonkey. Where that can't work: Copy, then Tampermonkey › "
+                      "Create a new script, paste, Save.", form, acts))
     cards_html = "".join(
         f'<div class="panel"><h3>{e(t)}</h3><p>{e(how)}</p>{block}<div class="actions">{acts}</div></div>'
         for t, how, block, acts in cards)

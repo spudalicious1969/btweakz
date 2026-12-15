@@ -27,7 +27,10 @@ writes a static site into OUT (emptying it first). Not part of the packages.
   `btweakz/webapps.py`) is baked per theme as `t/<slug>/webapp-<id>.txt` with the blank kept
   (`.txt`, so Tampermonkey doesn't offer the unfilled one). `static/webapp.js` fetches it, fills in
   the reader's address in their browser (the same rules as `webapps.normalise()`), and gives it
-  as a download or on the clipboard. No address leaves the page. Measured 2026-12-15 on all 17
+  as a download or on the clipboard; those never send the address anywhere. **Install** links
+  to the gallery server instead (`/api/webapp/<slug>/<app>/<addresses, base64url>/<name>.user.js`,
+  Brent's `gallery-server/share.py`), which fills it in so Tampermonkey's own Install page opens;
+  it keeps nothing, and the vhost leaves that path out of the access log. Measured 2026-12-15 on all 17
   pages: the card's text ≥ 4.8:1, the field's border ≥ 4.4:1 (a dimmed placeholder fell to 3.4,
   so it's full colour, italic).
 - **Userscripts share one `@name` per site across themes**, so installing another theme's script

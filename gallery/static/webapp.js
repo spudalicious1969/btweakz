@@ -1,6 +1,9 @@
 // The Web apps card: a userscript for an app the reader runs at their own address.
-// The page fetches this theme's baked script (its @match line a blank), fills in the address
-// here in the browser and hands it over as a download or on the clipboard. Nothing is sent.
+// Install links to the gallery server (/api/webapp/…/name.user.js, the address base64url in the
+// path), which fills the address in; Tampermonkey takes over any link ending .user.js and shows
+// its own Install page. The server keeps nothing and Apache doesn't log that path.
+// Download and Copy do it all here in the browser instead (the page fetches this theme's baked
+// script, its @match line a blank), for a computer where Install can't work. Nothing is sent.
 // External on purpose: the site's Content-Security-Policy allows no inline script.
 // The address rules match btweakz/webapps.py's normalise().
 (function () {
@@ -48,10 +51,16 @@
     var where;
     msg.textContent = "";
     try { where = addresses(input.value); } catch (e) { msg.textContent = e.message; input.focus(); return; }
+    var slug = box.getAttribute("data-slug"), file = "btweakz-" + slug + "-" + opt.value + ".user.js";
+    if (btn.getAttribute("data-webapp") === "install") {
+      var blob = btoa(where.join("\n")).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      window.open("/api/webapp/" + slug + "/" + opt.value + "/" + blob + "/" + file, "_blank", "noopener");
+      msg.textContent = "Tampermonkey opens its Install page in a new tab. No Tampermonkey? Install it first, then try again.";
+      return;
+    }
     var lines = where.map(function (a) { return "// @match        " + a + "/*"; }).join("\n");
     template(opt.getAttribute("data-src")).then(function (text) {
       var script = text.replace(BLANK, function () { return lines; });
-      var file = "btweakz-" + box.getAttribute("data-slug") + "-" + opt.value + ".user.js";
       if (btn.getAttribute("data-webapp") === "copy") {
         return navigator.clipboard.writeText(script).then(function () {
           msg.textContent = "Copied. In Tampermonkey: Create a new script, select everything, paste, Save.";
@@ -66,10 +75,10 @@
     }).catch(function (e) { msg.textContent = e.message; });
   });
 
-  // Enter in the address box downloads.
+  // Enter in the address box installs.
   document.addEventListener("keydown", function (ev) {
     if (ev.key !== "Enter" || !ev.target.matches("[data-webapp-address]")) return;
-    var b = ev.target.closest(".panel").querySelector('[data-webapp="download"]');
+    var b = ev.target.closest(".panel").querySelector('[data-webapp="install"]');
     if (b) b.click();
   });
 })();
