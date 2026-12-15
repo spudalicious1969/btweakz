@@ -4,7 +4,7 @@
 once: GNOME's accent colour, the menus, the login screen, your folder icons, the wallpaper, and
 your terminal apps.
 
-![The Btweakz window: a gallery of themes, with Winter Fox selected and its wallpaper beside it](docs/screenshot.png)
+![The Btweakz window wearing Winter Fox: a gallery of themes with their own wallpapers, Winter Fox selected, its preview, Edit colours and its wallpaper beside it](docs/screenshot.png)
 
 Nearly 700 themes come with it, and 17 of them bring their own wallpaper. You can also drop in
 a picture you love: Btweakz shows the themes that match it, or lets you build a new one by
