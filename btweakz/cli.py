@@ -368,7 +368,7 @@ def cmd_gui(args):
         print("The GUI needs GTK4 and libadwaita for the system python:\n"
               "  sudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1")
         sys.exit(1)
-    os.execve(python, [python, "-m", "btweakz.gui"], {**os.environ, "PYTHONPATH": str(root)})
+    os.execve(python, [python, "-P", "-m", "btweakz.gui"], {**os.environ, "PYTHONPATH": str(root)})
 
 
 def cmd_match(args):

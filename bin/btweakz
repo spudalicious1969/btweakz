@@ -10,4 +10,5 @@ else
     export PYTHONPATH="${ROOT}${PYTHONPATH:+:$PYTHONPATH}"
 fi
 
-exec "$PY" -m btweakz "$@"
+# -P: never import a btweakz/ folder that happens to sit in the current directory.
+exec "$PY" -P -m btweakz "$@"
