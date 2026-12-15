@@ -202,11 +202,10 @@ def apply(palette: Palette, dry_run: bool = False) -> dict:
     match = sites()
     from .. import webapps
     where = webapps.addresses()
-    scripts, waiting = {}, []
+    scripts = {}
     for s in webapps.scripts():
         text = webapps.render(s, s.path.read_text(), where.get(s.id, []))
         if text is None:            # a web app with no address yet: nothing to write
-            waiting.append(s)
             continue
         scripts[s.out.name] = text.replace(PLACEHOLDER, str(PALETTE_JS)).replace(WALLPAPER_PLACEHOLDER, str(WALLPAPER_JS))
     if match:
@@ -221,11 +220,12 @@ def apply(palette: Palette, dry_run: bool = False) -> dict:
         except Exception as e:  # a bad picture must not cost the colours
             WALLPAPER_JS.write_text(f"// wallpaper failed: {e}\nvar BTWEAKZ_WALLPAPER = null;\n")
     changed = [OUT_DIR / n for n, text in scripts.items() if _write_if_changed(OUT_DIR / n, text, dry_run)]
-    # An address taken away takes its script with it (only ever one Btweakz wrote).
+    # A script Btweakz wrote that has nothing to be any more (its address taken away, its template
+    # deleted, the site list emptied) goes too.
     if not dry_run:
-        for s in waiting:
-            if s.out.exists() and s.out.read_text().startswith("// ==UserScript=="):
-                s.out.unlink()
+        for f in OUT_DIR.glob("btweakz-*.user.js"):
+            if f.name not in scripts and f.read_text().startswith("// ==UserScript=="):
+                f.unlink()
     wrote = [str(PALETTE_JS), str(WALLPAPER_JS)] + [str(c) for c in changed]
     what = f"{len(scripts)} userscript(s) wear {palette.slug}"
     if dry_run:

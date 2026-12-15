@@ -334,7 +334,8 @@ def theme_page(p: Palette, toml_text: str, files: dict, wall_name: str | None, b
     if files.get("webapps"):
         opts = "".join(f'<option value="{e(s.id)}" data-src="{e(src)}">{e(s.name)}</option>'
                        for s, src in files["webapps"])
-        names = " or ".join(s.name for s, _ in files["webapps"])
+        n = [s.name for s, _ in files["webapps"]]
+        names = n[0] if len(n) == 1 else ", ".join(n[:-1]) + " or " + n[-1]
         form = (f'<div class="webapp" data-slug="{e(p.slug)}">'
                 f'<label>App <select class="field" data-webapp-app>{opts}</select></label>'
                 f'<label>Its address <input class="field" data-webapp-address type="text" inputmode="url" '

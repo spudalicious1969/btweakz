@@ -126,7 +126,7 @@ but each of these adds to the effect if you use it:
 | **Editors** | **VS Code** (installs and picks a theme called *Btweakz*), **MarkText** |
 | **Chrome / Chromium** | a theme in `~/.config/btweakz/chrome-theme/`: load it once (see below) |
 | **Reddit** | through a userscript (see below) |
-| **Web apps you run yourself** | **Nexterm** and **Cypht**, at your own address, through userscripts (see below) |
+| **Web apps** | **Element**, **Nexterm** and **Cypht**, at your own address (Element on app.element.io too), through userscripts (see below) |
 | **Your own websites** | if you run sites of your own, they can follow your theme too ([docs/websites.md](docs/websites.md)) |
 
 ### Getting the apps
@@ -168,13 +168,13 @@ to the other computer, then in VS Code: **Extensions** → **⋯** → **Install
 ### Reddit and web apps
 
 Btweakz writes userscripts that paint websites in your theme: Reddit, and web apps people run at
-their own address (**Nexterm**, the web terminal, and **Cypht**, the webmail). In Chrome or
-Chromium:
+their own address: **Element** (Matrix chat; `app.element.io` works too), **Nexterm** (the web
+terminal) and **Cypht** (webmail). In Chrome or Chromium:
 
 1. Install the **Tampermonkey** extension from the Chrome Web Store.
 2. In `chrome://extensions`, open Tampermonkey's **Details** and switch on **Allow User Scripts**
    and **Allow access to file URLs**.
-3. In Btweakz, click **Apps…** and scroll to **Web apps**. For Nexterm or Cypht, type its
+3. In Btweakz, click **Apps…** and scroll to **Web apps**. For Element, Nexterm or Cypht, type its
    address (`mail.example.com`). Click **Add to browser**, then **Install** in the page that
    opens.
 

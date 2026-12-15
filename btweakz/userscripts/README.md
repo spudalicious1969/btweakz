@@ -9,7 +9,7 @@ one). Install the written copy by opening it as a `file://` URL in a browser wit
 Btweakz prints the path whenever a script changed and needs reinstalling. Browser setup (file
 access, Allow User Scripts) is in `docs/websites.md`.
 
-**Web apps** (apps people run at their own address: `nexterm.user.js`, `cypht.user.js`) have a
+**Web apps** (apps people run at their own address: `element.user.js`, `nexterm.user.js`, `cypht.user.js`) have a
 blank instead of a site: `// @match        __BTWEAKZ_MATCH__`. Such a script is written only once
 the user gives it an address (`~/.config/btweakz/web-apps.toml`, through the Apps page or
 `btweakz webapps set <id> <address>`), with one `@match` per address, and removed again if the
@@ -91,3 +91,20 @@ Your own Cypht (webmail) in this computer's theme.
 - Lines come from the foreground at low strength, never base02.
 - The style goes in at document-start (no flash) and moves to the end of the page once parsed,
   so it wins over a server-side theme with the same selectors.
+
+# element.user.js
+
+Element (Matrix chat) in this computer's theme, fonts and wallpaper: your own Element, or
+app.element.io.
+
+- **Element themes itself from its config**, so the script wraps the page's `fetch` (hence
+  `@sandbox raw`) and rewrites `config.json` / `config.<host>.json` on the way in: a custom theme
+  named `btweakz` built from the palette, `default_theme: custom-btweakz`, and
+  `use_system_theme: false` (Element otherwise follows the system's light/dark and ignores the
+  default). Only defaults: a theme picked in Settings › Appearance on that device still wins.
+- The login page's background is the theme's wallpaper (`wallpaper.js`, ~200 KB), or the
+  server's own when the theme has none. The gallery's copies carry no picture.
+- Compound (`--cpd-*`) tokens the custom theme can't reach go in a `<style>`; the body text is
+  the first of base05–07 that reads at 6:1 (Everforest's base05 is 3.7:1).
+- Proven 2026-12-15 on a stock app.element.io, logged out, with Cabin Glow: the ground, accent,
+  wallpaper and desktop font all took.
