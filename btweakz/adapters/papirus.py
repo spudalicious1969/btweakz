@@ -112,6 +112,38 @@ def _icon_theme() -> str:
     return "Papirus-Dark"
 
 
+def _active_icon_theme() -> str:
+    try:
+        return subprocess.run(
+            ["gsettings", "get", "org.gnome.desktop.interface", "icon-theme"],
+            capture_output=True, text=True, timeout=10,
+        ).stdout.strip().strip("'\"")
+    except Exception:
+        return ""
+
+
+def unseen(palette: Palette) -> str | None:
+    """The coloured folders only show in a Papirus icon theme, and nothing switches to one
+    (Ubuntu starts on Yaru; GNOME Settings has no icon-theme choice). If the folders can be
+    coloured but the desktop isn't showing Papirus, the Papirus to switch to for this theme
+    (Papirus-Dark for a dark one); else None. Never switched for the person (issue #2):
+    the app offers it, `btweakz report` lists it, apply says so."""
+    if not ICON_ROOT.is_dir() or not shutil.which("papirus-folders") or not shutil.which("gsettings"):
+        return None
+    now = _active_icon_theme()
+    if not now or now.startswith("Papirus"):
+        return None
+    from ..palette import hex_to_rgb as rgb
+    r, g, b = rgb(palette.colors["base00"])
+    return "Papirus-Dark" if (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 < 0.5 else "Papirus"
+
+
+def use(theme: str) -> None:
+    """Switch the desktop's icons to a Papirus flavour: the person's own setting, no password."""
+    subprocess.run(["gsettings", "set", "org.gnome.desktop.interface", "icon-theme", theme],
+                   check=True, timeout=10)
+
+
 def _swatch(hex_color: str, width: int = 5) -> str:
     r, g, b = hex_to_rgb(hex_color)
     return f"\x1b[48;2;{r};{g};{b}m{' ' * width}\x1b[0m"
@@ -171,11 +203,16 @@ def apply(palette: Palette, dry_run: bool = False) -> dict:
             pass
 
     n = sum(f + l for f, l in counts.values())
+    hidden = unseen(palette)
     result = {
         "config_set": f"folders -> {active} on {theme}",
         "wrote": [f"{ICON_ROOT}/*/places/*{variant}* ({n} icons, both flavors)"],
         "note": f"accent {colors['accent']} from {colors['accent_slot']}"
                 + ("" if colors["flavor"] == DEFAULT_FLAVOR
-                   else f", flavor override: {colors['flavor']}"),
+                   else f", flavor override: {colors['flavor']}")
+                + ("" if not hidden else
+                   f". You won't see them: your icons are {_active_icon_theme()}, not Papirus. "
+                   f"Switch with the app's Use Papirus button, or: "
+                   f"gsettings set org.gnome.desktop.interface icon-theme {hidden}"),
     }
     return result

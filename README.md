@@ -6,7 +6,8 @@ your terminal apps.
 
 ![The Btweakz window wearing Winter Fox: a gallery of themes with their own wallpapers, Winter Fox selected, its preview, Edit colours and its wallpaper beside it](docs/screenshot.png)
 
-Nearly 700 themes come with it, and 17 of them bring their own wallpaper. You can also drop in
+Nearly 700 themes come with it, and 17 of them bring their own wallpaper; the rest put a quiet
+gradient of their own colours on the desktop (never over a picture you chose yourself). You can also drop in
 a picture you love: Btweakz shows the themes that match it, or lets you build a new one by
 pointing at its colours.
 
@@ -61,6 +62,10 @@ Chrome, Windows Terminal, Ghostty, Mattermost, website userscripts and recipes.
 its shape, so on a wide or tall screen a corner can go missing. Under the wallpaper,
 **Fit to screen** changes that: *Whole picture* shows all of it (with bars if the shapes
 differ). It's your setting, not the theme's: applying a theme never changes it.
+
+**Folder colours not showing?** They're painted onto the **Papirus** icons, so they only show
+while Papirus is your icon theme (Ubuntu starts on Yaru, and GNOME's Settings has no switch for
+it). When that's the case, applying a theme says so, with a **Use Papirus** button.
 
 **It may ask for your password, twice.** The login screen and the folder colours live in
 system folders, so GNOME asks for permission, once for each. Say no and everything else is

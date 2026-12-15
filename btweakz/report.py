@@ -210,6 +210,13 @@ def build() -> str:
         add(f"  {active}" + ("" if p else "  (its theme file is gone or unreadable)"))
         if not p:
             problems.append(f"The theme in use ({active}) can't be found or read.")
+        if p:
+            from .adapters import papirus
+            if (flavour := papirus.unseen(p)):
+                problems.append(f"The folders are coloured in Papirus, but the icon theme is "
+                                f"{papirus._active_icon_theme()}, so they don't show. Fix: the app's "
+                                f"Use Papirus button, or `gsettings set org.gnome.desktop.interface "
+                                f"icon-theme {flavour}`.")
         if p and p.wallpaper:
             pic = p.wallpaper_path()
             add(f"  wallpaper: {_home(str(pic)) if pic else 'missing (' + _home(p.wallpaper) + ')'}")

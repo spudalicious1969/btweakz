@@ -22,7 +22,7 @@ gi.require_version("PangoCairo", "1.0")
 from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk, Pango, PangoCairo
 
 from .. import backup, library, match, online
-from ..adapters import background, tmux
+from ..adapters import background, papirus, tmux
 from ..exporters.dash import pick_accent
 from ..palette import ACTIVE_FILE, IMAGE_EXTS, Palette, hex_to_rgb, write_overrides, write_wallpaper
 
@@ -752,7 +752,8 @@ class Window(Adw.ApplicationWindow):
             self.wall_label.set_label("Wallpaper is missing, so applying leaves your desktop as it is: "
                                       f"{Path(p.wallpaper).expanduser()}")
         else:
-            self.wall_label.set_label("No wallpaper. Applying leaves your desktop as it is.")
+            self.wall_label.set_label("No wallpaper of its own. Applying puts a quiet gradient of its colours "
+                                      "on the desktop, unless the picture there is one you chose yourself.")
         self.wall_picture.set_visible(found)
         self.wall_picture.set_filename(str(path) if found else None)
         self.clear_button.set_sensitive(bool(p.wallpaper))
@@ -1123,9 +1124,29 @@ class Window(Adw.ApplicationWindow):
                     self.stuck("Apply stopped partway", out, report=True)
                 return
             self.became_active(p)
-            self.toasts.add_toast(Adw.Toast(title=f"{GLib.markup_escape_text(p.name)} is on"))
+            self.toasts.add_toast(self.on_toast(p))
 
         self.run_cli(["apply", p.slug], done)
+
+    def on_toast(self, p: Palette) -> Adw.Toast:
+        """'X is on', or, when its folders were coloured but the icons aren't Papirus (so they
+        don't show), that plus a button to switch. Asked on each apply, never done for them."""
+        name = GLib.markup_escape_text(p.name)
+        flavour = papirus.unseen(p)
+        if not flavour:
+            return Adw.Toast(title=f"{name} is on")
+        toast = Adw.Toast(title=f"{name} is on. Its folder colours need Papirus icons to show",
+                          button_label="Use Papirus", timeout=10)
+
+        def switch(*_):
+            try:
+                papirus.use(flavour)
+            except Exception as e:
+                self.toasts.add_toast(Adw.Toast(title=f"Couldn't switch icons: {GLib.markup_escape_text(str(e))}"))
+                return
+            self.toasts.add_toast(Adw.Toast(title=f"Icons are now {flavour}"))
+        toast.connect("button-clicked", switch)
+        return toast
 
     def became_active(self, p: Palette) -> None:
         self.active = p.slug
