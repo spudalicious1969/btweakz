@@ -221,6 +221,10 @@ anywhere by itself.
 
 From a terminal it's `btweakz report`.
 
+To tell us about it, [open an issue on GitHub](https://github.com/spudalicious1969/btweakz/issues/new)
+and paste the report in: it's the most useful thing you can send. Look it over first; it can show
+your username and folder names.
+
 ## The command line and the terminal app
 
 Btweakz also has a command line and a full-screen terminal app:
