@@ -1,7 +1,6 @@
 [meta]
 name = "Kanagawa Dragon"
 description = "dark by Stefan Weigl-Bosker (https://github.com/sweiglbosker), Tommaso Laurenzi (https://github.com/rebelot/kanagawa.nvim)"
-wallpaper = "chill.png"
 [colors]
 base00 = "#181616"
 base01 = "#282727"
