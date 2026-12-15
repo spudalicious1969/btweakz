@@ -82,9 +82,17 @@ None quite right? **Build one from it…** opens the picture with dots on it, on
 background, one for the text and some for the accents. Drag the dots onto the colours you want
 and the preview repaints as you go. Click to add a dot, right-click one for its options, pinch
 or Ctrl+scroll to zoom in, and click any colour in the list to type in your own. **Save** adds
-your theme to the gallery.
+your theme to the list of themes.
 
 Themes you make are kept in `~/.local/share/btweakz/themes/`.
+
+## Share a theme
+
+Made one you're proud of? Select it and click **Share this theme…** (it shows on themes you made,
+or changed). Say what name to show, and who made the picture if it wasn't you. It goes to the
+[Btweakz gallery](https://btweakz.spudalicio.us) with its picture, and appears on the
+"Shared by friends" shelf, with your name on it, once someone has looked at it. No account needed.
+From the command line: `btweakz share <theme> --maker "Your name"`.
 
 ## What it themes
 

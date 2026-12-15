@@ -1,6 +1,6 @@
 """Build the Btweakz gallery: a static site of the starter themes, each with its downloads.
 
-    .venv/bin/python gallery/build.py OUT [--sites PATTERN ...]
+    .venv/bin/python gallery/build.py OUT [--shared DIR] [--sites PATTERN ...]
 
 OUT gets index.html, one page per theme under t/<slug>/, and the files each page offers:
 the wallpaper, the theme file, a VS Code .vsix and settings block, a Chrome theme, the Windows
@@ -9,6 +9,12 @@ baked in (for computers without Btweakz, where nothing writes palette.js).
 
 Starters = the shipped themes whose `wallpaper` names a shipped picture. Every download comes
 from Btweakz's own exporters, so the gallery can't drift from what `btweakz apply` does.
+
+--shared DIR adds the "Shared by friends" shelf: one folder per approved theme, each holding
+theme.toml (its [meta] carries `shared_by`), meta.json (its `slug`) and, if one came, picture.jpg.
+Those folders are written by whoever runs the share server; this only reads them.
+
+OUT also gets themes.json, the list Btweakz's "Browse online" reads.
 
 --sites adds a "these websites" userscript per theme (the --btz-* contract, docs/websites.md)
 for the given match patterns, e.g. --sites 'https://*.example.com/*'.
@@ -114,6 +120,44 @@ def starters() -> list[tuple[Palette, Path, str]]:
     return out
 
 
+def shared(folder: Path | None) -> list[tuple[Palette, Path | None, str]]:
+    """Approved themes, newest first. The slug is the server's (it never clashes with a shipped one)."""
+    out = []
+    if not folder or not folder.is_dir():
+        return out
+    for d in folder.iterdir():
+        try:
+            meta = json.loads((d / "meta.json").read_text())
+            p = Palette.from_toml(d / "theme.toml")
+        except (OSError, ValueError, KeyError, tomllib.TOMLDecodeError) as err:
+            print(f"skipped shared/{d.name}: {err}", file=sys.stderr)
+            continue
+        p.slug = meta["slug"]
+        pic = d / "picture.jpg"
+        out.append((meta.get("approved", ""), p, pic if pic.is_file() else None, (d / "theme.toml").read_text()))
+    return [(p, pic, t) for _, p, pic, t in sorted(out, key=lambda x: x[0], reverse=True)]
+
+
+def maker(toml_text: str) -> str:
+    return (tomllib.loads(toml_text).get("meta", {}).get("shared_by") or "").strip()
+
+
+def stand_in(p: Palette, out: Path) -> None:
+    """A picture for a theme that came without one: its ground, with its eight colours as bands."""
+    w, h = 1600, 900
+    im = Image.new("RGB", (w, h), p.hex("base00"))
+    from PIL import ImageDraw
+    dr = ImageDraw.Draw(im)
+    dr.rectangle((0, round(h * .62), w, h), fill=p.hex("base01"))
+    band = w / 8
+    for i, k in enumerate(BASE16_KEYS[8:]):
+        x = round(i * band)
+        dr.rectangle((x, round(h * .62), round(x + band), round(h * .62) + 46), fill=p.hex(k))
+    for i, k in enumerate(("base03", "base04", "base05")):
+        dr.rounded_rectangle((120, 150 + i * 90, 120 + (900 - i * 220), 190 + i * 90), 20, fill=p.hex(k))
+    im.save(out, "JPEG", quality=90)
+
+
 def blurb(p: Palette, has_credit: bool) -> str:
     """The theme's description as page HTML, minus the workshop notes (build dates, 'dark,'
     prefixes; a closing parenthetical when the picture credit already says it). Authors'
@@ -203,17 +247,17 @@ def swatch_strip(p: Palette) -> str:
         f'<span style="background:{p.hex(k)}"></span>' for k in BASE16_KEYS) + "</div>"
 
 
-def card(p: Palette) -> str:
+def card(p: Palette, by: str = "") -> str:
     c = page_colours(p)
     style = f"--card-ground:{c['ground']};--card-text:{c['strong']};--card-muted:{c['muted']};--card-edge:{c['panel']}"
     return (f'<a class="card" href="t/{p.slug}/" style="{style}">'
             f'<img src="t/{p.slug}/thumb.jpg" alt="" loading="lazy" width="720" height="450">'
             f'{swatch_strip(p)}'
             f'<span class="card-body"><span class="card-name">{e(p.name)}</span>'
-            f'<span class="card-sub">{websites.mode(p)}</span></span></a>')
+            f'<span class="card-sub">{"by " + e(by) + " · " if by else ""}{websites.mode(p)}</span></span></a>')
 
 
-def index_page(themes: list[Palette]) -> str:
+def index_page(themes: list[Palette], friends: list[tuple[Palette, str]]) -> str:
     base = {"ground": "#101112", "text": "#e6e4df", "muted": "#a7a49c", "panel": "#1a1b1d", "line": "#3a3b3f",
             "accent-text": "#e6e4df", "button-bg": "#e6e4df", "button-fg": "#101112", "button-border": "#e6e4df"}
     return HEAD.format(title="Btweakz gallery", up="", vars=";".join(f"--{k}:{v}" for k, v in base.items())) + f"""<body class="home">
@@ -234,10 +278,7 @@ def index_page(themes: list[Palette]) -> str:
 <section class="wrap">
   <div class="shelf-head"><h2>Shared by friends</h2><p>Made in Btweakz and shared from it, with the maker's name on it.</p></div>
   <div class="cards">
-    <div class="empty">
-      <h3>Nothing shared yet</h3>
-      <p>Soon you'll be able to make a theme in Btweakz and choose <strong>Share this theme…</strong> It shows up here once it's been looked at, with your name on it.</p>
-    </div>
+    {"".join(card(p, by) for p, by in friends) or EMPTY_SHELF}
   </div>
 </section>
 </main>
@@ -247,7 +288,13 @@ def index_page(themes: list[Palette]) -> str:
 """
 
 
-def theme_page(p: Palette, toml_text: str, files: dict, wall_name: str) -> str:
+EMPTY_SHELF = """<div class="empty">
+      <h3>Nothing shared yet</h3>
+      <p>Make a theme in Btweakz and choose <strong>Share this theme…</strong> It shows up here once it's been looked at, with your name on it.</p>
+    </div>"""
+
+
+def theme_page(p: Palette, toml_text: str, files: dict, wall_name: str | None, by: str = "") -> str:
     c = page_colours(p)
     notes = slot_notes(toml_text)
     swatches = []
@@ -291,15 +338,15 @@ def theme_page(p: Palette, toml_text: str, files: dict, wall_name: str) -> str:
 <main>
 <section class="wrap hero">
   <figure>
-    <img src="wall.jpg" alt="{e(p.name)}'s wallpaper" width="1600" height="900">
+    <img src="wall.jpg" alt="{e(p.name) + "'s wallpaper" if wall_name else e(p.name) + "'s colours (it came without a picture)"}" width="1600" height="900">
     {f'<figcaption>Picture: {e(credit)}</figcaption>' if credit else ''}
   </figure>
   <div class="hero-text">
-    <p class="kicker">Starter · {websites.mode(p)}</p>
+    <p class="kicker">{"Shared by " + e(by) if by else "Starter"} · {websites.mode(p)}</p>
     <h1>{e(p.name)}</h1>
     {f'<p class="lede">{d}</p>' if d else ''}
     <div class="actions">
-      {dl(wall_name, "Download wallpaper")}
+      {dl(wall_name, "Download wallpaper") if wall_name else ""}
       {dl(f"{p.slug}.toml", "Theme file")}
     </div>
     <p class="small">Got Btweakz? Save the theme file into ~/.local/share/btweakz/themes/ and it joins your themes.</p>
@@ -322,7 +369,7 @@ def theme_page(p: Palette, toml_text: str, files: dict, wall_name: str) -> str:
 
 
 # ---- build -----------------------------------------------------------------------------------
-def build(out: Path, sites: list[str]) -> list[str]:
+def build(out: Path, sites: list[str], shared_dir: Path | None = None) -> list[str]:
     if out.exists():
         for child in out.iterdir():  # keep the folder itself (a bind mount or docroot)
             shutil.rmtree(child) if child.is_dir() else child.unlink()
@@ -331,14 +378,22 @@ def build(out: Path, sites: list[str]) -> list[str]:
         (shutil.copytree if f.is_dir() else shutil.copy2)(f, out / f.name)
 
     reddit = (SHIPPED_USERSCRIPTS / "reddit.user.js").read_text()
-    themes, built = [], []
-    for p, wall, toml_text in starters():
+    themes, friends, built, listing = [], [], [], []
+    shelves = [(p, w, t, "") for p, w, t in starters()] + [(p, w, t, maker(t)) for p, w, t in shared(shared_dir)]
+    for p, wall, toml_text, by in shelves:
         d = out / "t" / p.slug
         d.mkdir(parents=True)
-        picture(wall, d / "thumb.jpg", 720, 80)
-        picture(wall, d / "wall.jpg", 1600, 84)
-        wall_name = f"btweakz-{p.slug}-wallpaper{wall.suffix.lower()}"
-        shutil.copy2(wall, d / wall_name)
+        if wall is None:
+            stand_in(p, d / "stand-in.jpg")
+        src = wall or d / "stand-in.jpg"
+        picture(src, d / "thumb.jpg", 720, 80)
+        picture(src, d / "wall.jpg", 1600, 84)
+        wall_name = None
+        if wall is not None:
+            wall_name = f"btweakz-{p.slug}-wallpaper{wall.suffix.lower()}"
+            shutil.copy2(wall, d / wall_name)
+        else:
+            (d / "stand-in.jpg").unlink()
         (d / f"{p.slug}.toml").write_text(toml_text)
         (d / f"btweakz-{p.slug}.vsix").write_bytes(vscode.vsix(p))
         (d / f"btweakz-{p.slug}-chrome.zip").write_bytes(chrome_zip(p))
@@ -363,19 +418,25 @@ def build(out: Path, sites: list[str]) -> list[str]:
             "mattermost": mattermost.block(p),
             "userscripts": [(f"{label} userscript", href) for label, href in scripts],
         }
-        (d / "index.html").write_text(theme_page(p, toml_text, files, wall_name))
-        themes.append(p)
+        (d / "index.html").write_text(theme_page(p, toml_text, files, wall_name, by))
+        (friends.append((p, by)) if by else themes.append(p))
         built.append(p.slug)
-    (out / "index.html").write_text(index_page(themes))
+        listing.append({"slug": p.slug, "name": p.name, "mode": websites.mode(p), "shelf": "shared" if by else "starter",
+                        "by": by, "colors": p.colors, "theme": f"t/{p.slug}/{p.slug}.toml",
+                        "picture": f"t/{p.slug}/{wall_name}" if wall_name else None,
+                        "thumb": f"t/{p.slug}/thumb.jpg", "page": f"t/{p.slug}/"})
+    (out / "index.html").write_text(index_page(themes, friends))
+    (out / "themes.json").write_text(json.dumps({"version": 1, "built": STAMP, "themes": listing}, indent=1) + "\n")
     return built
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("out", type=Path)
+    ap.add_argument("--shared", type=Path, help="folder of approved shared themes")
     ap.add_argument("--sites", nargs="*", default=[], help="match patterns for a 'these websites' userscript")
     a = ap.parse_args()
-    built = build(a.out, a.sites)
+    built = build(a.out, a.sites, a.shared)
     print(f"built {len(built)} themes into {a.out}: {', '.join(built)}")
 
 

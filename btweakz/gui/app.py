@@ -435,7 +435,13 @@ class Window(Adw.ApplicationWindow):
         self.changes = Gtk.Expander(label="What this changes", child=self.changes_label)
         self.changes.connect("notify::expanded", lambda *_: self.show_changes())
 
-        for w in (self.title_label, self.desc_label, self.preview, self.why, row, self.changes, self.build_tmux(),
+        # Only on a theme this person made: those are the ones that are theirs to share.
+        self.share_button = Gtk.Button(label="Share this theme…", visible=False, halign=Gtk.Align.START,
+                                       css_classes=["flat"])
+        self.share_button.connect("clicked", lambda *_: self.ask_share())
+
+        for w in (self.title_label, self.desc_label, self.preview, self.why, row, self.share_button, self.changes,
+                  self.build_tmux(),
                   self.wall_label,
                   self.wall_picture, walls):
             box.append(w)
@@ -644,6 +650,7 @@ class Window(Adw.ApplicationWindow):
         self.show_changes()
         self.show_why()
         self.show_apply_label()
+        self.share_button.set_visible(library.is_own(p.slug))
 
     def show_apply_label(self) -> None:
         p = self.current.palette
@@ -1000,6 +1007,71 @@ class Window(Adw.ApplicationWindow):
 
         self.good_menu.popdown()
         self.run_cli(["save"], done)
+
+    # ---- share to the online gallery
+
+    def ask_share(self) -> None:
+        p = self.current.palette
+        pic = p.wallpaper_path()
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        if pic is not None:
+            frame = Gtk.Picture(content_fit=Gtk.ContentFit.COVER, height_request=170, can_shrink=True,
+                                css_classes=["wallpaper-frame"], overflow=Gtk.Overflow.HIDDEN)
+            frame.set_filename(str(pic))
+            box.append(frame)
+        group = Adw.PreferencesGroup()
+        maker = Adw.EntryRow(title="Your name, as it will show", text=self.state.get("share_maker", ""))
+        group.add(maker)
+        credit = Adw.EntryRow(title="Who made the picture (if not you)", visible=pic is not None)
+        group.add(credit)
+        send_pic = Adw.SwitchRow(title="Send the picture", active=True, visible=pic is not None)
+        send_pic.connect("notify::active", lambda *_: credit.set_visible(send_pic.get_active()))
+        group.add(send_pic)
+        box.append(group)
+
+        dialog = Adw.AlertDialog(
+            heading=f"Share {p.name}",
+            body="It goes to the Btweakz gallery for everyone to browse, with your name on it. "
+                 "Someone looks at it first, so it shows up there after a little while.",
+            extra_child=box)
+        dialog.add_response("cancel", "Cancel")
+        dialog.add_response("share", "Share")
+        dialog.set_response_appearance("share", Adw.ResponseAppearance.SUGGESTED)
+        dialog.set_default_response("share")
+        dialog.set_close_response("cancel")
+        ready = lambda *_: dialog.set_response_enabled("share", bool(maker.get_text().strip()))  # noqa: E731
+        maker.connect("changed", ready)
+        ready()
+
+        def answered(_d, answer: str) -> None:
+            if answer != "share":
+                return
+            name = maker.get_text().strip()
+            self.state["share_maker"] = name
+            self.save_state()
+            args = ["share", p.slug, "--maker", name]
+            if pic is not None and send_pic.get_active():
+                if credit.get_text().strip():
+                    args += ["--credit", credit.get_text().strip()]
+            else:
+                args.append("--no-picture")
+            self.share_send(p, args)
+
+        dialog.connect("response", answered)
+        dialog.present(self)
+
+    def share_send(self, p: Palette, args: list[str]) -> None:
+        def done(ok: bool, out: str) -> None:
+            if not ok:
+                self.stuck(f"{GLib.markup_escape_text(p.name)} wasn't shared", out)
+                return
+            last = out.strip().splitlines()[-1] if out.strip() else "Sent."
+            self.toasts.add_toast(Adw.Toast(title=GLib.markup_escape_text(last), timeout=8,
+                                            priority=Adw.ToastPriority.HIGH))
+
+        # No "Sending…" toast: the spinner says it, and a queued toast would hide the answer.
+        if not self.run_cli(args, done):
+            self.toasts.add_toast(Adw.Toast(title="One thing at a time: try again in a moment."))
 
     def confirm_restore(self) -> None:
         saved = backup.known_good()

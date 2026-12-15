@@ -247,6 +247,21 @@ def cmd_wallpaper(args):
         print(f"{p.name}: no wallpaper")
 
 
+def cmd_share(args):
+    from . import share
+    p = _load_palette(args.theme)
+    if args.dry_run:
+        pic = share.picture_bytes(p)[1] if not args.no_picture else "left out"
+        print(f"Would share {p.name} as {args.maker!r} to {share.GALLERY}\n  picture: {pic}")
+        return
+    try:
+        answer = share.share(p.slug, args.maker, args.credit or "", not args.no_picture)
+    except share.ShareError as err:
+        print(err, file=sys.stderr)
+        sys.exit(1)
+    print(answer.get("message") or "Sent.")
+
+
 def cmd_gui(args):
     root = Path(__file__).resolve().parent.parent
     if args.install:
@@ -741,6 +756,14 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("image", nargs="?", help="image to pair with the theme")
     sp.add_argument("--clear", action="store_true", help="remove the pairing; apply then leaves the desktop alone")
     sp.set_defaults(func=cmd_wallpaper)
+
+    sp = sub.add_parser("share", help="share a theme you made to the online gallery, with your name on it")
+    sp.add_argument("theme")
+    sp.add_argument("--maker", required=True, help="the name to show with it")
+    sp.add_argument("--credit", help="who made the picture, if not you")
+    sp.add_argument("--no-picture", action="store_true", help="send the colours only")
+    sp.add_argument("--dry-run", action="store_true", help="say what would be sent, send nothing")
+    sp.set_defaults(func=cmd_share)
 
     sp = sub.add_parser("gui", help="open the GTK gallery of schemes")
     sp.add_argument("--install", action="store_true", help="add btweakz to the GNOME app grid")
