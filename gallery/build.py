@@ -1,6 +1,6 @@
 """Build the Btweakz gallery: a static site of the starter themes, each with its downloads.
 
-    .venv/bin/python gallery/build.py OUT [--shared DIR] [--shared-recipes DIR]
+    .venv/bin/python gallery/build.py OUT [--shared DIR] [--shared-recipes DIR] [--promoted DIR]
 
 OUT gets index.html, one page per theme under t/<slug>/, and the files each page offers:
 the wallpaper, the theme file, a VS Code .vsix and settings block, a Chrome theme, the Windows
@@ -19,6 +19,10 @@ one folder per recipe, named for its page (r/<folder>/), holding recipe.toml and
 `maker`). A shared recipe keeps its own id, so one with a shipped recipe's id stands in for it on
 the computer that gets it; a shared one whose folder name ships now (promoted) is left out.
 
+--promoted DIR holds pictures promoted onto shipped themes (a shared theme with exactly a shipped
+theme's 16 colours, which Brent chose to give that theme): <slug>/picture.jpg + meta.json (`maker`,
+`credit`). The shipped theme wears it here at once; the release after copies it into wallpapers/.
+
 OUT also gets themes.json, the list Btweakz's "Browse online" reads.
 
 
@@ -35,6 +39,7 @@ import json
 import re
 import shutil
 import sys
+import tempfile
 import tomllib
 import zipfile
 from pathlib import Path
@@ -49,7 +54,7 @@ from btweakz.adapters import chrome, ghostty, websites  # noqa: E402
 from btweakz.adapters import windows_terminal as wt  # noqa: E402
 from btweakz.exporters import mattermost, vscode  # noqa: E402
 from btweakz.exporters.dash import pick_accent  # noqa: E402
-from btweakz.palette import BASE16_KEYS, Palette  # noqa: E402
+from btweakz.palette import BASE16_KEYS, Palette, write_meta  # noqa: E402
 
 THEMES = ROOT / "themes"
 WALLPAPERS = ROOT / "wallpapers"
@@ -113,15 +118,45 @@ def page_colours(p: Palette) -> dict:
 
 
 # ---- themes ----------------------------------------------------------------------------------
-def starters() -> list[tuple[Palette, Path, str]]:
+def starters(promoted: Path | None = None) -> list[tuple[Palette, Path, str]]:
+    """The shipped themes that wear a picture. A picture promoted onto a shipped theme
+    (promoted/<slug>/picture.jpg + meta.json, written by the share server) wins over the shipped
+    one and puts a picture-less theme on the shelf, so the gallery shows it before the release
+    that ships it."""
     out = []
     for f in sorted(THEMES.glob("*.toml")):
-        meta = tomllib.loads(f.read_text()).get("meta", {})
+        text = f.read_text()
+        pro = promoted / f.stem if promoted else None
+        if pro and (pro / "picture.jpg").is_file():
+            text = promoted_text(f, pro)
+            out.append((Palette.from_toml(f), pro / "picture.jpg", text))
+            continue
+        meta = tomllib.loads(text).get("meta", {})
         w = meta.get("wallpaper") or ""
         if not w or "/" in w or not (WALLPAPERS / w).is_file():
             continue
-        out.append((Palette.from_toml(f), WALLPAPERS / w, f.read_text()))
+        out.append((Palette.from_toml(f), WALLPAPERS / w, text))
     return out
+
+
+def promoted_text(theme: Path, pro: Path) -> str:
+    """A shipped theme's file as it will read once its promoted picture ships: the wallpaper line
+    names <slug>.jpg, and picture_credit says where the picture came from and who shared it."""
+    try:
+        meta = json.loads((pro / "meta.json").read_text())
+    except (OSError, ValueError):
+        meta = {}
+    with tempfile.TemporaryDirectory() as tmp:
+        t = Path(tmp) / theme.name
+        t.write_text(theme.read_text())
+        write_meta(t, "wallpaper", f"{theme.stem}.jpg")
+        write_meta(t, "picture_credit", picture_credit(meta.get("credit", ""), meta.get("maker", "")))
+        return t.read_text()
+
+
+def picture_credit(credit: str, maker: str) -> str:
+    """'<where it's from> · shared by <maker>', either half alone if that's all there is."""
+    return " · ".join(x for x in ((credit or "").strip(), f"shared by {maker.strip()}" if (maker or "").strip() else "") if x)
 
 
 def shared(folder: Path | None) -> list[tuple[Palette, Path | None, str]]:
@@ -503,7 +538,8 @@ def recipe_page(s: Shelved) -> str:
 
 
 # ---- build -----------------------------------------------------------------------------------
-def build(out: Path, shared_dir: Path | None = None, recipes_dir: Path | None = None) -> list[str]:
+def build(out: Path, shared_dir: Path | None = None, recipes_dir: Path | None = None,
+          promoted_dir: Path | None = None) -> list[str]:
     if out.exists():
         for child in out.iterdir():  # keep the folder itself (a bind mount or docroot)
             shutil.rmtree(child) if child.is_dir() else child.unlink()
@@ -514,7 +550,7 @@ def build(out: Path, shared_dir: Path | None = None, recipes_dir: Path | None = 
     reddit = (SHIPPED_USERSCRIPTS / "reddit.user.js").read_text()
     shelf = shelf_recipes(recipes_dir)
     themes, friends, built, listing = [], [], [], []
-    shelves = [(p, w, t, "") for p, w, t in starters()] + [(p, w, t, maker(t)) for p, w, t in shared(shared_dir)]
+    shelves = [(p, w, t, "") for p, w, t in starters(promoted_dir)] + [(p, w, t, maker(t)) for p, w, t in shared(shared_dir)]
     for p, wall, toml_text, by in shelves:
         d = out / "t" / p.slug
         d.mkdir(parents=True)
@@ -586,8 +622,9 @@ def main() -> None:
     ap.add_argument("out", type=Path)
     ap.add_argument("--shared", type=Path, help="folder of approved shared themes")
     ap.add_argument("--shared-recipes", type=Path, help="folder of approved shared recipes")
+    ap.add_argument("--promoted", type=Path, help="folder of pictures promoted onto shipped themes")
     a = ap.parse_args()
-    built = build(a.out, a.shared, a.shared_recipes)
+    built = build(a.out, a.shared, a.shared_recipes, a.promoted)
     print(f"built {len(built)} themes into {a.out}: {', '.join(built)}")
 
 

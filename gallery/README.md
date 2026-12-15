@@ -4,12 +4,19 @@ The site at [btweakz.spudalicio.us](https://btweakz.spudalicio.us): the starter 
 each, with downloads for computers Btweakz can't theme (VS Code, Chrome, Windows Terminal, Ghostty
 on a Mac, Mattermost, and userscripts with the colours baked in).
 
-    .venv/bin/python gallery/build.py OUT [--shared DIR]
+    .venv/bin/python gallery/build.py OUT [--shared DIR] [--shared-recipes DIR] [--promoted DIR]
 
 writes a static site into OUT (emptying it first). Not part of the packages.
 
 - **Starters** = shipped themes whose `wallpaper` names a shipped picture. A theme's optional
   `picture_credit` in `[meta]` is shown under its picture.
+- **Promoted pictures** (`--promoted DIR`): one folder per shipped theme, named for its slug, with
+  `picture.jpg` and `meta.json` (`maker`, `credit`). It's a picture someone shared for a shipped
+  theme (exactly its 16 colours) that the maintainer gave to that theme. The shipped theme wears
+  it on the gallery at once (a picture-less one joins the starters); the theme file it shows has
+  `wallpaper = "<slug>.jpg"` and `picture_credit` ("<credit> · shared by <maker>"), which is how it
+  will read once the next release copies the picture into `wallpapers/`. Only the picture moves;
+  the 16 colours ARE the theme, so a change to them is a new theme.
 - **Shared themes** (`--shared DIR`): one folder per approved theme with `theme.toml` (its
   `[meta] shared_by` is the maker's name), `meta.json` (its `slug`) and an optional `picture.jpg`.
   They fill the "Shared by friends" shelf, newest first. A theme without a picture gets a stand-in

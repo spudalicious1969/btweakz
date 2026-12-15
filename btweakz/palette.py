@@ -52,12 +52,18 @@ def write_wallpaper(path: Path, image: str | None) -> None:
     Textual on purpose: to_toml() rebuilds the file and would eat the comments
     hand-tuned themes carry (see comfyglow.toml).
     """
+    write_meta(path, "wallpaper", image)
+
+
+def write_meta(path: Path, key: str, value: str | None) -> None:
+    """Set or clear one plain-text `key` in a theme's [meta], editing only that line (see
+    write_wallpaper for why it's textual). A new key goes after the last one already there."""
     lines = path.read_text().splitlines()
     start = lines.index("[meta]") + 1
     end = next((i for i in range(start, len(lines)) if lines[i].startswith("[")), len(lines))
-    entry = f"wallpaper = {json.dumps(image, ensure_ascii=False)}" if image else None
+    entry = f"{key} = {json.dumps(value, ensure_ascii=False)}" if value else None
     for i in range(start, end):
-        if re.match(r"\s*wallpaper\s*=", lines[i]):
+        if re.match(rf"\s*{re.escape(key)}\s*=", lines[i]):
             lines[i:i + 1] = [entry] if entry else []
             break
     else:

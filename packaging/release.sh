@@ -6,7 +6,8 @@
 #   packaging/release.sh NOTES.md            the real thing
 #   packaging/release.sh --dry-run DIR       build + sign + write the Pages tree into DIR, publish nothing
 #
-# After a real release it runs ~/.config/btweakz-release/post-release VERSION, if that exists.
+# Before a real release it runs ~/.config/btweakz-release/pre-release VERSION, if that exists
+# (it may commit and push: the clean-tree check comes after it). After one, post-release VERSION.
 #
 # Needs the signing key in ~/.config/btweakz-release (gnupg/ + fingerprint), which only the
 # maintainer's computer has; it never goes to GitHub. Needs dpkg-deb, rpmbuild, rpmsign,
@@ -41,6 +42,12 @@ cmp -s <(gpg --export "$FPR") "$HERE/repo/btweakz.gpg" \
     || die "packaging/repo/btweakz.gpg is not the signing key's public half"
 
 cd "$ROOT"
+# Anything this maintainer's computer folds in first (e.g. pictures promoted on the gallery onto
+# shipped themes). Its failure stops the release: what it was meant to carry would be missing.
+if [[ -z "$DRY" && -x "$KEYDIR/pre-release" ]]; then
+    echo "running $KEYDIR/pre-release"
+    "$KEYDIR/pre-release" "$VERSION" || die "pre-release failed (exit $?); nothing was published"
+fi
 # The Software app shows this list as the version history.
 grep -q "<release version=\"$VERSION\"" "$HERE/us.spudalicio.btweakz.metainfo.xml" \
     || die "add <release version=\"$VERSION\" date=...> to packaging/us.spudalicio.btweakz.metainfo.xml"

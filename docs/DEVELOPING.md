@@ -143,6 +143,10 @@ file, then `packaging/release.sh NOTES.md`. It builds both packages, signs the .
 index, rebuilds `gh-pages` as one fresh commit (only the latest packages), tags, and makes the
 GitHub release. `--dry-run DIR` does everything but publish. It needs the maintainer's signing key
 (`~/.config/btweakz-release/`), so releases happen on the maintainer's computer.
+Before a real release it runs `~/.config/btweakz-release/pre-release <version>` if that file
+exists and is executable; it may commit and push (the clean-tree check comes after it), and its
+failure stops the release. On the maintainer's computer it folds pictures promoted on the gallery
+onto shipped themes into `wallpapers/` + `themes/`.
 After a release it runs `~/.config/btweakz-release/post-release <version>` if that file exists
 and is executable: the place for anything else a release should do on that computer, such as
 rebuilding the gallery (`gallery/README.md`). A failing hook is reported, never fatal.
