@@ -14,8 +14,8 @@ It runs on **Ubuntu** and **Fedora** with the **GNOME** desktop (tested on Ubunt
 Fedora 45).
 
 **See every theme online, no install needed: [btweakz.spudalicio.us](https://btweakz.spudalicio.us)**,
-the Btweakz gallery. Each theme has its own page with its wallpaper, downloads for your other
-computers, and themes and recipes shared by friends.
+the Btweakz gallery: every starter, plus the themes and recipes friends have shared. Each theme
+has its own page, with its wallpaper and downloads for your other computers.
 
 ---
 
