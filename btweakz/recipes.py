@@ -10,8 +10,15 @@ whichever AI, is making one). Btweakz fills the blanks from the theme and writes
     {{base0D|mix(base00, 0.3)}}     30% of the way from base0D to base00, as #rrggbb
     {{name}}            the theme's name, on one line
 
-Kinds: `terminal` (a file on this computer) and `copy` (text to copy or download, for an app
-somewhere else). `web` is the next step (plan section 13).
+Kinds: `terminal` (a file on this computer), `copy` (text to copy or download, for an app
+somewhere else) and `web` (CSS for some websites, or for a web app at the person's own address:
+Btweakz wraps it in a userscript, see userscript() below).
+
+A web recipe is CSS, and CSS can still reach out: `url()` loads things (and an attribute
+selector like `input[value^="a"]` plus a background url can read a page out letter by letter).
+So a web recipe may load nothing and may select on no attribute VALUE: no url(), @import,
+@font-face, image-set(), no backslash escapes (they'd spell those words around the check), no
+`[attr=…]`. What's left can only paint.
 
 It's data, but where it lands is not always inert: a cmus theme is a list of cmus commands, and
 cmus has `shell`. So a terminal recipe may only write its OWN file under ~/.config or
@@ -39,7 +46,8 @@ STATE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local" / "state
 GOTTEN = STATE.parent / "recipes-gotten.json"     # ids added from the gallery: theirs, not ours to share
 
 FORMAT = 1
-KINDS = ("terminal", "copy")
+KINDS = ("terminal", "copy", "web")
+WEB_FILTERS = ("hex", "rgb")            # plus mix(); a browser has no use for ansi or bare
 SLOTS = tuple(f"base0{c}" for c in "0123456789ABCDEF")
 NAMES = SLOTS + ("accent", "name")
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,40}$")
@@ -92,6 +100,7 @@ class Recipe:
     hook_line: str | None = None      # ... and the one line that makes it load our file
     reload: str | None = None         # a name from RELOADS
     filename: str | None = None       # copy: the download's name
+    sites: tuple[str, ...] = ()       # web: where it applies; none = at the person's own address
 
     # ---- as an adapter: the apply chain treats a terminal recipe like any built-in part
     @property
@@ -108,6 +117,8 @@ class Recipe:
         return not self.commands or any(shutil.which(c) for c in self.commands)
 
     def apply(self, palette: Palette, dry_run: bool = False) -> dict:
+        if self.kind == "web":
+            return {"name": self.id, "skipped": "a web recipe: the websites part writes its script"}
         if self.kind != "terminal":
             return {"name": self.id, "skipped": "a copy recipe: nothing goes on this computer"}
         if not self.here():
@@ -186,7 +197,7 @@ def parse(text: str, source: Path, own: bool = False) -> Recipe:
     if kind not in KINDS:
         raise RecipeError(f"`kind` must be one of: {', '.join(KINDS)}")
     known = {"recipe", "id", "name", "what", "kind", "by", "template", "commands", "packages", "link",
-             "path", "hook", "reload", "filename"}
+             "path", "hook", "reload", "filename", "sites"}
     extra = sorted(set(d) - known)
     if extra:
         raise RecipeError(f"unknown key(s): {', '.join(extra)}")
@@ -200,9 +211,30 @@ def parse(text: str, source: Path, own: bool = False) -> Recipe:
     r = Recipe(id=rid, name=_str(d, "name"), what=_str(d, "what"), kind=kind, template=_str(d, "template"),
                source=source, own=own, by=_str(d, "by", False) or "", commands=tuple(commands),
                packages=packages, link=_str(d, "link", False))
+    for key in ("name", "what"):
+        if "\n" in getattr(r, key) or not getattr(r, key).strip():
+            raise RecipeError(f"`{key}` must be one line")
     for b in BLANK_RE.findall(r.template):
         _blank_ok(b)
-    if kind == "terminal":
+        if kind == "web":
+            _web_blank_ok(b)
+    if kind != "web" and "sites" in d:
+        raise RecipeError("`sites` is for web recipes")
+    if kind == "web":
+        for k in ("path", "hook", "reload", "filename", "commands", "packages"):
+            if k in d:
+                raise RecipeError(f"`{k}` isn't for web recipes")
+        sites = d.get("sites", [])
+        if not (isinstance(sites, list) and all(isinstance(x, str) for x in sites)) or len(sites) > 8:
+            raise RecipeError("`sites` must be a list of up to 8 addresses, like [\"*.reddit.com\"]")
+        from . import webapps
+        try:
+            r.sites = tuple(dict.fromkeys(webapps.normalise(x) for x in sites))
+        except webapps.AddressError as e:
+            raise RecipeError(f"in `sites`: {e}") from None
+        if problem := css_problem(r.template):
+            raise RecipeError(problem)
+    elif kind == "terminal":
         r.path = _str(d, "path")
         _path_ok(r.path, "path")
         hook = d.get("hook")
@@ -253,6 +285,9 @@ def to_toml(r: Recipe) -> str:
             lines.append(f"hook = {{ file = {q(r.hook_file)}, line = {q(r.hook_line)} }}")
         if r.reload:
             lines.append(f"reload = {q(r.reload)}")
+    elif r.kind == "web":
+        if r.sites:
+            lines.append(f"sites = [{', '.join(q(x) for x in r.sites)}]")
     else:
         lines.append(f"filename = {q(r.filename)}")
     head = "\n".join(lines) + "\n\n"
@@ -281,6 +316,39 @@ def _blank_ok(blank: str) -> None:
             raise RecipeError(f"in {{{{{blank}}}}}: mix(<base00..base0F or accent>, <0 to 1>)")
     elif flt not in ("hex", "bare", "rgb", "ansi"):
         raise RecipeError(f"unknown filter in {{{{{blank}}}}}: hex, bare, rgb, ansi or mix(slot, 0.3)")
+
+
+def _web_blank_ok(blank: str) -> None:
+    name, _, flt = (x.strip() for x in blank.partition("|"))
+    if name == "name":
+        raise RecipeError("{{name}} isn't for web recipes (it's CSS: colours only)")
+    if flt and flt not in WEB_FILTERS and not MIX_RE.match(flt):
+        raise RecipeError(f"in {{{{{blank}}}}}: a web recipe takes hex, rgb or mix(slot, 0.3)")
+
+
+_CSS_BANNED = [
+    (re.compile(r"\\"), "a backslash (CSS escapes could spell url( past this check)"),
+    (re.compile(r"url\s*\(", re.I), "url( (a web recipe may load nothing)"),
+    (re.compile(r"@import", re.I), "@import (a web recipe may load nothing)"),
+    (re.compile(r"@font-face", re.I), "@font-face (a web recipe may load nothing)"),
+    (re.compile(r"@namespace", re.I), "@namespace"),
+    (re.compile(r"\b(?:-webkit-)?image(?:-set)?\s*\(", re.I), "image( / image-set( (they load pictures)"),
+    (re.compile(r"\bsrc\s*\(", re.I), "src( (it loads things)"),
+    (re.compile(r"expression\s*\(|-moz-binding|behavior\s*:", re.I), "an old browser's way to run code"),
+    (re.compile(r"\[[^\]]*[~|^$*]?=", re.S), "an attribute value in a selector, like [value^=\"a\"] "
+                                             "(with a picture, that reads the page); [hidden] alone is fine"),
+    (re.compile(r"<"), "a < (CSS has no use for it)"),
+]
+
+
+def css_problem(css: str) -> str | None:
+    """Why this CSS can't be a web recipe, or None. It must only paint: load nothing, read nothing."""
+    for rx, why in _CSS_BANNED:
+        m = rx.search(css)
+        if m:
+            line = css.count("\n", 0, m.start()) + 1
+            return f"line {line} of the template has {why}"
+    return None
 
 
 def _path_ok(p: str, key: str, own_file: bool = True) -> None:
@@ -322,6 +390,9 @@ def how_elsewhere(r: Recipe) -> str:
     """One line for someone using a recipe's text on a computer without Btweakz."""
     if r.kind == "copy":
         return r.what
+    if r.kind == "web":
+        where = ", ".join(x.removeprefix("https://") for x in r.sites) or f"your own {r.name}"
+        return f"Paste it into a user-CSS extension such as Stylus, for {where}."
     out = f"Save it as {r.path}"
     if r.hook_file:
         out += f", then add the line {r.hook_line} to {r.hook_file}"
@@ -329,6 +400,8 @@ def how_elsewhere(r: Recipe) -> str:
 
 
 def download_name(r: Recipe) -> str:
+    if r.kind == "web":
+        return f"btweakz-{r.id}.css"
     return r.filename if r.kind == "copy" else Path(r.path).name
 
 
@@ -411,8 +484,8 @@ def check(path: Path) -> Recipe:
 
 
 def builtin_clash(rid: str) -> bool:
-    from . import adapters
-    return rid in adapters.REGISTRY
+    from . import adapters, webapps
+    return rid in adapters.REGISTRY or any(s.id == rid for s in webapps.shipped())
 
 
 def preview(r: Recipe, p: Palette) -> str:
@@ -420,6 +493,10 @@ def preview(r: Recipe, p: Palette) -> str:
     lines = [f"{r.name}: {r.what}" + (f"  (by {r.by})" if r.by else "")]
     if r.kind == "terminal":
         lines.append(f"Writes {r.path} on every apply:")
+    elif r.kind == "web":
+        where = ", ".join(x.removeprefix("https://") for x in r.sites) or "your own address (you give it in Apps…)"
+        lines.append(f"Adds a site script for {where}. In your browser it adds this CSS (colours only; "
+                     "it can't load anything or read the page):")
     else:
         lines.append(f"Offers {r.filename} to copy or download:")
     lines += ["    " + l for l in render(r, p).splitlines()]
@@ -541,3 +618,91 @@ def same_as_here(r: Recipe) -> bool:
         return here is not None and here.source.read_text() == r.source.read_text()
     except OSError:
         return False
+
+
+# ---- web recipes become site scripts
+
+USERSCRIPT_DIR = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "btweakz" / "recipe-scripts"
+
+
+def css_vars(template: str) -> str:
+    """The template with each blank as a CSS variable the script sets from palette.js, so the
+    script never changes per theme (a theme change shows on the next page load)."""
+    def one(m) -> str:
+        name, _, flt = (x.strip() for x in m.group(1).partition("|"))
+        mx = MIX_RE.match(flt)
+        if mx:
+            pct = round(float(mx.group(2)) * 100, 2)
+            return f"color-mix(in srgb, var(--btz-{name}) {100 - pct:g}%, var(--btz-{mx.group(1)}))"
+        if flt == "rgb":
+            return f"var(--btz-{name}-rgb)"
+        return f"var(--btz-{name})"
+    return BLANK_RE.sub(one, template)
+
+
+def userscript(r: Recipe) -> str:
+    """A web recipe as a site-script template, for webapps.py and the websites part to treat like
+    any other: its own sites in @match, or the blank when it's for the person's own address."""
+    from . import webapps
+    match = [f"// @match        {webapps.match_pattern(x)}" for x in r.sites] or \
+            [f"// @match        {webapps.MATCH_PLACEHOLDER}"]
+    head = [
+        "// ==UserScript==",
+        f"// @name         Btweakz: {r.name}",
+        "// @namespace    btweakz",
+        "// @version      0",
+        f"// @description  {r.what}",
+        *match,
+        "// @require      file://__BTWEAKZ_PALETTE_JS__",
+        "// @run-at       document-start",
+        "// @grant        none",
+        "// ==/UserScript==",
+    ]
+    body = f"""
+// Made by Btweakz from the {r.id} recipe{" by " + r.by if r.by else ""}. It adds CSS that paints
+// with this computer's colours (palette.js above, rewritten on every apply), and nothing else.
+(function () {{
+  if (typeof BTWEAKZ_PALETTE === "undefined") return;
+  var P = BTWEAKZ_PALETTE, css = {json.dumps(css_vars(r.template))};
+  function hexrgb(h) {{ return [1, 3, 5].map(function (i) {{ return parseInt(h.substr(i, 2), 16); }}).join(", "); }}
+  function paint(root) {{
+    var c = Object.assign({{}}, P.colors, {{ accent: P.accent }});
+    for (var k in c) {{
+      root.style.setProperty("--btz-" + k, c[k]);
+      root.style.setProperty("--btz-" + k + "-rgb", hexrgb(c[k]));
+    }}
+    var style = document.createElement("style");
+    style.setAttribute("data-btz-recipe", {json.dumps(r.id)});
+    style.textContent = css;
+    (document.head || root).appendChild(style);
+    // Added this early, the site's own stylesheets would come after it and win a tie. So once
+    // they're in, it moves to the end (and again at load, for sites that add theirs late).
+    function last() {{ (document.head || root).appendChild(style); }}
+    document.addEventListener("DOMContentLoaded", last);
+    window.addEventListener("load", last);
+  }}
+  if (document.documentElement) return paint(document.documentElement);
+  new MutationObserver(function (_, obs) {{
+    if (document.documentElement) {{ obs.disconnect(); paint(document.documentElement); }}
+  }}).observe(document, {{ childList: true }});
+}})();
+"""
+    return "\n".join(head) + "\n" + body
+
+
+def write_userscripts() -> list[Path]:
+    """Every web recipe's template, written where webapps.scripts() picks them up. Stale ones go."""
+    USERSCRIPT_DIR.mkdir(parents=True, exist_ok=True)
+    keep = []
+    for r in all_recipes():
+        if r.kind != "web":
+            continue
+        f = USERSCRIPT_DIR / f"{r.id}.user.js"
+        text = userscript(r)
+        if not f.is_file() or f.read_text() != text:
+            f.write_text(text)
+        keep.append(f)
+    for f in USERSCRIPT_DIR.glob("*.user.js"):
+        if f not in keep:
+            f.unlink()
+    return keep

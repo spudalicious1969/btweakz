@@ -175,6 +175,9 @@ def ask_recipe(window, r, path: str, preview: str, same: bool, here: bool) -> bo
         when = ("It's written now, and again with every theme you apply."
                 if here else f"{r.name} isn't on this computer yet; once it is, every theme you apply "
                              "reaches it too.")
+    elif r.kind == "web":
+        when = ("It becomes a site script for your browser; you add it there from Apps… → Web apps"
+                + (", after saying where yours lives." if not r.sites else "."))
     else:
         when = "Nothing is written on this computer: it's text to copy for somewhere else."
     d = Adw.AlertDialog(heading=f"Add the {r.name} recipe?",
@@ -199,7 +202,9 @@ def ask_recipe(window, r, path: str, preview: str, same: bool, here: bool) -> bo
             if not ok:
                 window.stuck("Couldn't add the recipe", out)
                 return
-            window.toasts.add_toast(Adw.Toast(title=f"The {GLib.markup_escape_text(r.name)} recipe is in"))
+            tail = ": add it to your browser from Apps… → Web apps" if r.kind == "web" else ""
+            window.toasts.add_toast(Adw.Toast(title=f"The {GLib.markup_escape_text(r.name)} recipe is in{tail}",
+                                              timeout=8 if tail else 5))
 
         if not window.run_cli(["recipe", "add", path, "--yes"], done):
             window.toasts.add_toast(Adw.Toast(title="One thing at a time: try again in a moment."))

@@ -44,7 +44,7 @@ set color_statusline_bg={{base01|ansi}}
 | `id` | yes | Short and unique: lowercase letters, digits, dashes (`cmus`, `ncspot`). It can't be the name of a part Btweakz already has (`btweakz targets` lists them). |
 | `name` | yes | The app's name as people know it. |
 | `what` | yes | One plain sentence saying what the app is, for someone who has never heard of it. |
-| `kind` | yes | `terminal` (a file on this computer) or `copy` (text for an app somewhere else; see below). |
+| `kind` | yes | `terminal` (a file on this computer), `copy` (text for an app somewhere else) or `web` (CSS for websites); see below. |
 | `template` | yes | The app's colour settings, with blanks. Use a `"""` multi-line string. |
 | `by` | no | Who made it. Shown when someone adds it. |
 | `commands` | no | Program names; if any is installed, the app counts as "here". Leave it out and the recipe always applies. |
@@ -54,6 +54,7 @@ set color_statusline_bg={{base01|ansi}}
 | `hook` | no, terminal | `{ file = "~/...", line = "..." }`: one line Btweakz adds to the app's own config, once, if it isn't there, so the app loads the file at `path`. Never changed or removed afterwards. |
 | `reload` | no, terminal | A name from Btweakz's reload list (below) that tells a running app to pick up the new colours. |
 | `filename` | copy | The name the text is downloaded as. |
+| `sites` | no, web | Where a web recipe applies: up to 8 addresses, like `["*.reddit.com", "example.com"]` (a leading `*.` covers every subdomain). Leave it out for a web app people run at their own address (a Jellyfin, a Nextcloud): each person says where theirs lives in **Apps… → Web apps**. |
 
 Nothing else is allowed; an unknown key is an error, so typos are caught.
 
@@ -91,6 +92,22 @@ which is close but loses some tint. If the app takes hex at all, use hex.
   built-in parts. It joins the Apps page as an ordinary row.
 - **copy**: for an app that lives somewhere else (on another computer, or set by pasting). Nothing
   is written here; the text is offered to copy or download (`btweakz recipe show <id>`).
+- **web**: CSS for some websites, or for a web app at the person's own address. Btweakz wraps it
+  in a site script for Tampermonkey, beside its own (**Apps… → Web apps → Add to browser**). The
+  blanks become CSS variables the script fills from this computer's current colours, so a theme
+  change shows on the next page load with nothing to reinstall. Only `hex` (the default), `rgb`
+  (for `rgba({{base02|rgb}}, 0.6)`) and `mix(...)` work here; `{{name}}`, `|ansi` and `|bare`
+  don't. The CSS is added after the site's own, but a site that styles things inline or adds
+  its styles late wins anyway: use `!important` where the site fights back.
+
+### What a web recipe may not do
+
+CSS can reach out of the page: `url()` loads something from anywhere, and an attribute selector
+like `input[value^="a"]` with a background picture can send a page's contents away a letter at a
+time. So a web recipe can only **paint**. Btweakz refuses one with `url(`, `@import`,
+`@font-face`, `image(`/`image-set(`, `src(`, a backslash (CSS escapes could spell those words
+past the check), `<`, or an attribute **value** in a selector (`[hidden]` alone is fine). Since
+that's checked mechanically, a shared web recipe only needs a quick look.
 
 ## The rules (and why)
 

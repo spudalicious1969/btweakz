@@ -105,7 +105,7 @@ class Apps(Adw.Dialog):
         self.add_web(row)
 
         for r in scripts:
-            row = Adw.ActionRow(title=r["name"] + (" (yours)" if r["own"] else ""), subtitle=r["what"],
+            row = Adw.ActionRow(title=r["name"] + (" (yours)" if r["own"] and not r.get("recipe") else ""), subtitle=r["what"],
                                 subtitle_lines=3)
             entry = None
             if r["addressed"]:
@@ -115,6 +115,12 @@ class Apps(Adw.Dialog):
                                   tooltip_text=f"Where your {r['name']} lives, e.g. mail.example.com. "
                                                "Several? Separate them with commas.")
                 row.add_suffix(entry)
+            rec = recipes.find(r["recipe"]) if r.get("recipe") else None
+            if rec is not None and recipes.can_share(rec):      # a web recipe you made: yours to share
+                share = Gtk.Button(icon_name="emblem-shared-symbolic", valign=Gtk.Align.CENTER, css_classes=["flat"],
+                                   tooltip_text=f"Share your {rec.name} recipe on the gallery")
+                share.connect("clicked", lambda _b, rec=rec: self.ask_share(rec))
+                row.add_suffix(share)
             b = Gtk.Button(label="Add to browser", valign=Gtk.Align.CENTER,
                            tooltip_text="Opens the script in your browser, where Tampermonkey offers "
                                         "Install. Again after changing the address.")

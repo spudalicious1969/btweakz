@@ -301,7 +301,7 @@ def recipe_card(s: Shelved) -> str:
     return (f'<a class="rcard" href="r/{s.key}/"><span class="card-name">{e(r.name)}</span>'
             f'<span class="rcard-what">{e(r.what)}</span>'
             f'<span class="card-sub">{e(s.who)} · '
-            f'{"applied with every theme" if r.kind == "terminal" else "to copy and paste"}</span></a>')
+            f'{ {"terminal": "applied with every theme", "web": "in your browser"}.get(r.kind, "to copy and paste")}</span></a>')
 
 
 def index_page(themes: list[Palette], friends: list[tuple[Palette, str]], recs: list = ()) -> str:
@@ -462,6 +462,15 @@ def recipe_page(s: Shelved) -> str:
         if s.maker and r.id in {x.id for x in recipes.shipped()}:
             does.append(f"Stands in for the {e(r.name)} recipe that comes with Btweakz. Remove it in Btweakz "
                         f"and that one comes back.")
+    elif r.kind == "web":
+        where = (", ".join(f"<code>{e(x.removeprefix('https://'))}</code>" for x in r.sites)
+                 or f"your own {e(r.name)}, at the address you give Btweakz")
+        does = [f"In your browser, on {where}: adds the CSS below, in the colours of whichever theme you apply.",
+                "Btweakz makes it a site script for Tampermonkey (Apps… → Web apps → Add to browser). "
+                "A theme change shows on the next page load.",
+                "Colours only: Btweakz refuses a web recipe that could load anything or read the page "
+                "(no url(), @import or attribute values).",
+                "Without Btweakz, every theme's page has it filled in, to paste into a user-CSS extension like Stylus."]
     else:
         does = ["Nothing on your computer: the text, filled in with a theme's colours, is on every theme's page to copy."]
     get = (f'<a class="button" href="btweakz://recipe/{s.key}">Get in Btweakz</a>'

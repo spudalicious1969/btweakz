@@ -52,14 +52,15 @@ class Script:
     what: str               # @description
     addressed: bool         # has the @match blank: needs the user's address
     site: str | None        # for a fixed-site script, the site it names (www.reddit.com)
-    own: bool               # from the user's folder
+    own: bool               # from the user's folder (or a recipe the person added)
+    recipe: str | None = None   # made from a web recipe (recipes.py), by its id
 
     @property
     def out(self) -> Path:
         return OUT_DIR / f"btweakz-{self.path.name}"
 
 
-def _read(path: Path, own: bool) -> Script:
+def _read(path: Path, own: bool, recipe: str | None = None) -> Script:
     text = path.read_text()
     head = text.split("==/UserScript==", 1)[0]
     meta: dict[str, list[str]] = {}
@@ -70,17 +71,31 @@ def _read(path: Path, own: bool) -> Script:
     site = urlsplit(matches[0].replace("*.", "")).hostname if matches else None
     return Script(id=path.name.removesuffix(".user.js"), path=path, name=name,
                   what=(meta.get("description") or [""])[0], addressed=bool(_MATCH_LINE.search(head)),
-                  site=site, own=own)
+                  site=site, own=own, recipe=recipe)
 
 
 def scripts() -> list[Script]:
-    """Every site script, shipped first then the user's own; the user's wins on a clash."""
+    """Every site script: shipped, then web recipes (recipes.py writes each as a template), then
+    the user's own; a later one wins on a clash."""
     found: dict[str, Script] = {}
-    for d, own in ((SHIPPED, False), (USER, True)):
-        if d.is_dir():
-            for f in sorted(d.glob("*.user.js")):
-                s = _read(f, own)
-                found[s.id] = s
+    if SHIPPED.is_dir():
+        for f in sorted(SHIPPED.glob("*.user.js")):
+            s = _read(f, False)
+            found[s.id] = s
+    from . import recipes
+    try:
+        made = recipes.write_userscripts()
+    except OSError:
+        made = []
+    for f in made:
+        r = recipes.find(f.name.removesuffix(".user.js"))
+        if r is not None:
+            s = _read(f, r.own, recipe=r.id)
+            found[s.id] = s
+    if USER.is_dir():
+        for f in sorted(USER.glob("*.user.js")):
+            s = _read(f, True)
+            found[s.id] = s
     return list(found.values())
 
 
@@ -97,7 +112,7 @@ def survey() -> list[dict]:
     """Every site script with its addresses, for the window and `btweakz webapps`."""
     where = addresses()
     return [{"id": s.id, "name": s.name, "what": s.what, "addressed": s.addressed, "site": s.site,
-             "own": s.own, "addresses": where.get(s.id, []),
+             "own": s.own, "recipe": s.recipe, "addresses": where.get(s.id, []),
              "script": str(s.out) if s.out.exists() else None} for s in scripts()]
 
 

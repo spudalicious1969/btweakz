@@ -307,7 +307,8 @@ def cmd_recipe(args):
     from . import recipes
     if args.action == "list":
         for r in recipes.all_recipes():
-            where = r.path if r.kind == "terminal" else f"copy: {r.filename}"
+            where = (r.path if r.kind == "terminal" else f"copy: {r.filename}" if r.kind == "copy"
+                     else "web: " + (", ".join(x.removeprefix("https://") for x in r.sites) or "your own address"))
             print(f"  {r.id:<16} {('added' if r.own else 'ships'):<6} {r.kind:<9} {where}")
         print(f"\nAdded recipes live in {recipes.USER_DIR}. docs/recipes.md says how to write one.")
         return
@@ -359,6 +360,14 @@ def cmd_recipe(args):
         if ACTIVE_FILE.exists() and r.kind == "terminal":
             args2 = argparse.Namespace(theme=ACTIVE_FILE.read_text().strip(), only=r.id, dry_run=False, json=False)
             cmd_apply(args2)
+        if r.kind == "web":
+            if ACTIVE_FILE.exists():
+                cmd_apply(argparse.Namespace(theme=ACTIVE_FILE.read_text().strip(), only="websites",
+                                             dry_run=False, json=False))
+            if r.sites:
+                print(f"Next: add it to your browser: btweakz webapps open {r.id}  (or Apps… → Web apps)")
+            else:
+                print(f"Next: say where yours lives: btweakz webapps open {r.id} <address>  (or Apps… → Web apps)")
         return
     if args.action == "show":
         r = recipes.find(args.target)
