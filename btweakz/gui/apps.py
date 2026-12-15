@@ -14,7 +14,7 @@ import threading
 
 from gi.repository import Adw, GLib, Gtk
 
-from .. import apps, webapps
+from .. import apps, recipes, webapps
 
 
 class Apps(Adw.Dialog):
@@ -41,6 +41,12 @@ class Apps(Adw.Dialog):
             row = Adw.ActionRow(title=a.name, subtitle=a.what, subtitle_lines=3)
             self.groups[a.group].add(row)
             self.rows[a.id] = row
+            r = recipes.find(a.id)
+            if r is not None and recipes.can_share(r):      # a recipe you made: yours to share
+                share = Gtk.Button(icon_name="emblem-shared-symbolic", valign=Gtk.Align.CENTER,
+                                   css_classes=["flat"], tooltip_text=f"Share your {a.name} recipe on the gallery")
+                share.connect("clicked", lambda _b, r=r: self.ask_share(r))
+                row.add_suffix(share)
 
         # Web apps: site scripts, run in the browser by Tampermonkey. Built when the survey's in,
         # since the list includes the person's own scripts.
@@ -189,6 +195,45 @@ class Apps(Adw.Dialog):
         else:
             self.set_suffix(app_id, Gtk.Label(label="Not here", valign=Gtk.Align.CENTER,
                                               css_classes=["dim-label"]))
+
+    # ---- sharing a recipe you made
+
+    def ask_share(self, r) -> None:
+        win = self.window
+        group = Adw.PreferencesGroup()
+        maker = Adw.EntryRow(title="Your name, as it will show", text=win.state.get("share_maker", ""))
+        group.add(maker)
+        d = Adw.AlertDialog(
+            heading=f"Share your {r.name} recipe",
+            body="It goes to the Btweakz gallery with your name on it. Someone reads it first, so it shows "
+                 "up there after a while, and nobody gets it unless they choose to.",
+            extra_child=group)
+        d.add_response("cancel", "Cancel")
+        d.add_response("share", "Share")
+        d.set_response_appearance("share", Adw.ResponseAppearance.SUGGESTED)
+        d.set_default_response("share")
+        d.set_close_response("cancel")
+        ready = lambda *_: d.set_response_enabled("share", bool(maker.get_text().strip()))  # noqa: E731
+        maker.connect("changed", ready)
+        ready()
+
+        def answered(_d, answer: str) -> None:
+            if answer != "share":
+                return
+            name = maker.get_text().strip()
+            win.state["share_maker"] = name
+            win.save_state()
+
+            def done(ok: bool, out: str) -> None:
+                last = out.strip().splitlines()[-1] if out.strip() else ("Sent." if ok else "It didn't go")
+                self.toasts.add_toast(Adw.Toast(title=GLib.markup_escape_text(last), timeout=0 if not ok else 8,
+                                                priority=Adw.ToastPriority.HIGH))
+
+            if not win.run_cli(["recipe", "share", r.id, "--maker", name], done):
+                self.toasts.add_toast(Adw.Toast(title="One thing at a time: try again in a moment."))
+
+        d.connect("response", answered)
+        d.present(self)
 
     # ---- changes
 

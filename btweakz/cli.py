@@ -366,6 +366,31 @@ def cmd_recipe(args):
             sys.exit(f"no recipe called '{args.target}' (see `btweakz recipe list`)")
         print(recipes.render(r, _preview_palette(args.theme)), end="")
         return
+    if args.action == "share":
+        from . import online
+        r = recipes.find(args.target) if recipes.ID_RE.match(args.target) and not Path(args.target).exists() else None
+        if r is None:
+            try:
+                r = recipes.check(Path(args.target))
+            except recipes.RecipeError as e:
+                sys.exit(f"Not a usable recipe: {e}")
+        elif not r.own:
+            sys.exit(f"The {r.name} recipe comes with Btweakz; it's on the gallery already.")
+        elif not recipes.can_share(r):
+            sys.exit(f"You got the {r.name} recipe from the gallery, so it's there already.")
+        if not args.maker:
+            sys.exit("Say what name to show with it: --maker NAME")
+        if args.dry_run:
+            print(f"Would share the {r.name} recipe ({r.kind}) as {args.maker!r} to {online.GALLERY}. "
+                  "Someone reads it before it's on the gallery.")
+            return
+        try:
+            answer = online.share_recipe(r.source.read_text(), args.maker)
+        except online.ShareError as err:
+            print(err, file=sys.stderr)
+            sys.exit(1)
+        print(answer.get("message") or "Sent.")
+        return
     if args.action == "remove":
         try:
             for f in recipes.remove(args.target):
@@ -1035,10 +1060,13 @@ def build_parser() -> argparse.ArgumentParser:
     sp.set_defaults(func=cmd_webapps)
 
     sp = sub.add_parser("recipe", help="recipes: an app's colours as text with blanks (docs/recipes.md)")
-    sp.add_argument("action", nargs="?", default="list", choices=["list", "check", "add", "show", "remove"],
+    sp.add_argument("action", nargs="?", default="list", choices=["list", "check", "add", "show", "remove", "share"],
                     help="list (default); check a recipe file; add one (shows what it does, asks first); "
-                         "show what one writes; remove one you added")
-    sp.add_argument("target", nargs="?", help="a recipe file or btweakz://recipe/ link (check, add), or a recipe's id (show, remove)")
+                         "show what one writes; remove one you added; share one you made to the online gallery")
+    sp.add_argument("target", nargs="?", help="a recipe file or btweakz://recipe/ link (check, add), a recipe's id "
+                                              "(show, remove), or either (share)")
+    sp.add_argument("--maker", help="share: the name to show with it")
+    sp.add_argument("--dry-run", action="store_true", help="share: say what would be sent, send nothing")
     sp.add_argument("--theme", help="fill the blanks from this theme (default: the active one)")
     sp.add_argument("--yes", action="store_true", help="add: don't ask")
     sp.set_defaults(func=cmd_recipe)

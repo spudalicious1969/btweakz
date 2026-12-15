@@ -1,6 +1,6 @@
 """Build the Btweakz gallery: a static site of the starter themes, each with its downloads.
 
-    .venv/bin/python gallery/build.py OUT [--shared DIR]
+    .venv/bin/python gallery/build.py OUT [--shared DIR] [--shared-recipes DIR]
 
 OUT gets index.html, one page per theme under t/<slug>/, and the files each page offers:
 the wallpaper, the theme file, a VS Code .vsix and settings block, a Chrome theme, the Windows
@@ -13,6 +13,11 @@ from Btweakz's own exporters, so the gallery can't drift from what `btweakz appl
 --shared DIR adds the "Shared by friends" shelf: one folder per approved theme, each holding
 theme.toml (its [meta] carries `shared_by`), meta.json (its `slug`) and, if one came, picture.jpg.
 Those folders are written by whoever runs the share server; this only reads them.
+
+--shared-recipes DIR adds approved recipes to the Recipes shelf beside the ones Btweakz ships:
+one folder per recipe, named for its page (r/<folder>/), holding recipe.toml and meta.json (its
+`maker`). A shared recipe keeps its own id, so one with a shipped recipe's id stands in for it on
+the computer that gets it; a shared one whose folder name ships now (promoted) is left out.
 
 OUT also gets themes.json, the list Btweakz's "Browse online" reads.
 
@@ -264,10 +269,38 @@ NEUTRAL = {"ground": "#101112", "text": "#e6e4df", "muted": "#a7a49c", "panel": 
            "panel-button-fg": "#101112"}
 
 
-def recipe_card(r) -> str:
-    return (f'<a class="rcard" href="r/{r.id}/"><span class="card-name">{e(r.name)}</span>'
+class Shelved:
+    """A recipe on the gallery: its page name (r/<key>/) and whether it ships or a friend shared it."""
+    def __init__(self, key: str, r, maker: str = ""):
+        self.key, self.r, self.maker = key, r, maker
+
+    @property
+    def who(self) -> str:
+        return f"Shared by {self.maker}" if self.maker else "Comes with Btweakz"
+
+
+def shelf_recipes(folder: Path | None) -> list[Shelved]:
+    """Shipped recipes, then approved shared ones (a shared one whose page name ships now is left out)."""
+    out = [Shelved(r.id, r) for r in recipes.shipped()]
+    keys = {s.key for s in out}
+    for d in sorted(folder.iterdir()) if folder and folder.is_dir() else []:
+        if d.name in keys or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,60}", d.name):
+            continue
+        try:
+            meta = json.loads((d / "meta.json").read_text())
+            r = recipes.parse((d / "recipe.toml").read_text(), d / "recipe.toml")
+        except (OSError, ValueError, recipes.RecipeError) as err:
+            print(f"skipped recipe {d.name}: {err}", file=sys.stderr)
+            continue
+        out.append(Shelved(d.name, r, str(meta.get("maker") or r.by)))
+    return out
+
+
+def recipe_card(s: Shelved) -> str:
+    r = s.r
+    return (f'<a class="rcard" href="r/{s.key}/"><span class="card-name">{e(r.name)}</span>'
             f'<span class="rcard-what">{e(r.what)}</span>'
-            f'<span class="card-sub">{"by " + e(r.by) + " · " if r.by else ""}'
+            f'<span class="card-sub">{e(s.who)} · '
             f'{"applied with every theme" if r.kind == "terminal" else "to copy and paste"}</span></a>')
 
 
@@ -364,16 +397,17 @@ def theme_page(p: Palette, toml_text: str, files: dict, wall_name: str | None, b
                       "Copy, then Tampermonkey › Create a new script, paste, Save.", form, acts))
     if files.get("recipes"):
         first = files["recipes"][0]
-        opts = "".join(f'<option value="{e(r.id)}" data-file="{e(f)}" data-name="{e(recipes.download_name(r))}" '
-                       f'data-how="{e(recipes.how_elsewhere(r))}">{e(r.name)}</option>'
-                       for r, f, _t in files["recipes"])
-        pres = "".join(f'<pre id="recipe-{e(r.id)}" class="code" data-recipe="{e(r.id)}"{"" if i == 0 else " hidden"}>{e(t)}</pre>'
-                       for i, (r, _f, t) in enumerate(files["recipes"]))
+        label = lambda s: s.r.name + (f" (by {s.maker})" if s.maker else "")  # noqa: E731
+        opts = "".join(f'<option value="{e(s.key)}" data-file="{e(f)}" data-name="{e(recipes.download_name(s.r))}" '
+                       f'data-how="{e(recipes.how_elsewhere(s.r))}">{e(label(s))}</option>'
+                       for s, f, _t in files["recipes"])
+        pres = "".join(f'<pre id="recipe-{e(s.key)}" class="code" data-recipe="{e(s.key)}"{"" if i == 0 else " hidden"}>{e(t)}</pre>'
+                       for i, (s, _f, t) in enumerate(files["recipes"]))
         block = (f'<div class="webapp"><label>App <select class="field" data-recipe-pick>{opts}</select></label>'
-                 f'<p class="webapp-msg" data-recipe-how>{e(recipes.how_elsewhere(first[0]))}</p></div>{pres}')
-        acts = (f'<button type="button" class="button ghost" data-copy="recipe-{e(first[0].id)}" data-recipe-copy>Copy</button>'
-                f'<a class="button ghost" href="{e(first[1])}" download="{e(recipes.download_name(first[0]))}" data-recipe-dl>Download</a>'
-                f'<a class="button ghost" href="../../r/{e(first[0].id)}/" data-recipe-page>What it does</a>')
+                 f'<p class="webapp-msg" data-recipe-how>{e(recipes.how_elsewhere(first[0].r))}</p></div>{pres}')
+        acts = (f'<button type="button" class="button ghost" data-copy="recipe-{e(first[0].key)}" data-recipe-copy>Copy</button>'
+                f'<a class="button ghost" href="{e(first[1])}" download="{e(recipes.download_name(first[0].r))}" data-recipe-dl>Download</a>'
+                f'<a class="button ghost" href="../../r/{e(first[0].key)}/" data-recipe-page>What it does</a>')
         cards.append(("Recipes", "Apps people have taught Btweakz, filled in with these colours.", block, acts))
     cards_html = "".join(
         f'<div class="panel"><h3>{e(t)}</h3><p>{e(how)}</p>{block}<div class="actions">{acts}</div></div>'
@@ -415,7 +449,8 @@ def theme_page(p: Palette, toml_text: str, files: dict, wall_name: str | None, b
 """
 
 
-def recipe_page(r) -> str:
+def recipe_page(s: Shelved) -> str:
+    r = s.r
     if r.kind == "terminal":
         does = [f"Writes <code>{e(r.path)}</code> each time you apply a theme, filled in with that theme's colours."]
         if r.hook_file:
@@ -424,20 +459,23 @@ def recipe_page(r) -> str:
         if r.reload:
             does.append(f"Tells {e(r.name)} to pick the colours up straight away if it's running.")
         does.append("Never overwrites a file Btweakz didn't write.")
+        if s.maker and r.id in {x.id for x in recipes.shipped()}:
+            does.append(f"Stands in for the {e(r.name)} recipe that comes with Btweakz. Remove it in Btweakz "
+                        f"and that one comes back.")
     else:
         does = ["Nothing on your computer: the text, filled in with a theme's colours, is on every theme's page to copy."]
-    get = (f'<a class="button" href="btweakz://recipe/{r.id}">Get in Btweakz</a>'
-           f'<a class="button ghost" href="{r.id}.toml" download>Download the recipe</a>')
+    get = (f'<a class="button" href="btweakz://recipe/{s.key}">Get in Btweakz</a>'
+           f'<a class="button ghost" href="{s.key}.toml" download>Download the recipe</a>')
     return HEAD.format(title=f"{e(r.name)} recipe · Btweakz", up="../../",
                        vars=";".join(f"--{k}:{v}" for k, v in NEUTRAL.items())) + f"""<body class="recipe">
 <nav class="wrap back"><a href="../../"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>The gallery</a></nav>
 <main>
 <section class="wrap">
-  <p class="kicker">Recipe{" · by " + e(r.by) if r.by else ""}</p>
+  <p class="kicker">Recipe · {e(s.who)}</p>
   <h1>{e(r.name)}</h1>
   <p class="lede">{e(r.what)}</p>
   <div class="actions" style="margin-top:20px">{get}</div>
-  <p class="small" style="margin-top:12px"><strong>Get in Btweakz</strong> opens Btweakz, shows you all of this in your own colours, and asks before adding it. The first time, your browser asks to open Btweakz. Every theme's page also has it filled in, under <strong>Recipes</strong>, for computers without Btweakz.</p>
+  <p class="small" style="margin-top:12px">{"" if not s.maker else "Read before it went up, and nobody gets it until they choose to. "}<strong>Get in Btweakz</strong> opens Btweakz, shows you all of this in your own colours, and asks before adding it. The first time, your browser asks to open Btweakz. Every theme's page also has it filled in, under <strong>Recipes</strong>, for computers without Btweakz.</p>
 </section>
 <section class="wrap">
   <h2>What it does</h2>
@@ -456,7 +494,7 @@ def recipe_page(r) -> str:
 
 
 # ---- build -----------------------------------------------------------------------------------
-def build(out: Path, shared_dir: Path | None = None) -> list[str]:
+def build(out: Path, shared_dir: Path | None = None, recipes_dir: Path | None = None) -> list[str]:
     if out.exists():
         for child in out.iterdir():  # keep the folder itself (a bind mount or docroot)
             shutil.rmtree(child) if child.is_dir() else child.unlink()
@@ -465,6 +503,7 @@ def build(out: Path, shared_dir: Path | None = None) -> list[str]:
         (shutil.copytree if f.is_dir() else shutil.copy2)(f, out / f.name)
 
     reddit = (SHIPPED_USERSCRIPTS / "reddit.user.js").read_text()
+    shelf = shelf_recipes(recipes_dir)
     themes, friends, built, listing = [], [], [], []
     shelves = [(p, w, t, "") for p, w, t in starters()] + [(p, w, t, maker(t)) for p, w, t in shared(shared_dir)]
     for p, wall, toml_text, by in shelves:
@@ -501,11 +540,11 @@ def build(out: Path, shared_dir: Path | None = None) -> list[str]:
         scripts = [("Reddit", f"btweakz-{p.slug}-reddit.user.js")]
         (d / scripts[0][1]).write_text(baked_userscript(reddit, p))
         recs = []
-        for r in recipes.shipped():
-            text = recipes.render(r, p)
-            name = f"recipe-{r.id}.txt"
+        for sh in shelf:
+            text = recipes.render(sh.r, p)
+            name = f"recipe-{sh.key}.txt"
             (d / name).write_text(text)
-            recs.append((r, name, text))
+            recs.append((sh, name, text))
         files = {
             "recipes": recs,
             "vsix": f"btweakz-{p.slug}.vsix", "vscode_settings": vscode.settings_block(p),
@@ -523,12 +562,11 @@ def build(out: Path, shared_dir: Path | None = None) -> list[str]:
                         "by": by, "colors": p.colors, "theme": f"t/{p.slug}/{p.slug}.toml",
                         "picture": f"t/{p.slug}/{wall_name}" if wall_name else None,
                         "thumb": f"t/{p.slug}/thumb.jpg", "page": f"t/{p.slug}/"})
-    shelf = recipes.shipped()
-    for r in shelf:
-        rd = out / "r" / r.id
+    for sh in shelf:
+        rd = out / "r" / sh.key
         rd.mkdir(parents=True)
-        shutil.copy2(r.source, rd / f"{r.id}.toml")
-        (rd / "index.html").write_text(recipe_page(r))
+        shutil.copy2(sh.r.source, rd / f"{sh.key}.toml")
+        (rd / "index.html").write_text(recipe_page(sh))
     (out / "index.html").write_text(index_page(themes, friends, shelf))
     (out / "themes.json").write_text(json.dumps({"version": 1, "built": STAMP, "themes": listing}, indent=1) + "\n")
     return built
@@ -538,8 +576,9 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("out", type=Path)
     ap.add_argument("--shared", type=Path, help="folder of approved shared themes")
+    ap.add_argument("--shared-recipes", type=Path, help="folder of approved shared recipes")
     a = ap.parse_args()
-    built = build(a.out, a.shared)
+    built = build(a.out, a.shared, a.shared_recipes)
     print(f"built {len(built)} themes into {a.out}: {', '.join(built)}")
 
 

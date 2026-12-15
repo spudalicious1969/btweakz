@@ -131,6 +131,25 @@ your colours, and asks before adding it (`btweakz recipe add btweakz://recipe/<i
 command line). Each theme's page also has every recipe filled in with that theme, to copy onto a
 computer without Btweakz.
 
+## Sharing one
+
+`btweakz recipe share <id or file> --maker "Your name"` sends a recipe you made to the gallery (the
+window has a **Share** button on your own recipe's row in **Apps…**). Someone reads it first; once
+it's up, it's on the Recipes shelf with your name on it, and nobody gets it unless they choose
+**Get in Btweakz**. What the gallery keeps is your recipe written again from what Btweakz read:
+the template word for word, comments outside it dropped. Recipes that ship with Btweakz, and ones
+you got from the gallery, aren't yours to share.
+
+- **A hidden character is refused** (right-to-left overrides, zero-width marks, other control
+  characters besides tab and newline), here and on the gallery: they make text read differently
+  than it is, and these get read by a person.
+- **A better version of a recipe that ships:** give it the same `id` (and `path`). On a computer
+  that gets yours, it stands in for the shipped one; removing it brings that one back. A recipe
+  with a different id that writes the same file is refused, since the two would overwrite each
+  other on every apply.
+- A shared recipe can later be made part of Btweakz itself, so every computer has it without
+  asking, like cmus. That's the maintainer's call, one recipe at a time.
+
 ## Writing one well
 
 1. Find the app's colour settings: its man page, its docs, or an example theme it ships (cmus keeps

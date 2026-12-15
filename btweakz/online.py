@@ -101,6 +101,30 @@ def share(slug: str, maker: str, credit: str = "", with_picture: bool = True) ->
         raise ShareError(f"Couldn't reach the gallery: {reason}") from None
 
 
+def _post(path: str, body: dict) -> dict:
+    req = urllib.request.Request(f"{GALLERY}{path}", data=json.dumps(body).encode(), method="POST",
+                                 headers={"Content-Type": "application/json",
+                                          "User-Agent": f"btweakz/{__version__}"})
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            return json.loads(r.read())
+    except urllib.error.HTTPError as err:
+        try:
+            msg = json.loads(err.read()).get("error")
+        except (ValueError, AttributeError):
+            msg = None
+        raise ShareError(msg or f"The gallery said no ({err.code}).") from None
+    except (urllib.error.URLError, TimeoutError, OSError) as err:
+        raise ShareError(f"Couldn't reach the gallery: {getattr(err, 'reason', err)}") from None
+
+
+def share_recipe(text: str, maker: str) -> dict:
+    """Send a recipe (its TOML) to the gallery. Someone reads it before it's there with your name on it."""
+    if not maker.strip():
+        raise ShareError("Say what name to show with it.")
+    return _post("/api/share-recipe", {"maker": maker, "recipe": text})
+
+
 # ---- browse and get ------------------------------------------------------------------------------
 _SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{0,60}$")
 

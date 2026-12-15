@@ -36,6 +36,7 @@ from .palette import Palette, nearest_xterm256, hex_to_rgb, rgb_to_hex
 SHIPPED_DIR = Path(__file__).resolve().parent / "recipes"
 USER_DIR = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share") / "btweakz" / "recipes"
 STATE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local" / "state") / "btweakz" / "recipes.json"
+GOTTEN = STATE.parent / "recipes-gotten.json"     # ids added from the gallery: theirs, not ours to share
 
 FORMAT = 1
 KINDS = ("terminal", "copy")
@@ -154,8 +155,24 @@ def _str(d: dict, key: str, required: bool = True) -> str | None:
     return v
 
 
+def hidden(text: str) -> str | None:
+    """The first character that would make the text read differently than it is: controls other
+    than tab and newline, and invisible formatting (right-to-left overrides, zero-width marks)."""
+    import unicodedata
+    for i, ch in enumerate(text):
+        if ch in "\n\t":
+            continue
+        if unicodedata.category(ch) in ("Cc", "Cf", "Co", "Cs", "Zl", "Zp"):
+            line = text.count("\n", 0, i) + 1
+            return f"U+{ord(ch):04X} on line {line}"
+    return None
+
+
 def parse(text: str, source: Path, own: bool = False) -> Recipe:
     """A recipe from its TOML, or RecipeError saying plainly what's wrong."""
+    text = text.replace("\r\n", "\n")
+    if h := hidden(text):
+        raise RecipeError(f"it holds a hidden character ({h}); a recipe is plain text you can read")
     try:
         d = tomllib.loads(text)
     except tomllib.TOMLDecodeError as e:
@@ -210,6 +227,44 @@ def parse(text: str, source: Path, own: bool = False) -> Recipe:
             if k in d:
                 raise RecipeError(f"`{k}` is for terminal recipes")
     return r
+
+
+LITERAL = "'" * 3
+
+
+def to_toml(r: Recipe) -> str:
+    """The recipe written again from its checked values (the gallery keeps this, never what was sent).
+    The template stays word for word: a multi-line literal string where it can be, so it reads as
+    itself in the file; escaped otherwise."""
+    q = lambda v: json.dumps(v, ensure_ascii=False)  # noqa: E731 — a valid TOML basic string
+    lines = [f"recipe = {FORMAT}", f"id = {q(r.id)}", f"name = {q(r.name)}", f"what = {q(r.what)}",
+             f"kind = {q(r.kind)}"]
+    if r.by:
+        lines.append(f"by = {q(r.by)}")
+    if r.commands:
+        lines.append(f"commands = [{', '.join(q(c) for c in r.commands)}]")
+    if r.packages:
+        lines.append("packages = { " + ", ".join(f"{k} = {q(v)}" for k, v in sorted(r.packages.items())) + " }")
+    if r.link:
+        lines.append(f"link = {q(r.link)}")
+    if r.kind == "terminal":
+        lines.append(f"path = {q(r.path)}")
+        if r.hook_file:
+            lines.append(f"hook = {{ file = {q(r.hook_file)}, line = {q(r.hook_line)} }}")
+        if r.reload:
+            lines.append(f"reload = {q(r.reload)}")
+    else:
+        lines.append(f"filename = {q(r.filename)}")
+    head = "\n".join(lines) + "\n\n"
+    t = r.template
+    if LITERAL not in t and not t.endswith("'"):
+        out = head + f"template = {LITERAL}\n{t}{LITERAL}\n"     # the newline after ''' isn't part of it
+        try:
+            if parse(out, r.source).template == t:
+                return out
+        except RecipeError:
+            pass
+    return head + f"template = {q(t)}\n"                       # never serve something that reads differently
 
 
 def _blank_ok(blank: str) -> None:
@@ -376,14 +431,52 @@ def preview(r: Recipe, p: Palette) -> str:
     return "\n".join(lines)
 
 
-def add(path: Path) -> Path:
+def same_file(r: Recipe) -> Recipe | None:
+    """Another recipe here that writes the same file (two would overwrite each other on every apply)."""
+    if r.kind != "terminal":
+        return None
+    return next((o for o in all_recipes() if o.id != r.id and o.kind == "terminal"
+                 and o.target() == r.target()), None)
+
+
+def add(path: Path, from_gallery: bool | None = None) -> Path:
+    """Copy a recipe into the person's folder. From the gallery (fetched into CACHE by fetch_link)
+    it's remembered as gotten, so it isn't offered back to the gallery as theirs."""
+    if from_gallery is None:
+        from_gallery = Path(path).resolve().parent == CACHE.resolve()
     r = check(path)
     if builtin_clash(r.id):
         raise RecipeError(f"Btweakz already has a built-in `{r.id}`; give the recipe another id")
+    if other := same_file(r):
+        if other.own:
+            raise RecipeError(f"the {other.name} recipe (`{other.id}`) already writes {r.path}; "
+                              f"remove that one first (btweakz recipe remove {other.id})")
+        raise RecipeError(f"the {other.name} recipe that comes with Btweakz already writes {r.path}; "
+                          f"give this one the id `{other.id}` and it stands in for that one")
     USER_DIR.mkdir(parents=True, exist_ok=True)
     dest = USER_DIR / f"{r.id}.toml"
     shutil.copyfile(path, dest)
+    gotten = _gotten()
+    gotten.discard(r.id) if not from_gallery else gotten.add(r.id)
+    _save_gotten(gotten)
     return dest
+
+
+def _gotten() -> set[str]:
+    try:
+        return set(json.loads(GOTTEN.read_text()))
+    except (OSError, ValueError, TypeError):
+        return set()
+
+
+def _save_gotten(ids: set[str]) -> None:
+    GOTTEN.parent.mkdir(parents=True, exist_ok=True)
+    GOTTEN.write_text(json.dumps(sorted(ids)))
+
+
+def can_share(r: Recipe) -> bool:
+    """Yours to share: added here by you (not one that ships, not one you got from the gallery)."""
+    return r.own and r.id not in _gotten()
 
 
 def remove(rid: str) -> list[str]:
@@ -393,6 +486,10 @@ def remove(rid: str) -> list[str]:
         raise RecipeError(f"no added recipe called `{rid}`" + (" (that one ships with Btweakz)" if r else ""))
     gone = [str(r.source)]
     r.source.unlink()
+    gotten = _gotten()
+    if rid in gotten:
+        gotten.discard(rid)
+        _save_gotten(gotten)
     owned = _owned()
     for f, who in list(owned.items()):
         if who == rid:
