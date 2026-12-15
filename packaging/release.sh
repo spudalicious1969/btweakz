@@ -112,8 +112,10 @@ fi
     git push -q --force "$(git -C "$ROOT" remote get-url origin)" gh-pages
 )
 echo "pushed gh-pages"
+# A first push of gh-pages usually turns Pages on by itself; asking again answers 409.
 if ! gh api "repos/$REPO/pages" >/dev/null 2>&1; then
-    gh api -X POST "repos/$REPO/pages" -f "source[branch]=gh-pages" -f "source[path]=/" >/dev/null
+    gh api -X POST "repos/$REPO/pages" -f "source[branch]=gh-pages" -f "source[path]=/" >/dev/null 2>&1 || true
+    gh api "repos/$REPO/pages" >/dev/null 2>&1 || die "couldn't turn on GitHub Pages (Settings > Pages > gh-pages)"
     echo "turned on GitHub Pages"
 fi
 
