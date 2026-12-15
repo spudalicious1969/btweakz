@@ -1,5 +1,8 @@
 """The Apps page: what Btweakz can theme, which of them this computer has, and getting the rest.
 
+The last group, Web apps, is the site scripts (webapps.py): Tampermonkey, then one row per script,
+with an address box for a web app people run themselves and Add to browser.
+
 One row per app. Install uses the system's own software through `bin/btweakz apps install` (GNOME's
 password prompt), then puts the current theme on the new app. Apps the system doesn't carry get
 a "Get it" link to their own page. Reading the list happens in a thread; changes go through the
@@ -11,7 +14,7 @@ import threading
 
 from gi.repository import Adw, GLib, Gtk
 
-from .. import apps
+from .. import apps, webapps
 
 
 class Apps(Adw.Dialog):
@@ -39,6 +42,18 @@ class Apps(Adw.Dialog):
             self.groups[a.group].add(row)
             self.rows[a.id] = row
 
+        # Web apps: site scripts, run in the browser by Tampermonkey. Built when the survey's in,
+        # since the list includes the person's own scripts.
+        self.web = Adw.PreferencesGroup(
+            title="Web apps",
+            description="Websites in your theme, in Chrome or Chromium, through the Tampermonkey "
+                        "extension. Once, in <tt>chrome://extensions</tt> → Tampermonkey → "
+                        "<b>Details</b>, switch on <b>Allow User Scripts</b> and <b>Allow access to "
+                        "file URLs</b>. For an app you run yourself, type its address; then "
+                        "<b>Add to browser</b> and press Install there.")
+        self.page.add(self.web)
+        self.web_rows: list[Gtk.Widget] = []
+
         self.toasts = Adw.ToastOverlay(child=self.page)
         view = Adw.ToolbarView(content=self.toasts)
         view.add_top_bar(Adw.HeaderBar())
@@ -54,14 +69,93 @@ class Apps(Adw.Dialog):
 
         def work() -> None:
             rows = apps.survey()
-            GLib.idle_add(self.surveyed, rows)
+            web = (webapps.tampermonkey(), webapps.survey())
+            GLib.idle_add(self.surveyed, rows, web)
 
         threading.Thread(target=work, daemon=True).start()
 
-    def surveyed(self, rows: list[dict]) -> bool:
+    def surveyed(self, rows: list[dict], web: tuple) -> bool:
         for r in rows:
             self.show(r)
+        self.show_web(*web)
         return False
+
+    # ---- web apps
+
+    def show_web(self, tm: bool | None, scripts: list[dict]) -> None:
+        for w in self.web_rows:
+            self.web.remove(w)
+        self.web_rows = []
+
+        row = Adw.ActionRow(title="Tampermonkey", subtitle="The browser extension that runs these.",
+                            subtitle_lines=2)
+        if tm:
+            box = Gtk.Box(spacing=6, valign=Gtk.Align.CENTER, css_classes=["dim-label"])
+            box.append(Gtk.Image(icon_name="object-select-symbolic"))
+            box.append(Gtk.Label(label="Installed"))
+            row.add_suffix(box)
+        else:
+            row.add_suffix(self.link_button(webapps.TAMPERMONKEY_LINK))
+        self.add_web(row)
+
+        for r in scripts:
+            row = Adw.ActionRow(title=r["name"] + (" (yours)" if r["own"] else ""), subtitle=r["what"],
+                                subtitle_lines=3)
+            entry = None
+            if r["addressed"]:
+                entry = Gtk.Entry(text=", ".join(a.removeprefix("https://") for a in r["addresses"]),
+                                  placeholder_text="its address", width_chars=22,
+                                  valign=Gtk.Align.CENTER,
+                                  tooltip_text=f"Where your {r['name']} lives, e.g. mail.example.com. "
+                                               "Several? Separate them with commas.")
+                row.add_suffix(entry)
+            b = Gtk.Button(label="Add to browser", valign=Gtk.Align.CENTER,
+                           tooltip_text="Opens the script in your browser, where Tampermonkey offers "
+                                        "Install. Again after changing the address.")
+            b.connect("clicked", lambda _b, r=r, e=entry: self.add_to_browser(r, e))
+            if entry is not None:
+                entry.connect("activate", lambda _e, b=b: b.emit("clicked"))
+            row.add_suffix(b)
+            self.add_web(row)
+
+    def add_web(self, row: Gtk.Widget) -> None:
+        self.web.add(row)
+        self.web_rows.append(row)
+
+    def link_button(self, link: str) -> Gtk.Button:
+        b = Gtk.Button(valign=Gtk.Align.CENTER, tooltip_text=link)
+        inner = Gtk.Box(spacing=6)
+        inner.append(Gtk.Label(label="Get it"))
+        inner.append(Gtk.Image(icon_name="adw-external-link-symbolic"))
+        b.set_child(inner)
+        b.connect("clicked", lambda *_: Gtk.UriLauncher(uri=link).launch(self.window, None, None))
+        return b
+
+    def add_to_browser(self, r: dict, entry: Gtk.Entry | None) -> None:
+        args = ["webapps", "open", r["id"]]
+        if entry is not None:
+            typed = [a for a in entry.get_text().replace(",", " ").split() if a]
+            if not typed:
+                self.toasts.add_toast(Adw.Toast(title=f"Type where your {r['name']} lives first"))
+                entry.grab_focus()
+                return
+            args += typed
+
+        def done(ok: bool, out: str) -> None:
+            lines = [l for l in out.strip().splitlines() if l.strip()]
+            if ok:
+                title = (f"Opened {r['name']} in your browser: press Install there. Plain text "
+                         "instead? Tampermonkey needs Allow access to file URLs.")
+                self.toasts.add_toast(Adw.Toast(title=GLib.markup_escape_text(title), timeout=10,
+                                                priority=Adw.ToastPriority.HIGH))
+                self.load()
+            else:
+                last = lines[-1] if lines else "it didn't work"
+                self.toasts.add_toast(Adw.Toast(title=GLib.markup_escape_text(last), timeout=0,
+                                                priority=Adw.ToastPriority.HIGH))
+
+        if not self.window.run_cli(args, done):
+            self.toasts.add_toast(Adw.Toast(title="One thing at a time: try again in a moment."))
 
     def set_suffix(self, app_id: str, widget: Gtk.Widget) -> None:
         old = self.suffixes.pop(app_id, None)
@@ -91,13 +185,7 @@ class Apps(Adw.Dialog):
             b.connect("clicked", lambda *_: self.run(app_id, "install"))
             self.set_suffix(app_id, b)
         elif r["how"] == "link":
-            b = Gtk.Button(valign=Gtk.Align.CENTER, tooltip_text=r["link"])
-            inner = Gtk.Box(spacing=6)
-            inner.append(Gtk.Label(label="Get it"))
-            inner.append(Gtk.Image(icon_name="adw-external-link-symbolic"))
-            b.set_child(inner)
-            b.connect("clicked", lambda *_: Gtk.UriLauncher(uri=r["link"]).launch(self.window, None, None))
-            self.set_suffix(app_id, b)
+            self.set_suffix(app_id, self.link_button(r["link"]))
         else:
             self.set_suffix(app_id, Gtk.Label(label="Not here", valign=Gtk.Align.CENTER,
                                               css_classes=["dim-label"]))

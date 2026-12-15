@@ -9,6 +9,13 @@ one). Install the written copy by opening it as a `file://` URL in a browser wit
 Btweakz prints the path whenever a script changed and needs reinstalling. Browser setup (file
 access, Allow User Scripts) is in `docs/websites.md`.
 
+**Web apps** (apps people run at their own address: `nexterm.user.js`, `cypht.user.js`) have a
+blank instead of a site: `// @match        __BTWEAKZ_MATCH__`. Such a script is written only once
+the user gives it an address (`~/.config/btweakz/web-apps.toml`, through the Apps page or
+`btweakz webapps set <id> <address>`), with one `@match` per address, and removed again if the
+address is. Any template with the blank is a web app, a user's own included; `btweakz/webapps.py`
+knows no app by name.
+
 The colours are not in the scripts: `palette.js` is re-read on every page load, so a theme
 change shows on the next reload. What a template can use:
 
@@ -59,3 +66,28 @@ Puts this computer's Btweakz theme on www.reddit.com (new Reddit).
 - Testing: run it headless (e.g. Playwright) with Tampermonkey's `GM_*` functions
   stubbed and a palette.js fed in, then screenshot. Logged out only, so surfaces
   that need an account aren't covered.
+
+# nexterm.user.js
+
+Your own Nexterm (the web terminal) in this computer's theme.
+
+- **The interface**: Nexterm paints from CSS variables (`--background`, `--text`,
+  `--accent-color`…, in `client/src/common/styles/_colors.sass`). The script sets them with
+  `:root:root:root` specificity, over Nexterm's own themes and an account's custom theme; the
+  accent needs `!important` because Nexterm sets it inline from the account. Works on stock
+  Nexterm.
+- **The terminal**: xterm.js takes a theme object, not CSS. A Nexterm whose client fetches
+  `/terminal-themes.json` into its theme picker (a small patch, not in Nexterm 1.2) gets a
+  "This computer" entry: the script wraps that one fetch and adds `btweakz` from palette.js's
+  `terminal`. Pick it once; the account remembers the choice and each computer fills in its own
+  colours. On stock Nexterm this part does nothing.
+
+# cypht.user.js
+
+Your own Cypht (webmail) in this computer's theme.
+
+- Cypht's themes are thin layers over Bootstrap 5.3 custom properties, so most of the page
+  follows `--bs-*`; a second block covers surfaces `site.css` paints with literal colours.
+- Lines come from the foreground at low strength, never base02.
+- The style goes in at document-start (no flash) and moves to the end of the page once parsed,
+  so it wins over a server-side theme with the same selectors.

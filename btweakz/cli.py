@@ -295,6 +295,49 @@ def cmd_get(args):
     print(f"{p.name} is yours{', with its picture' if pic else ''}. Apply it with: btweakz apply {p.slug}")
 
 
+def cmd_webapps(args):
+    from . import webapps
+    if args.action == "list":
+        rows = webapps.survey()
+        if args.json:
+            print(json.dumps({"tampermonkey": webapps.tampermonkey(), "scripts": rows}, indent=1))
+            return
+        tm = webapps.tampermonkey()
+        print("Tampermonkey: " + ("installed" if tm else f"not found; get it at {webapps.TAMPERMONKEY_LINK}"))
+        for r in rows:
+            where = (", ".join(r["addresses"]) or "needs your address") if r["addressed"] else r["site"] or ""
+            print(f"  {r['id']:<12} {r['name']:<16} {where}")
+            if r["script"]:
+                print(f"  {'':<12} {'':<16} file://{r['script']}")
+        return
+
+    script = webapps.find(args.script or "")
+    if script is None:
+        sys.exit(f"no site script called '{args.script}' (see `btweakz webapps`)")
+    if args.action == "set" or (args.action == "open" and args.address):
+        if not script.addressed:
+            sys.exit(f"{script.name} always goes to {script.site}; it has no address to set")
+        try:
+            now = webapps.set_addresses(script.id, args.address)
+        except webapps.AddressError as e:
+            sys.exit(f"Not saved: {e}")
+        print(f"{script.name}: " + (", ".join(now) if now else "address forgotten"))
+    # Write it (or take it away) for the current theme now, rather than at the next apply.
+    if ACTIVE_FILE.exists():
+        cmd_apply(argparse.Namespace(theme=ACTIVE_FILE.read_text().strip(), only="websites",
+                                     dry_run=False, json=False))
+    if args.action == "open":
+        if not script.out.exists():
+            sys.exit(f"{script.name} isn't written yet: "
+                     + (f"give it an address first (`btweakz webapps set {script.id} <address>`)"
+                        if script.addressed else "apply a theme first"))
+        try:
+            browser = webapps.open_in_browser(script.out)
+        except OSError as e:
+            sys.exit(str(e))
+        print(f"Opened {script.name} in {browser}: press Install there.")
+
+
 def cmd_apps(args):
     from . import apps
     if args.action == "list":
@@ -902,6 +945,15 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("app", nargs="?", help="the app's id, as `btweakz apps` lists it")
     sp.add_argument("--json", action="store_true")
     sp.set_defaults(func=cmd_apps)
+
+    sp = sub.add_parser("webapps", help="site scripts for web apps at your own address (Nexterm, Cypht…)")
+    sp.add_argument("action", nargs="?", default="list", choices=["list", "set", "open"],
+                    help="list (default); set a web app's address(es), none to forget; "
+                         "open a script in the browser to install it (an address given here is set first)")
+    sp.add_argument("script", nargs="?", help="the script's id, as `btweakz webapps` lists it")
+    sp.add_argument("address", nargs="*", help="for set: where yours lives, e.g. mail.example.com")
+    sp.add_argument("--json", action="store_true")
+    sp.set_defaults(func=cmd_webapps)
 
     sp = sub.add_parser("pack", help="save a theme as a .btweakz file (with its picture) to give someone")
     sp.add_argument("theme")

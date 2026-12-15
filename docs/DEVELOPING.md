@@ -85,7 +85,7 @@ Conventions worth knowing before you extend it:
 | `papirus` | Folder colours baked into Papirus (`btweakz/papirus_tint.py`). Needs `papirus-folders`. Admin rights. |
 | `chrome` | An unpacked Chrome theme in `~/.config/btweakz/chrome-theme/`. |
 | `vscode`, `marktext` | A VS Code theme (`btweakz-theme.vsix`, kept in `~/.config/btweakz/vscode/` and installed when VS Code is here); MarkText's custom CSS. |
-| `websites` | Userscripts that paint sites from the palette; see [websites.md](websites.md). |
+| `websites` | Userscripts that paint sites from the palette; see [websites.md](websites.md). Web apps at the user's own address (Nexterm, Cypht) get theirs once `webapps.py` has an address. |
 | `active` | Records the theme in use and writes `palette.toml`. Always last. |
 
 ### The fastfetch adapter: theming a picture, not a config

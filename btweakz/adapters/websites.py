@@ -13,8 +13,10 @@ Each apply writes into `~/.config/btweakz/websites/`:
 - `btweakz-websites.user.js`, only if `~/.config/btweakz/websites.txt` lists sites (one
   Tampermonkey match pattern per line, `https://*.example.com/*`, `#` for comments): sets the
   `--btz-*` contract below on those sites, for sites built to read it.
-- One script per site-specific userscript: the ones shipped in `btweakz/userscripts/` (Reddit)
-  and any the user keeps in `~/.config/btweakz/userscripts/`. Those are templates: the line
+- One script per site-specific userscript: the ones shipped in `btweakz/userscripts/` (Reddit,
+  and web apps people run at their own address: Nexterm, Cypht) and any the user keeps in
+  `~/.config/btweakz/userscripts/`. A web app's is written only once it has an address
+  (`webapps.py`: its `@match` is a blank). Those are templates: the line
   `// @require      file://__BTWEAKZ_PALETTE_JS__` becomes this user's palette.js path, which is
   why they're written per user and not installed straight from the repo.
 
@@ -78,12 +80,8 @@ def sites(path: Path = SITES_FILE) -> list[str]:
 
 def templates() -> dict[str, Path]:
     """Site-specific userscript templates by output name; the user's own win over shipped ones."""
-    found = {}
-    for d in (SHIPPED_SCRIPTS, USER_SCRIPTS):
-        if d.is_dir():
-            for f in sorted(d.glob("*.user.js")):
-                found[f"btweakz-{f.name}"] = f
-    return found
+    from .. import webapps
+    return {s.out.name: s.path for s in webapps.scripts()}
 
 
 def targets(palette_slug: str | None = None) -> list[Path]:
@@ -202,8 +200,15 @@ def _write_if_changed(path: Path, text: str, dry_run: bool) -> bool:
 
 def apply(palette: Palette, dry_run: bool = False) -> dict:
     match = sites()
-    scripts = {n: t.read_text().replace(PLACEHOLDER, str(PALETTE_JS)).replace(WALLPAPER_PLACEHOLDER, str(WALLPAPER_JS))
-               for n, t in templates().items()}
+    from .. import webapps
+    where = webapps.addresses()
+    scripts, waiting = {}, []
+    for s in webapps.scripts():
+        text = webapps.render(s, s.path.read_text(), where.get(s.id, []))
+        if text is None:            # a web app with no address yet: nothing to write
+            waiting.append(s)
+            continue
+        scripts[s.out.name] = text.replace(PLACEHOLDER, str(PALETTE_JS)).replace(WALLPAPER_PLACEHOLDER, str(WALLPAPER_JS))
     if match:
         scripts[USERSCRIPT.name] = userscript(match)
     if not dry_run:
@@ -216,6 +221,11 @@ def apply(palette: Palette, dry_run: bool = False) -> dict:
         except Exception as e:  # a bad picture must not cost the colours
             WALLPAPER_JS.write_text(f"// wallpaper failed: {e}\nvar BTWEAKZ_WALLPAPER = null;\n")
     changed = [OUT_DIR / n for n, text in scripts.items() if _write_if_changed(OUT_DIR / n, text, dry_run)]
+    # An address taken away takes its script with it (only ever one Btweakz wrote).
+    if not dry_run:
+        for s in waiting:
+            if s.out.exists() and s.out.read_text().startswith("// ==UserScript=="):
+                s.out.unlink()
     wrote = [str(PALETTE_JS), str(WALLPAPER_JS)] + [str(c) for c in changed]
     what = f"{len(scripts)} userscript(s) wear {palette.slug}"
     if dry_run:
