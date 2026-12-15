@@ -100,6 +100,26 @@ which is close but loses some tint. If the app takes hex at all, use hex.
   don't. The CSS is added after the site's own, but a site that styles things inline or adds
   its styles late wins anyway: use `!important` where the site fights back.
 
+A small web recipe, whole:
+
+```toml
+recipe = 1
+id = "example-site"
+name = "Example Domain"
+what = "The example.com page, in your theme."
+kind = "web"
+sites = ["example.com"]
+
+template = """
+html, body { background: {{base00}} !important; color: {{base05}} !important; }
+a { color: {{accent}} !important; }
+pre { background: rgba({{base02|rgb}}, 0.6); border: 1px solid {{base0D|mix(base00, 0.5)}}; }
+"""
+```
+
+Find the site's own colour settings first (many sites keep them in CSS variables: set those, and
+the whole site follows), and look at it in one dark and one light theme.
+
 ### What a web recipe may not do
 
 CSS can reach out of the page: `url()` loads something from anywhere, and an attribute selector
@@ -137,6 +157,7 @@ btweakz recipe add my-app.toml     # shows the same, asks, then adds it and appl
 btweakz recipe list                # shipped and added
 btweakz recipe show cmus           # the text it writes, in the active theme (--theme to pick)
 btweakz recipe remove my-app       # takes away an added recipe and the file it wrote
+btweakz recipe share my-app --maker "Your name"   # to the online gallery, read by a person first
 btweakz apply <theme> --only cmus  # apply just that one
 ```
 

@@ -113,5 +113,6 @@ If your site doesn't use variables, you can still use the colours directly:
   `getComputedStyle(document.documentElement).getPropertyValue("--btz-base0D").trim()`.
   The script runs before your page's own scripts, but if you need to be certain, watch
   `data-btz-scheme` with a `MutationObserver`.
-- **Sites you don't control** (someone else's web app) can be themed too, but that takes a
-  separate userscript written for that site, and it can break when the site changes.
+- **Sites you don't control** (someone else's site or web app) can be themed too, with a **web
+  recipe**: CSS for that site with blanks for the colours ([recipes.md](recipes.md)). It can break
+  when the site changes its look.

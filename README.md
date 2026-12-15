@@ -6,7 +6,7 @@ your terminal apps.
 
 ![The Btweakz window: a gallery of themes, with Winter Fox selected and its wallpaper beside it](docs/screenshot.png)
 
-Nearly 700 themes come with it, and 19 of them bring their own wallpaper. You can also drop in
+Nearly 700 themes come with it, and 17 of them bring their own wallpaper. You can also drop in
 a picture you love: Btweakz shows the themes that match it, or lets you build a new one by
 pointing at its colours.
 
@@ -43,9 +43,9 @@ delete `/etc/apt/sources.list.d/btweakz.sources` (Ubuntu) or set `enabled=0` in
 
 ### Themes for your other computers
 
-The [Btweakz gallery](https://btweakz.spudalicio.us) has a page per starter theme, with its
-wallpaper and downloads for a Mac or Windows: VS Code, Chrome, Windows Terminal, Ghostty,
-Mattermost, and website userscripts.
+The [Btweakz gallery](https://btweakz.spudalicio.us) has a page for each starter theme and each
+theme friends have shared, with its wallpaper and downloads for a Mac or Windows: VS Code,
+Chrome, Windows Terminal, Ghostty, Mattermost, website userscripts and recipes.
 
 ## First run
 
@@ -121,6 +121,27 @@ picture. Send it however you like. When they open it (double-click it, or click 
 downloads), Btweakz shows them the theme and asks before adding it. The gallery has a `.btweakz`
 for every theme too. From the command line: `btweakz pack <theme>` and `btweakz add <file>`.
 
+## Recipes: teach it a new app
+
+Btweakz knows the apps in the table below. A **recipe** teaches it one more: a small file with the
+app's colour settings, where the colours are blanks Btweakz fills in from each theme. There are
+three kinds:
+
+- **terminal**, for an app on this computer (cmus is one, and comes with Btweakz). Every theme
+  you apply reaches it, like any other app here.
+- **web**, for a website, or a web app you run yourself: Btweakz turns it into a userscript, the
+  same as Reddit and the web apps below. A web recipe can only change colours; Btweakz refuses
+  one that could load anything or read the page.
+- **copy**, for an app somewhere else: text to copy or download.
+
+**Getting one:** the gallery's **Recipes** shelf has a page for each, showing exactly what it
+writes. **Get in Btweakz** opens Btweakz, which shows you everything it will do, in your colours,
+and asks before adding it. **Making one:** most people ask an AI assistant to write it from
+[docs/recipes.md](docs/recipes.md), then check it with `btweakz recipe check <file>` and add it
+with `btweakz recipe add <file>`. **Sharing one:** your own recipe's row in **Apps…** has a share
+button (or `btweakz recipe share <id> --maker "Your name"`); someone reads it before it's on the
+gallery. `btweakz recipe list` shows what you have; `btweakz recipe remove <id>` takes one away.
+
 ## What it themes
 
 Btweakz themes whatever it finds and quietly skips the rest. Nothing needs setting up first,
@@ -136,7 +157,7 @@ but each of these adds to the effect if you use it:
 | **Chrome / Chromium** | a theme in `~/.config/btweakz/chrome-theme/`: load it once (see below) |
 | **Reddit** | through a userscript (see below) |
 | **Web apps** | **Element**, **Nexterm** and **Cypht**, at your own address (Element on app.element.io too), through userscripts (see below) |
-| **Anything else** | a **recipe** teaches Btweakz a new app: one small file, the app's colour settings with blanks. Your AI assistant can write one from [docs/recipes.md](docs/recipes.md) |
+| **Anything else** | a **recipe** (above) teaches Btweakz a new app or website |
 | **Your own websites** | if you run sites of your own, they can follow your theme too: **Sites built for Btweakz** under Web apps ([docs/websites.md](docs/websites.md)) |
 
 ### Getting the apps
@@ -189,7 +210,7 @@ terminal) and **Cypht** (webmail). In Chrome or Chromium:
    opens.
 
 From then on those sites wear whatever theme you apply; reload the page to see a change. Change
-an address and add it again. From a terminal: `btweakz webapps`, `btweakz webapps set cypht
+an address and add it again. A web recipe you've added shows up in the same list. From a terminal: `btweakz webapps`, `btweakz webapps set cypht
 mail.example.com`, `btweakz webapps open cypht`.
 
 ## Something not working?
@@ -214,8 +235,9 @@ btweakz --help               # everything else
 
 ## Updating
 
-Download the newer file from the Releases page and install it the same way; it replaces the
-old version. Your own themes and settings are kept.
+Nothing to do: new versions arrive with your system's own updates (see **Updates** above). To
+update by hand instead, download the newer file from the Releases page and install it the same
+way. Either way, your own themes, recipes and settings are kept.
 
 ## Uninstalling
 
