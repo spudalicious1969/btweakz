@@ -127,7 +127,7 @@ but each of these adds to the effect if you use it:
 | **Chrome / Chromium** | a theme in `~/.config/btweakz/chrome-theme/`: load it once (see below) |
 | **Reddit** | through a userscript (see below) |
 | **Web apps** | **Element**, **Nexterm** and **Cypht**, at your own address (Element on app.element.io too), through userscripts (see below) |
-| **Your own websites** | if you run sites of your own, they can follow your theme too ([docs/websites.md](docs/websites.md)) |
+| **Your own websites** | if you run sites of your own, they can follow your theme too: **Sites built for Btweakz** under Web apps ([docs/websites.md](docs/websites.md)) |
 
 ### Getting the apps
 

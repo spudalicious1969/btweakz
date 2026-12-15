@@ -1,6 +1,6 @@
 """Build the Btweakz gallery: a static site of the starter themes, each with its downloads.
 
-    .venv/bin/python gallery/build.py OUT [--shared DIR] [--sites PATTERN ...]
+    .venv/bin/python gallery/build.py OUT [--shared DIR]
 
 OUT gets index.html, one page per theme under t/<slug>/, and the files each page offers:
 the wallpaper, the theme file, a VS Code .vsix and settings block, a Chrome theme, the Windows
@@ -16,8 +16,6 @@ Those folders are written by whoever runs the share server; this only reads them
 
 OUT also gets themes.json, the list Btweakz's "Browse online" reads.
 
---sites adds a "these websites" userscript per theme (the --btz-* contract, docs/websites.md)
-for the given match patterns, e.g. --sites 'https://*.example.com/*'.
 
 Each theme page wears its own theme. Text colours are the theme's own, but small print takes the
 most readable of base04..07 that reaches 4.5:1 on its ground (a theme's colours are the theme;
@@ -334,8 +332,6 @@ def theme_page(p: Palette, toml_text: str, files: dict, wall_name: str | None, b
     if files.get("webapps"):
         opts = "".join(f'<option value="{e(s.id)}" data-src="{e(src)}">{e(s.name)}</option>'
                        for s, src in files["webapps"])
-        n = [s.name for s, _ in files["webapps"]]
-        names = n[0] if len(n) == 1 else ", ".join(n[:-1]) + " or " + n[-1]
         form = (f'<div class="webapp" data-slug="{e(p.slug)}">'
                 f'<label>App <select class="field" data-webapp-app>{opts}</select></label>'
                 f'<label>Its address <input class="field" data-webapp-address type="text" inputmode="url" '
@@ -344,9 +340,9 @@ def theme_page(p: Palette, toml_text: str, files: dict, wall_name: str | None, b
         acts = ('<button type="button" class="button" data-webapp="install">Install</button>'
                 '<button type="button" class="button ghost" data-webapp="download">Download</button>'
                 '<button type="button" class="button ghost" data-webapp="copy">Copy</button>')
-        cards.append(("Web apps", f"Run {names} yourself? Type its address for a userscript in these colours, "
-                      "then Install in Tampermonkey. Where that can't work: Copy, then Tampermonkey › "
-                      "Create a new script, paste, Save.", form, acts))
+        cards.append(("Web apps", "For an app you run yourself (or sites built for Btweakz): pick it, type "
+                      "its address, then Install in Tampermonkey, in these colours. Where that can't work: "
+                      "Copy, then Tampermonkey › Create a new script, paste, Save.", form, acts))
     cards_html = "".join(
         f'<div class="panel"><h3>{e(t)}</h3><p>{e(how)}</p>{block}<div class="actions">{acts}</div></div>'
         for t, how, block, acts in cards)
@@ -388,7 +384,7 @@ def theme_page(p: Palette, toml_text: str, files: dict, wall_name: str | None, b
 
 
 # ---- build -----------------------------------------------------------------------------------
-def build(out: Path, sites: list[str], shared_dir: Path | None = None) -> list[str]:
+def build(out: Path, shared_dir: Path | None = None) -> list[str]:
     if out.exists():
         for child in out.iterdir():  # keep the folder itself (a bind mount or docroot)
             shutil.rmtree(child) if child.is_dir() else child.unlink()
@@ -432,13 +428,6 @@ def build(out: Path, sites: list[str], shared_dir: Path | None = None) -> list[s
                 web.append((s, name))
         scripts = [("Reddit", f"btweakz-{p.slug}-reddit.user.js")]
         (d / scripts[0][1]).write_text(baked_userscript(reddit, p))
-        if sites:
-            name = f"btweakz-{p.slug}-websites.user.js"
-            text = websites.userscript(sites, STAMP).replace(f"// @require      file://{websites.PALETTE_JS}\n", "")
-            head_end = text.index("// ==/UserScript==") + len("// ==/UserScript==\n")
-            text = text[:head_end] + websites.palette_js(p) + text[head_end:]
-            (d / name).write_text(text)
-            scripts.append(("Your sites", name))
         files = {
             "vsix": f"btweakz-{p.slug}.vsix", "vscode_settings": vscode.settings_block(p),
             "chrome": f"btweakz-{p.slug}-chrome.zip",
@@ -464,9 +453,8 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("out", type=Path)
     ap.add_argument("--shared", type=Path, help="folder of approved shared themes")
-    ap.add_argument("--sites", nargs="*", default=[], help="match patterns for a 'these websites' userscript")
     a = ap.parse_args()
-    built = build(a.out, a.sites, a.shared)
+    built = build(a.out, a.shared)
     print(f"built {len(built)} themes into {a.out}: {', '.join(built)}")
 
 

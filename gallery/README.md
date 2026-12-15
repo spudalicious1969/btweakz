@@ -4,7 +4,7 @@ The site at [btweakz.spudalicio.us](https://btweakz.spudalicio.us): the starter 
 each, with downloads for computers Btweakz can't theme (VS Code, Chrome, Windows Terminal, Ghostty
 on a Mac, Mattermost, and userscripts with the colours baked in).
 
-    .venv/bin/python gallery/build.py OUT [--shared DIR] [--sites 'https://*.example.com/*' ...]
+    .venv/bin/python gallery/build.py OUT [--shared DIR]
 
 writes a static site into OUT (emptying it first). Not part of the packages.
 

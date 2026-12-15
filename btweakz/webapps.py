@@ -129,14 +129,24 @@ def normalise(address: str) -> str:
         raise AddressError("an empty address")
     if "://" not in a:
         a = "https://" + a
+    # Checked as typed: a stray "*" or an escape in the host is a typo (and lands in a script).
+    rest = a.split("://", 1)[1]
+    rest = rest[2:] if rest.startswith("*.") else rest
+    if re.search(r"""[*%\s"'<>\\]""", rest.split("/", 1)[0]):
+        raise AddressError(f"'{address}' doesn't look like a web address")
     parts = urlsplit(a)
     try:
         port = parts.port
     except ValueError:
         raise AddressError(f"'{address}' has a port that isn't a number") from None
     host = parts.hostname or ""
+    # `*.example.com` covers every subdomain (Tampermonkey's own wildcard); nothing wider.
+    if host.startswith("*."):
+        host = host[2:]
+        if "*" in host or "." not in host:
+            raise AddressError(f"'{address}': a wildcard goes first, before a real domain (*.example.com)")
     # A bare word is a typo, not a site; a LAN name with a port (boxxybox:6989) is fine.
-    if (parts.scheme not in ("http", "https") or not host or " " in a
+    if (parts.scheme not in ("http", "https") or not host or " " in a or "*" in host
             or not ("." in host or ":" in host or port or host == "localhost")):
         raise AddressError(f"'{address}' doesn't look like a web address")
     path = parts.path.rstrip("/")

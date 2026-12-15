@@ -39,9 +39,8 @@ REGISTRY = {
     "gdm": gdm,
     "papirus": papirus,
     "fastfetch": fastfetch,
-    # palette.js + userscripts: the --btz-* one for the sites in ~/.config/btweakz/websites.txt,
-    # and the site-specific ones (btweakz/userscripts/, ~/.config/btweakz/userscripts/). The
-    # browser does the theming, per computer.
+    # palette.js + site userscripts (btweakz/userscripts/, ~/.config/btweakz/userscripts/; web
+    # apps get their addresses from webapps.py). The browser does the theming, per computer.
     "websites": websites,
     # Last on purpose: only a theme that got through the chain counts as active.
     "active": active,

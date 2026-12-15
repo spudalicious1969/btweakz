@@ -14,13 +14,19 @@
     var a = raw.trim();
     if (!a) throw new Error("Type its address first.");
     if (a.indexOf("://") < 0) a = "https://" + a;
-    var u;
+    // `*.example.com` covers every subdomain (Tampermonkey's own wildcard); nothing wider.
+    var wild = /^https?:\/\/\*\./.test(a), u;
+    if (wild) a = a.replace("*.", "");
+    // Checked as typed: the URL parser would quietly percent-encode a stray "*" into the host.
+    if (/[*%\s"'<>\\]/.test(a)) throw new Error("“" + raw + "” doesn't look like a web address.");
     try { u = new URL(a); } catch (e) { throw new Error("“" + raw + "” doesn't look like a web address."); }
     var host = u.hostname;
-    if ((u.protocol !== "http:" && u.protocol !== "https:") || !host ||
+    if (wild && host.indexOf(".") < 0)
+      throw new Error("“" + raw + "”: a wildcard goes first, before a real domain (*.example.com).");
+    if ((u.protocol !== "http:" && u.protocol !== "https:") || !host || host.indexOf("*") >= 0 ||
         !(host.indexOf(".") >= 0 || host.indexOf(":") >= 0 || u.port || host === "localhost"))
       throw new Error("“" + raw + "” doesn't look like a web address.");
-    return u.protocol + "//" + u.host + u.pathname.replace(/\/+$/, "");
+    return u.protocol + "//" + (wild ? "*." : "") + u.host + u.pathname.replace(/\/+$/, "");
   }
 
   function addresses(text) {

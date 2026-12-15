@@ -14,21 +14,16 @@ sees your site's normal look.
 2. Open `chrome://extensions`, find Tampermonkey, click **Details**, and switch on:
    - **Allow access to file URLs** (Btweakz keeps the colours in a file on your computer), and
    - **Allow User Scripts** (Chrome 138 and later).
-3. List your sites in `~/.config/btweakz/websites.txt`, one per line, in Tampermonkey's
-   [match pattern](https://www.tampermonkey.net/documentation.php#meta:match) format:
-
-   ```
-   # my sites
-   https://*.example.com/*
-   https://photos.example.org/*
-   ```
-
-4. Apply any theme. Btweakz writes `~/.config/btweakz/websites/btweakz-websites.user.js`.
-5. Open that file in Chrome (`file:///home/<you>/.config/btweakz/websites/btweakz-websites.user.js`)
-   and press **Install**. (The tab behind the install page shows the script's code; that's normal.)
+3. In Btweakz, click **Apps…**, scroll to **Web apps**, and find **Sites built for Btweakz**.
+   Type your site's address. A wildcard covers every subdomain: `*.example.com`. Several? Separate
+   them with commas. (From a terminal: `btweakz webapps set sites '*.example.com' photos.example.org`.)
+4. Click **Add to browser**, then **Install** on Tampermonkey's page.
 
 From then on, every theme you apply shows on those sites the next time you reload the page.
-If you change `websites.txt`, apply a theme again and reinstall the script (Btweakz tells you).
+If you change the addresses, click **Add to browser** again.
+
+On a computer without Btweakz (work, a Mac), the [gallery](https://btweakz.spudalicio.us)'s
+theme pages have the same thing in their **Web apps** card, with that theme's colours built in.
 
 ## 2. What your page receives
 
