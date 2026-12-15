@@ -3,6 +3,9 @@
   <id>us.spudalicio.btweakz</id>
   <name>Btweakz</name>
   <summary>One colour theme for your whole desktop</summary>
+  <developer id="io.github.spudalicious1969">
+    <name>spudalicious</name>
+  </developer>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT</project_license>
   <description>
@@ -13,5 +16,22 @@
     or point at its colours to build your own.</p>
   </description>
   <launchable type="desktop-id">us.spudalicio.btweakz.desktop</launchable>
+  <icon type="stock">us.spudalicio.btweakz</icon>
+  <icon type="remote" width="128" height="128">https://raw.githubusercontent.com/spudalicious1969/btweakz/main/packaging/us.spudalicio.btweakz-128.png</icon>
+  <url type="homepage">https://github.com/spudalicious1969/btweakz</url>
+  <url type="bugtracker">https://github.com/spudalicious1969/btweakz/issues</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>The gallery, with a theme and its wallpaper</caption>
+      <image>https://raw.githubusercontent.com/spudalicious1969/btweakz/main/docs/screenshot.png</image>
+    </screenshot>
+  </screenshots>
+  <categories>
+    <category>Settings</category>
+  </categories>
+  <releases>
+    <release version="0.1.1" date="2026-12-14"/>
+    <release version="0.1.0" date="2026-12-14"/>
+  </releases>
   <content_rating type="oars-1.1"/>
 </component>

@@ -93,6 +93,9 @@ SYS_PY = "/usr/bin/python3"
 BG_NAME = "btweakz-gdm-bg.jpg"
 BG_MAX = 2560
 BG_DIM = 0.25  # toward base00
+# Blurred like GNOME's own lock screen, so the password box reads on any picture (Brent's cold
+# test, 2026-12-14: on Polaroid the box sat on the camera's detail). Radius as a share of width.
+BG_BLUR = 0.012
 
 
 def targets(palette_name: str | None = None) -> list[Path]:
@@ -141,10 +144,11 @@ def _wallpaper(p: Palette) -> Path | None:
 
 
 def _bake_wallpaper(src: Path, bg_hex: str, out: Path) -> None:
-    from PIL import Image
+    from PIL import Image, ImageFilter
 
     img = Image.open(src).convert("RGB")
     img.thumbnail((BG_MAX, BG_MAX))
+    img = img.filter(ImageFilter.GaussianBlur(max(img.size) * BG_BLUR))
     tint = Image.new("RGB", img.size, bg_hex)
     Image.blend(img, tint, BG_DIM).save(out, "JPEG", quality=90)
 

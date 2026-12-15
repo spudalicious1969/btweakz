@@ -22,7 +22,6 @@ import os
 import re
 import shutil
 import subprocess
-import tempfile
 from pathlib import Path
 
 from ..exporters import vscode as exporter
@@ -31,6 +30,9 @@ from ..palette import Palette
 NAME = "vscode"
 
 SETTINGS = Path.home() / ".config" / "Code" / "User" / "settings.json"
+# The current theme as a file, kept on every apply (VS Code here or not), to install by hand on
+# another computer: Extensions → ⋯ → Install from VSIX…
+VSIX_FILE = Path.home() / ".config" / "btweakz" / "vscode" / "btweakz-theme.vsix"
 THEME_ID = exporter.VSIX_THEME_ID
 _KEY = re.compile(r'("workbench\.colorTheme"\s*:\s*)"((?:[^"\\]|\\.)*)"')
 
@@ -67,16 +69,21 @@ def _select_theme() -> str:
 
 def apply(palette: Palette, dry_run: bool = False) -> dict:
     code = _code()
-    if not code:
-        return {"name": NAME, "skipped": "no `code` CLI (VS Code not installed)"}
     if dry_run:
-        return {"name": NAME, "would_install": f"btweakz theme ({palette.name}) via {code}",
-                "would_set": f"{SETTINGS}: workbench.colorTheme = {THEME_ID}"}
-    with tempfile.TemporaryDirectory(prefix="btweakz-vsix-") as tmp:
-        vsix = Path(tmp) / "btweakz-theme.vsix"
-        vsix.write_bytes(exporter.vsix(palette))
-        r = subprocess.run([code, "--install-extension", str(vsix), "--force"],
-                           capture_output=True, text=True, timeout=120)
+        out = {"name": NAME, "would_write": [str(VSIX_FILE)]}
+        if code:
+            out["would_install"] = f"btweakz theme ({palette.name}) via {code}"
+            out["would_set"] = f"{SETTINGS}: workbench.colorTheme = {THEME_ID}"
+        return out
+    VSIX_FILE.parent.mkdir(parents=True, exist_ok=True)
+    VSIX_FILE.write_bytes(exporter.vsix(palette))
+    if not code:
+        return {"name": NAME, "wrote": [str(VSIX_FILE)],
+                "note": "no VS Code here; the theme file is kept for another computer"}
+    r = subprocess.run([code, "--install-extension", str(VSIX_FILE), "--force"],
+                       capture_output=True, text=True, timeout=120)
     if r.returncode != 0:
-        return {"name": NAME, "skipped": f"code --install-extension failed: {(r.stderr or r.stdout).strip()[:200]}"}
-    return {"name": NAME, "installed": f"btweakz theme ({palette.name})", "config_set": _select_theme()}
+        return {"name": NAME, "wrote": [str(VSIX_FILE)],
+                "skipped": f"code --install-extension failed: {(r.stderr or r.stdout).strip()[:200]}"}
+    return {"name": NAME, "wrote": [str(VSIX_FILE)], "installed": f"btweakz theme ({palette.name})",
+            "config_set": _select_theme()}

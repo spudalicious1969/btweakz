@@ -72,10 +72,10 @@ Conventions worth knowing before you extend it:
 | `gnome-accent` | GNOME's accent setting (nearest of the nine) and the exact colour for GTK 4 apps. |
 | `shell-theme` | The shell's menus through the User Themes extension, from the stock theme's own CSS. |
 | `openbar`, `dash-to-panel` | Those extensions' colours, if installed. |
-| `gdm` | The login screen: Ubuntu through update-alternatives, Fedora through a resource overlay. Admin rights. |
+| `gdm` | The login screen, wallpaper blurred and dimmed: Ubuntu through update-alternatives, Fedora through a resource overlay. Admin rights. |
 | `papirus` | Folder colours baked into Papirus (`btweakz/papirus_tint.py`). Needs `papirus-folders`. Admin rights. |
 | `chrome` | An unpacked Chrome theme in `~/.config/btweakz/chrome-theme/`. |
-| `vscode`, `marktext` | An installed VS Code theme; MarkText's custom CSS. |
+| `vscode`, `marktext` | A VS Code theme (`btweakz-theme.vsix`, kept in `~/.config/btweakz/vscode/` and installed when VS Code is here); MarkText's custom CSS. |
 | `websites` | Userscripts that paint sites from the palette; see [websites.md](websites.md). |
 | `active` | Records the theme in use and writes `palette.toml`. Always last. |
 

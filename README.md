@@ -84,13 +84,55 @@ but each of these adds to the effect if you use it:
 | **GNOME extensions** | **Dash to Panel** and **Open Bar**, if you have them |
 | **Folder icons** | the **Papirus** icon theme with `papirus-folders` ([installing Papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme#installation)) |
 | **Terminals** | **Ghostty**; inside it **tmux**, **btop**, **yazi**, **weechat**, **aerc**, **fastfetch** |
-| **Editors** | **VS Code** (installs a theme for you), **MarkText** |
+| **Editors** | **VS Code** (installs and picks a theme called *Btweakz*), **MarkText** |
 | **Chrome / Chromium** | a theme in `~/.config/btweakz/chrome-theme/`: load it once (see below) |
-| **Websites** | a userscript, for sites that support it ([docs/websites.md](docs/websites.md)) |
+| **Reddit** | through a userscript (see below) |
+| **Your own websites** | if you run sites of your own, they can follow your theme too ([docs/websites.md](docs/websites.md)) |
 
-**Chrome, once:** open `chrome://extensions`, switch on **Developer mode**, click **Load
-unpacked** and choose the folder `~/.config/btweakz/chrome-theme`. After that each new theme
-replaces it; Chrome shows the change the next time it starts.
+### Getting the apps
+
+Already have some of these? Btweakz themes them as they are. To get the rest in one go:
+
+```bash
+# Ubuntu
+sudo apt install ghostty tmux btop weechat aerc fastfetch papirus-icon-theme
+
+# Fedora
+sudo dnf install tmux btop weechat aerc fastfetch papirus-icon-theme
+```
+
+On Fedora, Ghostty comes from [its own install page](https://ghostty.org/docs/install/binary).
+**yazi** isn't in either: see [yazi's install page](https://yazi-rs.github.io/docs/installation).
+Folder colours also need **papirus-folders**, a small script from
+[its own page](https://github.com/PapirusDevelopmentTeam/papirus-folders#installation).
+
+**tmux's rounded tabs need a Nerd Font.** Ghostty has one built in; in another terminal, install
+one from [nerdfonts.com](https://www.nerdfonts.com/) and pick it in the terminal's settings, or
+the tabs show little boxes.
+
+### Chrome, once
+
+Open `chrome://extensions`, switch on **Developer mode**, click **Load unpacked** and choose the
+folder `~/.config/btweakz/chrome-theme`. After that each new theme replaces it; Chrome shows the
+change the next time it starts.
+
+### VS Code on another computer
+
+Each apply also saves the theme as a file, `~/.config/btweakz/vscode/btweakz-theme.vsix`. Copy it
+to the other computer, then in VS Code: **Extensions** → **⋯** → **Install from VSIX…**
+
+### Reddit
+
+Btweakz writes a userscript that paints Reddit in your theme. To use it, in Chrome or Chromium:
+
+1. Install the **Tampermonkey** extension from the Chrome Web Store.
+2. In `chrome://extensions`, open Tampermonkey's **Details** and switch on **Allow User Scripts**
+   and **Allow access to file URLs**.
+3. Open `~/.config/btweakz/websites/btweakz-reddit.user.js` in the browser (type
+   `file:///home/YOUR-NAME/.config/btweakz/websites/btweakz-reddit.user.js` in the address bar)
+   and click **Install**.
+
+From then on Reddit wears whatever theme you apply; reload the page to see a change.
 
 ## Something not working?
 
@@ -136,8 +178,8 @@ want the stock look:
 
 ## Credits
 
-- The wallpapers are other people's art; each theme's description names its source. The
-  online gallery will credit them properly.
+- The wallpapers are other people's art, gathered over the years. Where the artist is known,
+  the theme's description names them.
 - Most themes come from the [Tinted Theming](https://github.com/tinted-theming/schemes)
   community's base16 library.
 - Folder colours are made from the [Papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme)
