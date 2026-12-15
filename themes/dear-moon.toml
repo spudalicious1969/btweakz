@@ -1,6 +1,7 @@
 [meta]
 name = "Dear Moon"
 wallpaper = "dear-moon.png"
+picture_credit = "Vladstudio, “Dear Moon, Merry Christmas” (Smashing Magazine, December 2019)"
 description = "dark, from Vladstudio's 'Dear Moon, Merry Christmas' (Smashing Magazine, Dec 2019) — built 2026-11-24"
 
 # Every colour is a pixel off the wallpaper, sampled as the median of a flat patch

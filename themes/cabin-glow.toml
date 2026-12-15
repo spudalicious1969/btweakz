@@ -1,6 +1,7 @@
 [meta]
 name = "Cabin Glow"
 wallpaper = "xmas2.png"
+picture_credit = "a 3D render signed “SB”; the artist is otherwise unknown"
 description = "dark, from the snowy-cabin Christmas render (lit tree, crescent moon; signed 'SB', artist otherwise unknown) — built 2026-12-13"
 
 # Every colour is a pixel off the wallpaper: flat-patch medians for the grounds,

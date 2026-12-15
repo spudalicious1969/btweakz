@@ -1,0 +1,78 @@
+/* Btweakz gallery. A theme page sets its colours as custom properties on :root (build.py's
+   page_colours: all from the theme, each checked against its ground); this file only lays out. */
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--ground); }
+body {
+  margin: 0; min-height: 100vh; background: var(--ground); color: var(--text);
+  font: 400 16px/1.6 Inter, system-ui, sans-serif; padding-bottom: 64px;
+}
+h1, h2, h3 { font-family: "Space Grotesk", Inter, sans-serif; font-weight: 700; margin: 0; line-height: 1.1; }
+h1 { font-size: clamp(40px, 6vw, 56px); letter-spacing: -0.5px; color: var(--strong, var(--text)); }
+h2 { font-size: 28px; color: var(--strong, var(--text)); margin-bottom: 16px; }
+h3 { font-size: 20px; }
+a { color: var(--accent-text); }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--accent-text); outline-offset: 3px; border-radius: 6px; }
+code, pre { font-family: "JetBrains Mono", ui-monospace, monospace; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+main > section.wrap { margin-top: 56px; }
+.lede { font-size: 18px; margin: 0; max-width: 40em; }
+.small { font-size: 14px; color: var(--muted); margin: 0 0 18px; }
+.foot { margin-top: 72px; font-size: 13px; color: var(--muted); }
+
+.button {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px;
+  border-radius: 10px; border: 1.5px solid var(--button-border); background: var(--button-bg);
+  color: var(--button-fg); font: 600 15px Inter, sans-serif; text-decoration: none; cursor: pointer;
+}
+.button.ghost { background: transparent; color: var(--panel-accent, var(--accent-text)); border-color: currentColor; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* ---- home ---- */
+.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px; padding-top: 40px; }
+.top .lede { margin-top: 10px; color: var(--muted); }
+.shelf-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin-bottom: 18px; }
+.shelf-head h2 { margin: 0; }
+.shelf-head p { margin: 0; font-size: 14px; color: var(--muted); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+.card {
+  display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; text-decoration: none;
+  background: var(--card-ground); color: var(--card-text);
+  box-shadow: 0 0 0 1px var(--card-edge) inset, 0 8px 24px rgb(0 0 0 / .35);
+  transition: transform .15s ease;
+}
+.card:hover { transform: translateY(-2px); }
+.card img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+.card-body { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px 16px; }
+.card-name { font: 700 20px/1.2 "Space Grotesk", sans-serif; }
+.card-sub { font-size: 13px; color: var(--card-muted); }
+.strip { display: flex; height: 10px; }
+.strip span { flex: 1; }
+.empty { border: 2px dashed var(--line); border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 8px; justify-content: center; min-height: 220px; }
+.empty p { margin: 0; color: var(--muted); }
+.empty strong { color: var(--text); }
+
+/* ---- a theme ---- */
+.back a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 20px; font-weight: 600; text-decoration: none; }
+main > .hero.wrap { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; margin-top: 8px; }
+.hero figure { margin: 0; flex: 999 1 520px; min-width: 0; }
+.hero figure img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 16px; }
+.hero figcaption { font-size: 14px; color: var(--muted); margin-top: 10px; }
+.hero-text { flex: 1 1 300px; display: flex; flex-direction: column; gap: 16px; }
+.hero-text .small { margin: 0; }
+.kicker { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent-text); }
+.swatches { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+.swatches li { border-radius: 12px; padding: 12px; min-height: 92px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; box-shadow: inset 0 0 0 1px rgb(127 127 127 / .25); }
+.swatches code { font-size: 14px; }
+.swatches span { font-size: 12px; line-height: 1.35; }
+.panels { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+.panel { background: var(--panel); color: var(--panel-text); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+.panel h3 { color: var(--panel-strong); }
+.panel p { margin: 0; font-size: 14px; line-height: 1.5; }
+.panel .actions { margin-top: auto; }
+.panel .button:not(.ghost) { border-color: var(--button-border); color: var(--panel-button-fg); }
+.code {
+  margin: 0; max-height: 140px; overflow: auto; background: var(--code-bg); color: var(--code-text);
+  border-radius: 10px; padding: 12px 14px; font-size: 12px; line-height: 1.5; white-space: pre-wrap; word-break: break-all;
+}
+@media (prefers-reduced-motion: reduce) { .card { transition: none; } .card:hover { transform: none; } }

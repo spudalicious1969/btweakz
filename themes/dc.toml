@@ -1,6 +1,7 @@
 [meta]
 name = "DC"
 wallpaper = "dc.png"
+picture_credit = "a stylised map of Washington DC; map data © OpenStreetMap contributors"
 description = "dark, from a stylised OpenStreetMap wallpaper of Washington DC (the Mall, the Tidal Basin, the Potomac) — built 2026-11-07"
 
 # Every colour is a pixel off the map, sampled as the median of a flat patch —

@@ -1,6 +1,7 @@
 [meta]
 name = "Zero7"
 wallpaper = "zero7.jpg"
+picture_credit = "the booklet of Zero 7’s When It Falls"
 description = "dark, from a scan of the printed booklet of Zero 7's When It Falls (2-disc special edition, purple cover) — built 2026-10-22"
 
 # Every colour is a pixel off the cover, sampled as the median of a flat patch —

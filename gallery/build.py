@@ -1,0 +1,383 @@
+"""Build the Btweakz gallery: a static site of the starter themes, each with its downloads.
+
+    .venv/bin/python gallery/build.py OUT [--sites PATTERN ...]
+
+OUT gets index.html, one page per theme under t/<slug>/, and the files each page offers:
+the wallpaper, the theme file, a VS Code .vsix and settings block, a Chrome theme, the Windows
+Terminal scheme, a Ghostty theme, the Mattermost block, and userscripts with the theme's colours
+baked in (for computers without Btweakz, where nothing writes palette.js).
+
+Starters = the shipped themes whose `wallpaper` names a shipped picture. Every download comes
+from Btweakz's own exporters, so the gallery can't drift from what `btweakz apply` does.
+
+--sites adds a "these websites" userscript per theme (the --btz-* contract, docs/websites.md)
+for the given match patterns, e.g. --sites 'https://*.example.com/*'.
+
+Each theme page wears its own theme. Text colours are the theme's own, but small print takes the
+most readable of base04..07 that reaches 4.5:1 on its ground (a theme's colours are the theme;
+which of them carries small text is the page's call).
+"""
+from __future__ import annotations
+
+import argparse
+import html
+import io
+import json
+import re
+import shutil
+import sys
+import tomllib
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from PIL import Image  # noqa: E402
+
+from btweakz.adapters import chrome, ghostty, websites  # noqa: E402
+from btweakz.adapters import windows_terminal as wt  # noqa: E402
+from btweakz.exporters import mattermost, vscode  # noqa: E402
+from btweakz.exporters.dash import pick_accent  # noqa: E402
+from btweakz.palette import BASE16_KEYS, Palette  # noqa: E402
+
+THEMES = ROOT / "themes"
+WALLPAPERS = ROOT / "wallpapers"
+STATIC = Path(__file__).resolve().parent / "static"
+SHIPPED_USERSCRIPTS = ROOT / "btweakz" / "userscripts"
+_SLOT_NOTE = re.compile(r'^\s*(base0[0-9A-Fa-f])\s*=\s*"[^"]*"\s*#\s*(.+?)\s*$', re.M)
+STAMP = __import__("datetime").datetime.now().strftime("%Y.%m%d.%H%M")
+_BUILT = re.compile(r"\s*[—-]+\s*built \d{4}-\d{2}-\d{2}.*$")
+e = html.escape
+
+
+# ---- colour ----------------------------------------------------------------------------------
+def _lum(h: str) -> float:
+    def f(v):
+        v /= 255
+        return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+    r, g, b = (int(h[i:i + 2], 16) for i in (1, 3, 5))
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
+
+
+def contrast(a: str, b: str) -> float:
+    x, y = sorted((_lum(a), _lum(b)))
+    return (y + 0.05) / (x + 0.05)
+
+
+def readable(p: Palette, ground: str, slots=("base05", "base06", "base07", "base04"), floor=4.5) -> str:
+    """The theme's own text colour for this ground: the first slot that reaches the floor, else the best."""
+    hexes = [p.hex(s) for s in slots]
+    for h in hexes:
+        if contrast(h, ground) >= floor:
+            return h
+    return max(hexes, key=lambda h: contrast(h, ground))
+
+
+def page_colours(p: Palette) -> dict:
+    """Every colour a theme page paints with, all from the theme, each checked against its ground."""
+    ground, panel = p.hex("base00"), p.hex("base01")
+    text = readable(p, ground)
+    accent = pick_accent(p)
+    # The button: the accent with whichever of the theme's ends reads on it.
+    on_accent = max((p.hex("base00"), p.hex("base07"), p.hex("base05")), key=lambda h: contrast(h, accent))
+    solid_button = contrast(on_accent, accent) >= 4.5
+    return {
+        "ground": ground, "panel": panel, "text": text,
+        "strong": readable(p, ground, ("base07", "base06", "base05")),
+        "muted": readable(p, ground, ("base04", "base05", "base06", "base07")),
+        "panel_text": readable(p, panel, ("base05", "base06", "base07", "base00")),
+        "panel_strong": readable(p, panel, ("base07", "base06", "base05", "base00")),
+        "accent_text": accent if contrast(accent, ground) >= 4.5 else text,
+        "panel_accent": accent if contrast(accent, panel) >= 4.5 else readable(p, panel, ("base07", "base06", "base05", "base00")),
+        "button_bg": accent if solid_button else "transparent",
+        "button_fg": on_accent if solid_button else (accent if contrast(accent, ground) >= 4.5 else text),
+        "button_border": accent,
+        # The same button inside a panel: an outline one must read on the panel, not the page.
+        "panel_button_fg": on_accent if solid_button else (
+            accent if contrast(accent, panel) >= 4.5 else readable(p, panel, ("base07", "base06", "base05", "base00"))),
+        "line": p.hex("base03"),
+        "code_bg": ground,
+        "code_text": readable(p, ground),
+    }
+
+
+# ---- themes ----------------------------------------------------------------------------------
+def starters() -> list[tuple[Palette, Path, str]]:
+    out = []
+    for f in sorted(THEMES.glob("*.toml")):
+        meta = tomllib.loads(f.read_text()).get("meta", {})
+        w = meta.get("wallpaper") or ""
+        if not w or "/" in w or not (WALLPAPERS / w).is_file():
+            continue
+        out.append((Palette.from_toml(f), WALLPAPERS / w, f.read_text()))
+    return out
+
+
+def blurb(p: Palette, has_credit: bool) -> str:
+    """The theme's description as page HTML, minus the workshop notes (build dates, 'dark,'
+    prefixes; a closing parenthetical when the picture credit already says it). Authors'
+    links become links: 'Name (url)' links the name, a bare url links itself."""
+    d = _BUILT.sub("", p.description or "").strip()
+    d = re.sub(r"^(dark|light),?\s+", "", d)
+    d = re.sub(r"(?i)\b(extracted )?from [\w.-]+\.(png|jpe?g|webp|avif)\b,?\s*", "", d).strip()
+    if has_credit:
+        d = re.sub(r"\s*\([^()]*\)\s*$", "", d)
+    if not d:
+        return ""
+    d = d[:1].upper() + d[1:]
+    out, pos = [], 0
+    for m in re.finditer(r"([A-Z][^,()]*?)\s*\((https?://[^)\s]+)\)|(https?://\S+)", d):
+        out.append(e(d[pos:m.start()]))
+        if m.group(2):
+            by, name = re.match(r"((?:[Bb]y\s+)?)(.*)", m.group(1)).groups()
+            out.append(f'{e(by)}<a href="{e(m.group(2))}">{e(name)}</a>')
+        else:
+            url = m.group(3).rstrip(".,")
+            out.append(f'<a href="{e(url)}">{e(re.sub(r"^https?://(www\.)?", "", url))}</a>')
+            out.append(e(m.group(3)[len(url):]))
+        pos = m.end()
+    out.append(e(d[pos:]))
+    return "".join(out)
+
+
+def slot_notes(toml_text: str) -> dict:
+    return {m.group(1)[:-1] + m.group(1)[-1].upper(): re.sub(r"\s*\(.*?\)\s*$", "", m.group(2))
+            for m in _SLOT_NOTE.finditer(toml_text)}
+
+
+# ---- the files a page offers -----------------------------------------------------------------
+def baked_userscript(template: str, p: Palette) -> str:
+    """A site userscript with the palette written into it, for a computer without Btweakz."""
+    body = template.replace(f"// @require      file://{websites.PLACEHOLDER}\n", "")
+    body = body.replace(f"// @require      file://{websites.WALLPAPER_PLACEHOLDER}\n", "")
+    # Same @name for every theme, so installing another theme's script REPLACES this one
+    # (Tampermonkey tells scripts apart by name + namespace); the build stamp makes it an update.
+    body = re.sub(r"^// @description\s+.*$", f"// @description  {p.name}'s colours on this site, from the Btweakz gallery.", body, count=1, flags=re.M)
+    body = websites._VERSION_LINE.sub(f"// @version      {STAMP}", body, count=1)
+    head_end = body.index("// ==/UserScript==") + len("// ==/UserScript==\n")
+    palette = websites.palette_js(p).replace(
+        "// Generated by btweakz. Rewritten on every apply; the userscript reads it.\n",
+        f"// {p.name}'s colours, from the Btweakz gallery. On a computer with Btweakz, use the one it writes instead.\n")
+    wall = "var BTWEAKZ_WALLPAPER = null;\n" if websites.WALLPAPER_PLACEHOLDER in template else ""
+    return body[:head_end] + palette + wall + body[head_end:]
+
+
+def chrome_zip(p: Palette) -> bytes:
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr(f"btweakz-{p.slug}/manifest.json", json.dumps(chrome.manifest(p), indent=1) + "\n")
+    return buf.getvalue()
+
+
+def picture(src: Path, out: Path, width: int, quality: int) -> None:
+    with Image.open(src) as im:
+        im = im.convert("RGB")
+        if im.width > width:
+            im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
+        im.save(out, "JPEG", quality=quality, optimize=True, progressive=True)
+
+
+# ---- pages -----------------------------------------------------------------------------------
+HEAD = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<link rel="icon" href="{up}favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{up}fonts.css">
+<link rel="stylesheet" href="{up}gallery.css">
+<script src="{up}copy.js" defer></script>
+<style>:root{{{vars}}}</style>
+</head>
+"""
+
+
+def css_vars(d: dict) -> str:
+    return ";".join(f"--{k.replace('_', '-')}:{v}" for k, v in d.items())
+
+
+def swatch_strip(p: Palette) -> str:
+    return '<div class="strip" aria-hidden="true">' + "".join(
+        f'<span style="background:{p.hex(k)}"></span>' for k in BASE16_KEYS) + "</div>"
+
+
+def card(p: Palette) -> str:
+    c = page_colours(p)
+    style = f"--card-ground:{c['ground']};--card-text:{c['strong']};--card-muted:{c['muted']};--card-edge:{c['panel']}"
+    return (f'<a class="card" href="t/{p.slug}/" style="{style}">'
+            f'<img src="t/{p.slug}/thumb.jpg" alt="" loading="lazy" width="720" height="450">'
+            f'{swatch_strip(p)}'
+            f'<span class="card-body"><span class="card-name">{e(p.name)}</span>'
+            f'<span class="card-sub">{websites.mode(p)}</span></span></a>')
+
+
+def index_page(themes: list[Palette]) -> str:
+    base = {"ground": "#101112", "text": "#e6e4df", "muted": "#a7a49c", "panel": "#1a1b1d", "line": "#3a3b3f",
+            "accent-text": "#e6e4df", "button-bg": "#e6e4df", "button-fg": "#101112", "button-border": "#e6e4df"}
+    return HEAD.format(title="Btweakz gallery", up="", vars=";".join(f"--{k}:{v}" for k, v in base.items())) + f"""<body class="home">
+<header class="wrap top">
+  <div>
+    <h1>Btweakz</h1>
+    <p class="lede">Themes for your whole desktop. Pick one, and the downloads for your other computers are on its page.</p>
+  </div>
+  <a class="button" href="https://github.com/spudalicious1969/btweakz">Get Btweakz</a>
+</header>
+<main>
+<section class="wrap">
+  <div class="shelf-head"><h2>Starters</h2><p>These come with Btweakz. Each one is dressed in its own colours.</p></div>
+  <div class="cards">
+    {"".join(card(p) for p in themes)}
+  </div>
+</section>
+<section class="wrap">
+  <div class="shelf-head"><h2>Shared by friends</h2><p>Made in Btweakz and shared from it, with the maker's name on it.</p></div>
+  <div class="cards">
+    <div class="empty">
+      <h3>Nothing shared yet</h3>
+      <p>Soon you'll be able to make a theme in Btweakz and choose <strong>Share this theme…</strong> It shows up here once it's been looked at, with your name on it.</p>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="wrap foot">btweakz.spudalicio.us · made for family and friends</footer>
+</body>
+</html>
+"""
+
+
+def theme_page(p: Palette, toml_text: str, files: dict, wall_name: str) -> str:
+    c = page_colours(p)
+    notes = slot_notes(toml_text)
+    swatches = []
+    for k in BASE16_KEYS:
+        h = p.hex(k)
+        ink = max((p.hex("base00"), p.hex("base07"), "#000000", "#ffffff"), key=lambda x: contrast(x, h))
+        swatches.append(f'<li style="background:{h};color:{ink}"><code>{h}</code><span>{e(notes.get(k, k))}</span></li>')
+    credit = (tomllib.loads(toml_text).get("meta", {}).get("picture_credit") or "").strip()
+    d = blurb(p, bool(credit))
+
+    def copy_block(cid: str, text: str, show: bool) -> str:
+        return f'<pre id="{cid}" class="code"{"" if show else " hidden"}>{e(text)}</pre>'
+
+    def dl(href: str, label: str) -> str:
+        return f'<a class="button" href="{href}" download>{e(label)}</a>'
+
+    def cp(cid: str, label: str = "Copy") -> str:
+        return f'<button type="button" class="button ghost" data-copy="{cid}">{e(label)}</button>'
+
+    cards = [
+        ("VS Code", "Install the theme file (Extensions › ⋯ › Install from VSIX…), or paste the settings block where you can't install.",
+         copy_block("vscode", files["vscode_settings"], False), dl(files["vsix"], "Download .vsix") + cp("vscode", "Copy settings")),
+        ("Chrome", "A browser theme. Unzip it, then Extensions › Developer mode › Load unpacked, and pick the folder.",
+         "", dl(files["chrome"], "Download theme (.zip)")),
+        ("Windows Terminal", f"Paste into \"schemes\" in settings.json, then choose {p.name} for a profile.",
+         copy_block("wt", files["wt"], True), cp("wt") + dl(files["wt_file"], "Download")),
+        ("Ghostty on a Mac", f"Save it as ~/.config/ghostty/themes/{p.slug}, then add theme = {p.slug} to your config.",
+         copy_block("ghostty", files["ghostty"], False), cp("ghostty") + dl(files["ghostty_file"], "Download")),
+        ("Mattermost", "Settings › Display › Theme › Custom › Import theme colors, then paste.",
+         copy_block("mm", files["mattermost"], True), cp("mm")),
+    ]
+    if files["userscripts"]:
+        links = "".join(dl(href, label) for label, href in files["userscripts"])
+        cards.append(("Websites", "Userscripts with these colours built in. Install Tampermonkey first, then open one.", "", links))
+    cards_html = "".join(
+        f'<div class="panel"><h3>{e(t)}</h3><p>{e(how)}</p>{block}<div class="actions">{acts}</div></div>'
+        for t, how, block, acts in cards)
+
+    return HEAD.format(title=f"{e(p.name)} · Btweakz", up="../../", vars=css_vars(c)) + f"""<body class="theme">
+<nav class="wrap back"><a href="../../"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>All themes</a></nav>
+<main>
+<section class="wrap hero">
+  <figure>
+    <img src="wall.jpg" alt="{e(p.name)}'s wallpaper" width="1600" height="900">
+    {f'<figcaption>Picture: {e(credit)}</figcaption>' if credit else ''}
+  </figure>
+  <div class="hero-text">
+    <p class="kicker">Starter · {websites.mode(p)}</p>
+    <h1>{e(p.name)}</h1>
+    {f'<p class="lede">{d}</p>' if d else ''}
+    <div class="actions">
+      {dl(wall_name, "Download wallpaper")}
+      {dl(f"{p.slug}.toml", "Theme file")}
+    </div>
+    <p class="small">Got Btweakz? Save the theme file into ~/.local/share/btweakz/themes/ and it joins your themes.</p>
+  </div>
+</section>
+<section class="wrap">
+  <h2>The colours</h2>
+  <ul class="swatches">{"".join(swatches)}</ul>
+</section>
+<section class="wrap">
+  <h2>On your other computers</h2>
+  <p class="small">For a Mac, Windows at work, or anywhere Btweakz isn't. The copy buttons are for machines that won't let you install things.</p>
+  <div class="panels">{cards_html}</div>
+</section>
+</main>
+<footer class="wrap foot">Btweakz gallery · <a href="../../">all themes</a></footer>
+</body>
+</html>
+"""
+
+
+# ---- build -----------------------------------------------------------------------------------
+def build(out: Path, sites: list[str]) -> list[str]:
+    if out.exists():
+        for child in out.iterdir():  # keep the folder itself (a bind mount or docroot)
+            shutil.rmtree(child) if child.is_dir() else child.unlink()
+    out.mkdir(parents=True, exist_ok=True)
+    for f in STATIC.iterdir():
+        (shutil.copytree if f.is_dir() else shutil.copy2)(f, out / f.name)
+
+    reddit = (SHIPPED_USERSCRIPTS / "reddit.user.js").read_text()
+    themes, built = [], []
+    for p, wall, toml_text in starters():
+        d = out / "t" / p.slug
+        d.mkdir(parents=True)
+        picture(wall, d / "thumb.jpg", 720, 80)
+        picture(wall, d / "wall.jpg", 1600, 84)
+        wall_name = f"btweakz-{p.slug}-wallpaper{wall.suffix.lower()}"
+        shutil.copy2(wall, d / wall_name)
+        (d / f"{p.slug}.toml").write_text(toml_text)
+        (d / f"btweakz-{p.slug}.vsix").write_bytes(vscode.vsix(p))
+        (d / f"btweakz-{p.slug}-chrome.zip").write_bytes(chrome_zip(p))
+        wt_text = json.dumps({k: v for k, v in wt.scheme_entry(p).items() if not k.startswith("_")}, indent=2) + "\n"
+        (d / "windows-terminal.json").write_text(wt_text)
+        gh = ghostty._render_theme(p)
+        (d / p.slug).write_text(gh)
+        scripts = [("Reddit", f"btweakz-{p.slug}-reddit.user.js")]
+        (d / scripts[0][1]).write_text(baked_userscript(reddit, p))
+        if sites:
+            name = f"btweakz-{p.slug}-websites.user.js"
+            text = websites.userscript(sites, STAMP).replace(f"// @require      file://{websites.PALETTE_JS}\n", "")
+            head_end = text.index("// ==/UserScript==") + len("// ==/UserScript==\n")
+            text = text[:head_end] + websites.palette_js(p) + text[head_end:]
+            (d / name).write_text(text)
+            scripts.append(("Your sites", name))
+        files = {
+            "vsix": f"btweakz-{p.slug}.vsix", "vscode_settings": vscode.settings_block(p),
+            "chrome": f"btweakz-{p.slug}-chrome.zip",
+            "wt": wt_text, "wt_file": "windows-terminal.json",
+            "ghostty": gh, "ghostty_file": p.slug,
+            "mattermost": mattermost.block(p),
+            "userscripts": [(f"{label} userscript", href) for label, href in scripts],
+        }
+        (d / "index.html").write_text(theme_page(p, toml_text, files, wall_name))
+        themes.append(p)
+        built.append(p.slug)
+    (out / "index.html").write_text(index_page(themes))
+    return built
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("out", type=Path)
+    ap.add_argument("--sites", nargs="*", default=[], help="match patterns for a 'these websites' userscript")
+    a = ap.parse_args()
+    built = build(a.out, a.sites)
+    print(f"built {len(built)} themes into {a.out}: {', '.join(built)}")
+
+
+if __name__ == "__main__":
+    main()

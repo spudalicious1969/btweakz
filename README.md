@@ -41,6 +41,12 @@ Installing Btweakz also sets up its updates: new versions arrive with your syste
 delete `/etc/apt/sources.list.d/btweakz.sources` (Ubuntu) or set `enabled=0` in
 `/etc/yum.repos.d/btweakz.repo` (Fedora).
 
+### Themes for your other computers
+
+The [Btweakz gallery](https://btweakz.spudalicio.us) has a page per starter theme, with its
+wallpaper and downloads for a Mac or Windows: VS Code, Chrome, Windows Terminal, Ghostty,
+Mattermost, and website userscripts.
+
 ## First run
 
 1. Open **Btweakz** from your apps (press the Super key and type *btweakz*).

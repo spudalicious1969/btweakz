@@ -1,6 +1,7 @@
 [meta]
 name = "Winter Fox"
 wallpaper = "winter-fox.png"
+picture_credit = "Dorvan Davoudi, “All That Belongs to the Past” (Smashing Magazine, January 2016)"
 description = "dark, from Dorvan Davoudi's 'All That Belongs to the Past' (Smashing Magazine, Jan 2016) — built 2026-11-24"
 
 # Every colour is a pixel off the wallpaper, sampled as the median of a flat patch.
