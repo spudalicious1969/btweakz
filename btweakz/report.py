@@ -26,6 +26,26 @@ LAST_APPLY = STATE_DIR / "last-apply.json"
 HOME = str(Path.home())
 
 
+ISSUES = "https://github.com/spudalicious1969/btweakz/issues/new"
+URL_ROOM = 7000          # GitHub drops a prefilled body much past ~8 KB of address
+
+
+def issue_link(report: str) -> tuple[str, bool]:
+    """A link to a new GitHub issue with the report filled in, for the person to look over and
+    send themselves (nothing is sent from here). Returns (link, whole): when the report is too
+    long for an address, the body asks them to paste it from the clipboard instead."""
+    from urllib.parse import quote
+    first = next((l.strip(" -") for l in report.splitlines()[3:12]
+                  if l.startswith("  ") and l.strip()), "")
+    title = ("Problem: " + first[:80]) if "== Problems (" in report and first else "Btweakz report"
+    intro = "What I was doing, and what happened:\n\n\n\nThe report from Btweakz's ? button:\n\n"
+    whole = f"{ISSUES}?title={quote(title)}&body={quote(intro + '```\n' + report.rstrip() + '\n```')}"
+    if len(whole) <= URL_ROOM:
+        return whole, True
+    body = intro + "(It was too long to fill in by itself: it's on your clipboard. Paste it here with Ctrl+V.)"
+    return f"{ISSUES}?title={quote(title)}&body={quote(body)}", False
+
+
 # ---- the apply log -------------------------------------------------------------------------
 
 def failure(name: str, e: BaseException) -> dict:

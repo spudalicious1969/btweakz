@@ -999,14 +999,19 @@ class Window(Adw.ApplicationWindow):
         text = Gtk.TextView(editable=False, monospace=True, wrap_mode=Gtk.WrapMode.NONE,
                             top_margin=10, bottom_margin=10, left_margin=12, right_margin=12)
         text.get_buffer().set_text("Looking…")
-        copy = Gtk.Button(label="Copy", sensitive=False, css_classes=["suggested-action"])
+        copy = Gtk.Button(label="Copy", sensitive=False)
+        github = Gtk.Button(label="Report on GitHub…", sensitive=False, css_classes=["suggested-action"],
+                            tooltip_text="Opens a new issue in your browser with this filled in. "
+                                         "You look it over and send it yourself.")
         header = Adw.HeaderBar()
         header.pack_start(copy)
+        header.pack_start(github)
         view = Adw.ToolbarView(content=Gtk.ScrolledWindow(child=text, vexpand=True))
         view.add_top_bar(header)
         intro = Gtk.Label(wrap=True, xalign=0, margin_start=12, margin_end=12, margin_top=6, margin_bottom=6,
-                          label="Copy this and send it to whoever helps you with Btweakz. "
-                                "It's only text; nothing is sent from here.")
+                          label="Report on GitHub opens a new issue in your browser with this filled in: "
+                                "add what you were doing, look it over (it can show your folder names), "
+                                "and send it. Or Copy it for whoever helps you. Nothing is sent from here.")
         view.add_top_bar(intro)
         dialog = Adw.Dialog(title="What's wrong", child=view, content_width=1000, content_height=680)
 
@@ -1015,12 +1020,24 @@ class Window(Adw.ApplicationWindow):
             self.get_clipboard().set(buf.get_text(buf.get_start_iter(), buf.get_end_iter(), False))
             copy.set_label("Copied")
 
+        def to_github(*_):
+            from ..report import issue_link
+            buf = text.get_buffer()
+            report = buf.get_text(buf.get_start_iter(), buf.get_end_iter(), False)
+            link, whole = issue_link(report)
+            if not whole:          # too long for the address: it goes on the clipboard instead
+                self.get_clipboard().set(report)
+            Gtk.UriLauncher(uri=link).launch(self, None, None)
+            github.set_label("Opened in your browser" if whole else "Opened: paste the report there")
+
         def finished(proc, result) -> None:
             _, out, _ = proc.communicate_utf8_finish(result)
             text.get_buffer().set_text(out or "The report came back empty.")
             copy.set_sensitive(bool(out))
+            github.set_sensitive(bool(out))
 
         copy.connect("clicked", copied)
+        github.connect("clicked", to_github)
         proc = Gio.Subprocess.new([str(BTWEAKZ), "report"],
                                   Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_MERGE)
         proc.communicate_utf8_async(None, None, finished)

@@ -216,14 +216,15 @@ mail.example.com`, `btweakz webapps open cypht`.
 ## Something not working?
 
 Click the **?** button in the window's top bar. It shows a report of what Btweakz sees on your
-computer and what went wrong. Click **Copy** and send it to whoever helps you. Nothing is sent
-anywhere by itself.
+computer and what went wrong. Then:
 
-From a terminal it's `btweakz report`.
+- **Report on GitHub…** opens a new issue in your browser with the report already filled in.
+  Add a line about what you were doing, look it over (it can show your folder and theme names),
+  and send it. You need a free GitHub account.
+- Or **Copy** it, and send it to whoever helps you.
 
-To tell us about it, [open an issue on GitHub](https://github.com/spudalicious1969/btweakz/issues/new)
-and paste the report in: it's the most useful thing you can send. Look it over first; it can show
-your username and folder names.
+Nothing is sent anywhere by itself. From a terminal it's `btweakz report`; paste it into
+[a new issue](https://github.com/spudalicious1969/btweakz/issues/new).
 
 ## The command line and the terminal app
 
