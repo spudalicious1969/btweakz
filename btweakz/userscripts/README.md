@@ -14,7 +14,9 @@ change shows on the next reload. What a template can use:
 
 - `BTWEAKZ_PALETTE` (from `@require file://__BTWEAKZ_PALETTE_JS__`): `slug`, `name`, `mode`
   (`dark`/`light`), `accent` (a legible hue the scheme leads with), `colors` (`base00`…`base0F`),
-  `fonts` (`ui`, `mono`: the desktop's font names, or null off GNOME).
+  `fonts` (`ui`, `mono`: the desktop's font names, or null off GNOME), and `terminal`: a web
+  terminal's colours in xterm.js's names (`background`, `foreground`, `cursor`, `black`…`brightWhite`),
+  mapped from base16 exactly as the Ghostty theme is, for a site whose terminal takes a theme object.
 - `BTWEAKZ_WALLPAPER` (from `@require file://__BTWEAKZ_WALLPAPER_JS__`): the theme's wallpaper as
   a JPEG data URL, or null when the theme has none. Only require it if you use it: it's ~200 KB.
 
