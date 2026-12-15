@@ -35,24 +35,40 @@ class ShareError(Exception):
 
 
 def picture_bytes(p: Palette) -> tuple[bytes | None, str]:
-    """The theme's picture ready to send, and a note about it for the person."""
+    """The theme's picture ready to send, and a note about it for the person.
+
+    Always redrawn, never sent as it sits on disk: a photo carries hidden details
+    (EXIF: where it was taken, the camera, when) that the gallery has no business
+    getting (#6). Only the pixels go, turned upright first since the turn is EXIF too.
+    A PNG stays a PNG (lossless) when it fits; anything else goes as a JPEG.
+    """
     path = p.wallpaper_path()
     if path is None:
         return None, "no picture (the gallery will show its colours instead)"
-    raw = path.read_bytes()
-    if len(raw) <= PICTURE_LIMIT and path.suffix.lower() in PICTURE_FORMATS:
-        return raw, path.name
-    try:
-        from PIL import Image
-    except ImportError:
-        raise ShareError(f"{path.name} is too big or not a JPEG/PNG/WebP, and Pillow isn't here to convert it") from None
+    from PIL import Image, ImageOps
     with Image.open(path) as im:
-        im = im.convert("RGB")
+        icc = im.info.get("icc_profile")  # how its colours are meant: not about anyone
+        im = ImageOps.exif_transpose(im)
         if im.width > 3840:
             im = im.resize((3840, round(im.height * 3840 / im.width)))
+        if path.suffix.lower() == ".png":
+            out = io.BytesIO()
+            im.save(out, "PNG", icc_profile=icc)
+            if out.tell() <= PICTURE_LIMIT:
+                return out.getvalue(), f"{path.name} (hidden photo details removed)"
         out = io.BytesIO()
-        im.save(out, "JPEG", quality=90)
-    return out.getvalue(), f"{path.name} (as a JPEG)"
+        im.convert("RGB").save(out, "JPEG", quality=95, icc_profile=icc)
+    return out.getvalue(), f"{path.name} (as a JPEG, hidden photo details removed)"
+
+
+def theme_text(path: Path, slug: str, has_picture: bool) -> str:
+    """The theme file as it goes to the gallery: the wallpaper line names only the picture
+    (`<slug>.jpg`), never where it sits on this computer (#6). As pack() does."""
+    with tempfile.TemporaryDirectory() as tmp:
+        t = Path(tmp) / "theme.toml"
+        t.write_text(path.read_text())
+        write_wallpaper(t, f"{slug}.jpg" if has_picture else None)
+        return t.read_text()
 
 
 def shared_by(slug: str) -> str:
@@ -82,7 +98,7 @@ def share(slug: str, maker: str, credit: str = "", with_picture: bool = True) ->
     path = library.find(slug)
     p = Palette.from_toml(path)
     pic, _ = picture_bytes(p) if with_picture else (None, "")
-    body = {"maker": maker, "credit": credit, "theme": path.read_text(),
+    body = {"maker": maker, "credit": credit, "theme": theme_text(path, slug, pic is not None),
             "picture": base64.b64encode(pic).decode() if pic else None}
     req = urllib.request.Request(f"{GALLERY}/api/share", data=json.dumps(body).encode(), method="POST",
                                  headers={"Content-Type": "application/json",

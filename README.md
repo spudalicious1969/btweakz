@@ -115,7 +115,9 @@ Made one you're proud of? Select it and click **Share this theme…** (it shows 
 or changed). Say what name to show, and who made the picture if it wasn't you. It goes to the
 [Btweakz gallery](https://btweakz.spudalicio.us) with its picture, and appears on the
 "Shared by friends" shelf, with your name on it, once someone has looked at it. No account needed.
-From the command line: `btweakz share <theme> --maker "Your name"`.
+From the command line: `btweakz share <theme> --maker "Your name"` (add `--dry-run` to see
+exactly what would be sent). Only the picture's pixels go: the hidden details a photo carries
+(where it was taken, the camera) are left behind, and so is where the picture sits on your computer.
 
 ## Browse online
 

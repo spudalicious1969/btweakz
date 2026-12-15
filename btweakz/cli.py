@@ -251,8 +251,10 @@ def cmd_share(args):
     from . import online as share
     p = _load_palette(args.theme)
     if args.dry_run:
-        pic = share.picture_bytes(p)[1] if not args.no_picture else "left out"
-        print(f"Would share {p.name} as {args.maker!r} to {share.GALLERY}\n  picture: {pic}")
+        data, pic = share.picture_bytes(p) if not args.no_picture else (None, "left out")
+        print(f"Would share {p.name} as {args.maker!r} to {share.GALLERY}\n  picture: {pic}\n  theme, as sent:")
+        text = share.theme_text(library.find(p.slug), p.slug, data is not None)
+        print("".join(f"    {line}\n" for line in text.splitlines()), end="")
         return
     try:
         answer = share.share(p.slug, args.maker, args.credit or "", not args.no_picture)
