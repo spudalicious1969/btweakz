@@ -1,0 +1,11 @@
+# Btweakz updates, through Fedora's own Software updates.
+# Added by the btweakz package. Set enabled=0 to stop them.
+[btweakz]
+name=Btweakz
+baseurl=https://spudalicious1969.github.io/btweakz/rpm/
+enabled=1
+# Every package is signed and checked. The index isn't checked: dnf keeps a separate
+# keyring for that, which only a person at a prompt can fill (Chrome's repo does the same).
+gpgcheck=1
+repo_gpgcheck=0
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-btweakz

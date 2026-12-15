@@ -8,6 +8,7 @@
 #   /usr/share/btweakz/{bin,btweakz,themes,wallpapers}   the app, run in place
 #   /usr/bin/btweakz, btweakz-nowplaying                 symlinks into it
 #   desktop entry, metainfo, icon
+#   the update repo + its key (each format adds its own; see packaging/repo/)
 # The app finds its themes and pictures next to its own code, so nothing is patched.
 # Needs dpkg-deb for the .deb and rpmbuild for the .rpm (both build fine on Ubuntu).
 set -euo pipefail
@@ -50,6 +51,11 @@ if [[ "$WHAT" == both || "$WHAT" == deb ]]; then
     SIZE="$(du -sk --exclude=DEBIAN "$DEB" | cut -f1)"
     sed -e "s/@VERSION@/$VERSION/" -e "s/@SIZE@/$SIZE/" "$HERE/debian/control.in" > "$DEB/DEBIAN/control"
     install -m755 "$HERE/debian/postinst" "$HERE/debian/prerm" "$DEB/DEBIAN/"
+    install -m644 "$HERE/debian/conffiles" "$DEB/DEBIAN/"
+    # The update repo: Ubuntu's Software Updates finds new versions from here on.
+    install -Dm644 "$HERE/repo/btweakz.sources" "$DEB/etc/apt/sources.list.d/btweakz.sources"
+    install -Dm644 "$HERE/repo/btweakz.gpg" "$DEB/etc/apt/keyrings/btweakz.gpg"
+    find "$DEB" -type d -exec chmod 755 {} +
     dpkg-deb --root-owner-group -Zxz --build "$DEB" "$DIST/btweakz_${VERSION}_all.deb" >/dev/null
     echo "built dist/btweakz_${VERSION}_all.deb"
 fi
@@ -58,7 +64,13 @@ fi
 if [[ "$WHAT" == both || "$WHAT" == rpm ]]; then
     TOP="$WORK/rpmbuild"
     mkdir -p "$TOP"/{SOURCES,SPECS,BUILD,RPMS,SRPMS}
-    tar --owner=0 --group=0 -cf "$TOP/SOURCES/btweakz-root.tar" -C "$STAGE" .
+    RPMROOT="$WORK/rpmroot"
+    cp -a "$STAGE" "$RPMROOT"
+    # The update repo: Fedora's Software finds new versions from here on.
+    install -Dm644 "$HERE/repo/btweakz.repo" "$RPMROOT/etc/yum.repos.d/btweakz.repo"
+    install -Dm644 "$HERE/repo/btweakz.asc" "$RPMROOT/etc/pki/rpm-gpg/RPM-GPG-KEY-btweakz"
+    find "$RPMROOT" -type d -exec chmod 755 {} +
+    tar --owner=0 --group=0 -cf "$TOP/SOURCES/btweakz-root.tar" -C "$RPMROOT" .
     sed "s/@VERSION@/$VERSION/" "$HERE/rpm/btweakz.spec.in" > "$TOP/SPECS/btweakz.spec"
     rpmbuild --quiet -bb --define "_topdir $TOP" --define "dist %{nil}" \
         --define "_binary_payload w9.xzdio" "$TOP/SPECS/btweakz.spec"

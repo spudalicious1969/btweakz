@@ -44,6 +44,18 @@ tar -xf %{SOURCE0} -C %{buildroot}
 %post
 python3 -m compileall -q /usr/share/btweakz/btweakz >/dev/null 2>&1 || :
 
+%posttrans
+# Trust the update repo's key, as Chrome does: the Software app can't answer dnf's
+# "import this key?" question, so without this its first Btweakz update would fail.
+# rpm 6 locks its keyring for the whole transaction (an import here fails), so a small
+# job outside it waits for the lock and imports. Importing a key twice is harmless.
+IMPORT='for i in $(seq 90); do rpmkeys --import /etc/pki/rpm-gpg/RPM-GPG-KEY-btweakz 2>/dev/null && exit 0; sleep 2; done'
+if ! { command -v systemd-run >/dev/null 2>&1 && \
+       systemd-run --quiet --no-block --collect sh -c "$IMPORT" >/dev/null 2>&1; }; then
+    (setsid sh -c "$IMPORT" </dev/null >/dev/null 2>&1 &)
+fi
+:
+
 %preun
 # 0 = a real removal; on an upgrade the new version's %post has already compiled.
 if [ $1 -eq 0 ]; then
@@ -58,3 +70,5 @@ fi
 /usr/share/metainfo/us.spudalicio.btweakz.metainfo.xml
 /usr/share/icons/hicolor/scalable/apps/us.spudalicio.btweakz.svg
 /usr/share/icons/hicolor/128x128/apps/us.spudalicio.btweakz.png
+%config(noreplace) /etc/yum.repos.d/btweakz.repo
+/etc/pki/rpm-gpg/RPM-GPG-KEY-btweakz

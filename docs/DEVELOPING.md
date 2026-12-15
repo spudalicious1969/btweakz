@@ -117,6 +117,31 @@ Dependencies come from each distro's own archive. Ubuntu 26.04's Textual is 2.x,
 terminal app to long-standing Textual API. Test a package in a clean container as an ordinary
 user (`ubuntu:26.04`, `fedora:45`): install, `list`, `apply`, `report`, uninstall.
 
+### Releasing and updates
+
+Each package installs its own update repo (`packaging/repo/`): an apt source + key on Ubuntu, a
+dnf repo file + key on Fedora, the way Chrome does it. Both repos live on this repo's `gh-pages`
+branch, served by GitHub Pages at `https://spudalicious1969.github.io/btweakz/`. So a person
+installs once from Releases, and every later version arrives through their system's own updates.
+
+To release: bump the version in `btweakz/__init__.py` and `pyproject.toml`, add a `<release>`
+line to `packaging/us.spudalicio.btweakz.metainfo.xml`, commit and push, write the notes to a
+file, then `packaging/release.sh NOTES.md`. It builds both packages, signs the .rpm and the apt
+index, rebuilds `gh-pages` as one fresh commit (only the latest packages), tags, and makes the
+GitHub release. `--dry-run DIR` does everything but publish. It needs the maintainer's signing key
+(`~/.config/btweakz-release/`), so releases happen on the maintainer's computer.
+
+Choices worth knowing before changing them:
+- **The apt key is a conffile** (`/etc/apt/keyrings/btweakz.gpg`), like the sources file: a
+  remove keeps both and apt stays quiet, a purge takes both, and a deleted sources file stays
+  deleted.
+- **The rpm key is trusted from a job started in `%posttrans`** that waits for rpm's keyring lock
+  to free up. rpm 6 holds it for the whole transaction, so importing in `%post` or `%posttrans`
+  fails silently.
+- **`repo_gpgcheck=0`, `gpgcheck=1`.** Every package's signature is checked. The repo index isn't,
+  because dnf5 keeps a separate keyring for that which only someone at a prompt can fill, and
+  GNOME Software can't answer the prompt.
+
 ## Integrations
 
 **[`integrations/nexterm/`](../integrations/nexterm/)**: give the

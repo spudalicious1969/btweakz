@@ -34,6 +34,13 @@ sudo apt install ./btweakz_*_all.deb          # Ubuntu
 sudo dnf install ./btweakz-*.noarch.rpm       # Fedora
 ```
 
+### Updates
+
+Installing Btweakz also sets up its updates: new versions arrive with your system's own updates
+(Software Updates on Ubuntu, Software on Fedora). There's nothing else to do. To turn them off,
+delete `/etc/apt/sources.list.d/btweakz.sources` (Ubuntu) or set `enabled=0` in
+`/etc/yum.repos.d/btweakz.repo` (Fedora).
+
 ## First run
 
 1. Open **Btweakz** from your apps (press the Super key and type *btweakz*).
