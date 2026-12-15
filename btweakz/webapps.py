@@ -125,7 +125,14 @@ def normalise(address: str) -> str:
     if "://" not in a:
         a = "https://" + a
     parts = urlsplit(a)
-    if parts.scheme not in ("http", "https") or not parts.hostname or " " in a:
+    try:
+        port = parts.port
+    except ValueError:
+        raise AddressError(f"'{address}' has a port that isn't a number") from None
+    host = parts.hostname or ""
+    # A bare word is a typo, not a site; a LAN name with a port (boxxybox:6989) is fine.
+    if (parts.scheme not in ("http", "https") or not host or " " in a
+            or not ("." in host or ":" in host or port or host == "localhost")):
         raise AddressError(f"'{address}' doesn't look like a web address")
     path = parts.path.rstrip("/")
     return f"{parts.scheme}://{parts.netloc}{path}"
