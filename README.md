@@ -94,6 +94,13 @@ or changed). Say what name to show, and who made the picture if it wasn't you. I
 "Shared by friends" shelf, with your name on it, once someone has looked at it. No account needed.
 From the command line: `btweakz share <theme> --maker "Your name"`.
 
+## Browse online
+
+**Browse online…** shows the themes friends have shared on the gallery (and any starter your copy
+doesn't have yet). **Get** adds one to your themes, picture and all, ready to apply. A theme you
+already have is never overwritten. From the command line: `btweakz browse`, then
+`btweakz get <theme>`.
+
 ## What it themes
 
 Btweakz themes whatever it finds and quietly skips the rest. Nothing needs setting up first,

@@ -15,7 +15,7 @@ writes a static site into OUT (emptying it first). Not part of the packages.
   They fill the "Shared by friends" shelf, newest first. A theme without a picture gets a stand-in
   drawn from its colours. Whatever takes the shares in writes those folders; this only reads them.
 - **`themes.json`** lists every theme on both shelves (slug, name, maker, colours, and where its
-  theme file and picture are) for `btweakz share`'s other half, Browse online.
+  theme file and picture are) for Browse online (`btweakz browse` / `get`, `btweakz/online.py`).
 - **Every download comes from Btweakz's own exporters**, so the gallery can't drift from `apply`.
 - **Each theme page wears its own theme.** Colours come from `page_colours()`: all from the theme,
   but small text takes the first of the theme's light colours that reaches 4.5:1 on its ground,

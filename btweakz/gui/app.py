@@ -21,7 +21,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("PangoCairo", "1.0")
 from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk, Pango, PangoCairo
 
-from .. import backup, library, match
+from .. import backup, library, match, online
 from ..adapters import tmux
 from ..exporters.dash import pick_accent
 from ..palette import ACTIVE_FILE, IMAGE_EXTS, Palette, hex_to_rgb, write_overrides, write_wallpaper
@@ -341,6 +341,11 @@ class Window(Adw.ApplicationWindow):
         self.good_menu.get_popover().connect("show", lambda *_: self.show_known_good())
         header.pack_end(self.good_menu)
 
+        browse = Gtk.Button(label="Browse online…",
+                            tooltip_text="Themes other people have shared, from the Btweakz gallery")
+        browse.connect("clicked", lambda *_: self.open_browse())
+        header.pack_end(browse)
+
         wrong = Gtk.Button(icon_name="dialog-question-symbolic",
                            tooltip_text="What's wrong? A report to send to whoever helps you")
         wrong.connect("clicked", lambda *_: self.show_report())
@@ -650,7 +655,7 @@ class Window(Adw.ApplicationWindow):
         self.show_changes()
         self.show_why()
         self.show_apply_label()
-        self.share_button.set_visible(library.is_own(p.slug))
+        self.share_button.set_visible(online.can_share(p.slug))
 
     def show_apply_label(self) -> None:
         p = self.current.palette
@@ -826,6 +831,22 @@ class Window(Adw.ApplicationWindow):
         self.toasts.add_toast(Adw.Toast(title=f"{GLib.markup_escape_text(p.name)} saved"))
         if apply:
             self.apply_current()
+
+    def open_browse(self) -> None:
+        from .browse import Browse
+        Browse(self).present(self)
+
+    def theme_got(self, slug: str) -> None:
+        """A theme just fetched from the online gallery: into the list and selected."""
+        try:
+            p = Palette.from_toml(library.find(slug))
+        except Exception as e:
+            self.stuck("Couldn't read the theme", str(e))
+            return
+        self.store.append(ThemeItem(p))
+        self.store.sort(lambda a, b: (a.palette.name.lower() > b.palette.name.lower())
+                        - (a.palette.name.lower() < b.palette.name.lower()))
+        self.select(slug)
 
     def end_match(self) -> None:
         self.picture = self.picture_read = None

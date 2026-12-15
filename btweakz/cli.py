@@ -248,7 +248,7 @@ def cmd_wallpaper(args):
 
 
 def cmd_share(args):
-    from . import share
+    from . import online as share
     p = _load_palette(args.theme)
     if args.dry_run:
         pic = share.picture_bytes(p)[1] if not args.no_picture else "left out"
@@ -260,6 +260,39 @@ def cmd_share(args):
         print(err, file=sys.stderr)
         sys.exit(1)
     print(answer.get("message") or "Sent.")
+
+
+def cmd_browse(args):
+    from . import online
+    try:
+        themes = online.listing()
+    except online.ShareError as err:
+        print(err, file=sys.stderr)
+        sys.exit(1)
+    if args.json:
+        print(json.dumps(themes, indent=1))
+        return
+    for shelf, title in (("shared", "Shared by friends"), ("starter", "Starters")):
+        rows = [t for t in themes if (t.get("shelf") == "shared") == (shelf == "shared")]
+        print(f"{title}:")
+        if not rows:
+            print("  (nothing yet)")
+        for t in rows:
+            by = f"  by {t['by']}" if t.get("by") else ""
+            strip = "".join(_swatch(t["colors"][k], 2) for k in BASE16_KEYS if k in t.get("colors", {}))
+            print(f"  {strip}  {t['slug']:<28} {t['name']}{by}{'   (you have it)' if t['have'] else ''}")
+    print(f"\nGet one with: btweakz get <theme>     Pages: {online.GALLERY}")
+
+
+def cmd_get(args):
+    from . import online
+    try:
+        p = online.get(args.theme)
+    except online.ShareError as err:
+        print(err, file=sys.stderr)
+        sys.exit(1)
+    pic = p.wallpaper_path()
+    print(f"{p.name} is yours{', with its picture' if pic else ''}. Apply it with: btweakz apply {p.slug}")
 
 
 def cmd_gui(args):
@@ -764,6 +797,14 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--no-picture", action="store_true", help="send the colours only")
     sp.add_argument("--dry-run", action="store_true", help="say what would be sent, send nothing")
     sp.set_defaults(func=cmd_share)
+
+    sp = sub.add_parser("browse", help="the themes on the online gallery")
+    sp.add_argument("--json", action="store_true")
+    sp.set_defaults(func=cmd_browse)
+
+    sp = sub.add_parser("get", help="get a theme (and its picture) from the online gallery")
+    sp.add_argument("theme")
+    sp.set_defaults(func=cmd_get)
 
     sp = sub.add_parser("gui", help="open the GTK gallery of schemes")
     sp.add_argument("--install", action="store_true", help="add btweakz to the GNOME app grid")
