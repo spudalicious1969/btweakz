@@ -11,6 +11,14 @@ NAME = "background"
 GSETTINGS_SCHEMA = "org.gnome.desktop.background"
 KEYS = ["picture-uri", "picture-uri-dark"]
 
+# How GNOME fits the picture to the screen. A desktop setting, not a theme's: apply never
+# writes it, so whatever the person picks stays through every theme (issue #1). The app
+# offers the ones that make sense for a single picture; label first, gsettings value second.
+FITS = [("Fill (crops the edges)", "zoom"),
+        ("Whole picture (may add bars)", "scaled"),
+        ("Stretch (fills, distorts)", "stretched"),
+        ("Centred (actual size)", "centered")]
+
 
 def _gsettings_available() -> bool:
     return shutil.which("gsettings") is not None

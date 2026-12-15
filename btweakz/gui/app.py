@@ -22,7 +22,7 @@ gi.require_version("PangoCairo", "1.0")
 from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk, Pango, PangoCairo
 
 from .. import backup, library, match, online
-from ..adapters import tmux
+from ..adapters import background, tmux
 from ..exporters.dash import pick_accent
 from ..palette import ACTIVE_FILE, IMAGE_EXTS, Palette, hex_to_rgb, write_overrides, write_wallpaper
 
@@ -427,6 +427,7 @@ class Window(Adw.ApplicationWindow):
         self.clear_button.connect("clicked", lambda *_: self.set_wallpaper(None))
         walls.append(choose)
         walls.append(self.clear_button)
+        fit_row = self.build_fit()
 
         self.why = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, visible=False)
         self.why_label = Gtk.Label(xalign=0, wrap=True, css_classes=["dim-label"])
@@ -465,7 +466,7 @@ class Window(Adw.ApplicationWindow):
         for w in (self.title_label, self.desc_label, self.preview, self.why, row, give, self.changes,
                   self.build_tmux(),
                   self.wall_label,
-                  self.wall_picture, walls):
+                  self.wall_picture, walls, fit_row):
             box.append(w)
 
         drop = Gtk.DropTarget.new(Gio.File, Gdk.DragAction.COPY)
@@ -685,6 +686,61 @@ class Window(Adw.ApplicationWindow):
         return self.picture is not None and self.use_picture.get_active()
 
     # ---- wallpaper
+
+    # The thumbnail draws the picture the way the desktop will.
+    _FIT_LOOK = {"zoom": Gtk.ContentFit.COVER, "scaled": Gtk.ContentFit.CONTAIN,
+                 "stretched": Gtk.ContentFit.FILL, "centered": Gtk.ContentFit.SCALE_DOWN}
+
+    def build_fit(self) -> Gtk.Widget:
+        """How the desktop fits the picture: GNOME's own setting, for every theme at once.
+        Written only when the person picks one here; applying a theme never touches it."""
+        row = Gtk.Box(spacing=10)
+        source = Gio.SettingsSchemaSource.get_default()
+        schema = background.GSETTINGS_SCHEMA
+        if source is None or source.lookup(schema, True) is None:
+            row.set_visible(False)   # not GNOME: nothing to set
+            return row
+        self.bg_settings = Gio.Settings.new(schema)
+        row.append(Gtk.Label(label="Fit to screen", xalign=0, hexpand=True,
+                             tooltip_text="How the desktop fits any wallpaper to your screen. "
+                                          "It's yours, not the theme's: applying a theme leaves it as it is."))
+        self.fit_values = [v for _, v in background.FITS]
+        # One extra line, only while the desktop holds a fit the list doesn't offer ("spanned",
+        # set in GNOME Tweaks, say): a dropdown can't show nothing, so it says what's there.
+        self.fit_names = Gtk.StringList.new([label for label, _ in background.FITS])
+        self.fit_drop = Gtk.DropDown(model=self.fit_names)
+        self.fit_drop.set_valign(Gtk.Align.CENTER)
+        row.append(self.fit_drop)
+        self.show_fit()
+        self.fit_drop.connect("notify::selected", lambda *_: self.choose_fit())
+        # Changed somewhere else (GNOME Tweaks, gsettings): follow it.
+        self.bg_settings.connect("changed::picture-options", lambda *_: self.show_fit())
+        return row
+
+    def show_fit(self) -> None:
+        now = self.bg_settings.get_string("picture-options")
+        n = len(self.fit_values)
+        if now in self.fit_values:
+            at = self.fit_values.index(now)
+        else:
+            if self.fit_names.get_n_items() > n:
+                self.fit_names.splice(n, 1, [f"Set elsewhere: {now}"])
+            else:
+                self.fit_names.append(f"Set elsewhere: {now}")
+            at = n
+        if self.fit_drop.get_selected() != at:
+            self.fit_drop.set_selected(at)
+        if at < n and self.fit_names.get_n_items() > n:
+            self.fit_names.remove(n)
+        self.wall_picture.set_content_fit(self._FIT_LOOK.get(now, Gtk.ContentFit.COVER))
+
+    def choose_fit(self) -> None:
+        at = self.fit_drop.get_selected()
+        if at >= len(self.fit_values):
+            return
+        want = self.fit_values[at]
+        if self.bg_settings.get_string("picture-options") != want:
+            self.bg_settings.set_string("picture-options", want)
 
     def show_wallpaper(self) -> None:
         p = self.current.palette

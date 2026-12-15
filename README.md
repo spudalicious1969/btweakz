@@ -57,6 +57,11 @@ Chrome, Windows Terminal, Ghostty, Mattermost, website userscripts and recipes.
 2. Click a theme to see it on the right, with its wallpaper if it has one.
 3. Click **Apply** (or double-click the theme).
 
+**Wallpaper cut off at the edges?** GNOME fills the screen by cropping whatever doesn't fit
+its shape, so on a wide or tall screen a corner can go missing. Under the wallpaper,
+**Fit to screen** changes that: *Whole picture* shows all of it (with bars if the shapes
+differ). It's your setting, not the theme's: applying a theme never changes it.
+
 **It may ask for your password, twice.** The login screen and the folder colours live in
 system folders, so GNOME asks for permission, once for each. Say no and everything else is
 still themed.
