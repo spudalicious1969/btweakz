@@ -23,7 +23,7 @@ import urllib.request
 from pathlib import Path
 
 from . import __version__, library
-from .palette import IMAGE_EXTS, WALLPAPERS_DIR, Palette
+from .palette import IMAGE_EXTS, WALLPAPERS_DIR, Palette, write_wallpaper
 
 GALLERY = os.environ.get("BTWEAKZ_GALLERY", "https://btweakz.spudalicio.us").rstrip("/")
 PICTURE_LIMIT = 10 * 1024 * 1024     # the gallery takes up to 11 MB; bigger pictures are shrunk first
@@ -188,6 +188,7 @@ def get(slug: str) -> Palette:
         except Exception as err:  # noqa: BLE001 — anything unreadable is simply not taken
             raise ShareError(f"The gallery's copy of {slug} couldn't be read: {err}") from None
     wall = p.wallpaper or ""
+    keep = None  # the wallpaper line survives only as the picture the gallery handed over
     if entry.get("picture") and wall and "/" not in wall and "\\" not in wall and wall not in (".", "..") \
             and Path(wall).suffix.lower() in IMAGE_EXTS:
         target = WALLPAPERS_DIR / wall
@@ -195,7 +196,13 @@ def get(slug: str) -> Palette:
             pic = _fetch(entry["picture"], 40 * 1024 * 1024, timeout=180)
             WALLPAPERS_DIR.mkdir(parents=True, exist_ok=True)
             target.write_bytes(pic)
-    library.new_path(slug).write_text(text)
+        keep = wall
+    path = library.new_path(slug)
+    path.write_text(text)
+    # A path (/…, ~/…) or a name with no picture behind it would point at a file
+    # already on this computer, which Share could then send on (#5).
+    if wall != (keep or ""):
+        write_wallpaper(path, keep)
     return Palette.from_toml(library.find(slug))
 
 
