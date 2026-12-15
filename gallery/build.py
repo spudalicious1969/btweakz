@@ -349,7 +349,7 @@ def theme_page(p: Palette, toml_text: str, files: dict, wall_name: str | None, b
       {dl(wall_name, "Download wallpaper") if wall_name else ""}
       {dl(f"{p.slug}.toml", "Theme file")}
     </div>
-    <p class="small">Got Btweakz? Save the theme file into ~/.local/share/btweakz/themes/ and it joins your themes.</p>
+    <p class="small">{"Got Btweakz? Find it under <strong>Browse online…</strong> and click Get." if by else "Comes with Btweakz: it's already in your themes."}</p>
   </div>
 </section>
 <section class="wrap">
