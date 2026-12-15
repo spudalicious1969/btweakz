@@ -258,6 +258,25 @@ def all_recipes() -> list[Recipe]:
     return [found[k] for k in sorted(found)]
 
 
+def shipped() -> list[Recipe]:
+    """Only the ones that come with Btweakz (the gallery's shelf: never this computer's own)."""
+    return [r for r in (_load(p, False) for p in sorted(SHIPPED_DIR.glob("*.toml"))) if r]
+
+
+def how_elsewhere(r: Recipe) -> str:
+    """One line for someone using a recipe's text on a computer without Btweakz."""
+    if r.kind == "copy":
+        return r.what
+    out = f"Save it as {r.path}"
+    if r.hook_file:
+        out += f", then add the line {r.hook_line} to {r.hook_file}"
+    return out + "."
+
+
+def download_name(r: Recipe) -> str:
+    return r.filename if r.kind == "copy" else Path(r.path).name
+
+
 def find(rid: str) -> Recipe | None:
     return next((r for r in all_recipes() if r.id == rid), None)
 
@@ -386,3 +405,42 @@ def remove(rid: str) -> list[str]:
 
 def digest(text: str) -> str:
     return hashlib.sha256(text.encode()).hexdigest()[:12]
+
+
+# ---- from the gallery: btweakz://recipe/<id> fetches r/<id>/<id>.toml, and nothing else
+
+LINK_RE = re.compile(r"^btweakz://recipe/([a-z0-9][a-z0-9-]{0,40})/?$")
+MAX_RECIPE = 64 * 1024
+CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "btweakz" / "opened"
+
+
+def is_link(target: str) -> bool:
+    return target.strip().startswith("btweakz://recipe/")
+
+
+def fetch_link(link: str) -> Path:
+    """Fetch a gallery recipe into the cache and return its path (to check, preview, then add)."""
+    m = LINK_RE.match(link.strip())
+    if not m:
+        raise RecipeError("That Btweakz recipe link isn't one this version understands.")
+    rid = m.group(1)
+    from . import online
+    try:
+        data = online._fetch(f"r/{rid}/{rid}.toml", MAX_RECIPE, timeout=60)
+    except online.ShareError as err:
+        if "(404)" in str(err):
+            raise RecipeError(f"The gallery has no recipe called '{rid}' any more.") from None
+        raise RecipeError(str(err)) from None
+    CACHE.mkdir(parents=True, exist_ok=True)
+    path = CACHE / f"{rid}.recipe.toml"
+    path.write_bytes(data)
+    return path
+
+
+def same_as_here(r: Recipe) -> bool:
+    """This computer already has a recipe with that id and exactly that text."""
+    here = find(r.id)
+    try:
+        return here is not None and here.source.read_text() == r.source.read_text()
+    except OSError:
+        return False

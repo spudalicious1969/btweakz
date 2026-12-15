@@ -87,3 +87,17 @@ main > .hero.wrap { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex
 .field::placeholder { color: var(--code-text); opacity: 1; font-style: italic; }  /* dimming it fell below AA on 3 themes */
 .field:focus-visible { outline: 2px solid var(--panel-accent, var(--accent-text)); outline-offset: 2px; }
 .webapp-msg { min-height: 1.5em; margin: 0; font-size: 13px; }
+
+/* recipes: a shelf of text cards, and a page that shows the whole recipe */
+.rcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+.rcard {
+  display: flex; flex-direction: column; gap: 6px; padding: 18px 18px 16px; border-radius: 14px; text-decoration: none;
+  background: var(--panel); color: var(--text); box-shadow: 0 0 0 1px var(--line) inset;
+}
+.rcard:hover { box-shadow: 0 0 0 2px var(--text) inset; }
+.rcard-what { font-size: 14px; line-height: 1.45; }
+.rcard .card-sub { color: var(--muted); margin-top: auto; }
+.does { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; max-width: 46em; }
+.does code, .small code { font-size: 0.92em; }
+.code.tall { max-height: none; font-size: 13px; }
+body.recipe main > section.wrap:first-child { margin-top: 12px; }

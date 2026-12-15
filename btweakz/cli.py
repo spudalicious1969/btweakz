@@ -314,6 +314,11 @@ def cmd_recipe(args):
     if not args.target:
         sys.exit(f"`btweakz recipe {args.action}` needs a {'file' if args.action in ('check', 'add') else 'recipe id'}")
     if args.action == "check":
+        if recipes.is_link(args.target):
+            try:
+                args.target = str(recipes.fetch_link(args.target))
+            except recipes.RecipeError as e:
+                sys.exit(str(e))
         try:
             r = recipes.check(Path(args.target))
         except recipes.RecipeError as e:
@@ -326,11 +331,19 @@ def cmd_recipe(args):
         print(recipes.preview(r, _preview_palette(args.theme)))
         return
     if args.action == "add":
+        if recipes.is_link(args.target):
+            try:
+                args.target = str(recipes.fetch_link(args.target))
+            except recipes.RecipeError as e:
+                sys.exit(str(e))
         try:
             r = recipes.check(Path(args.target))
         except recipes.RecipeError as e:
             print(f"Not a usable recipe: {e}", file=sys.stderr)
             sys.exit(1)
+        if recipes.same_as_here(r):
+            print(f"You already have the {r.name} recipe, exactly this one.")
+            return
         print(recipes.preview(r, _preview_palette(args.theme)))
         if not args.yes:
             if not sys.stdin.isatty():
@@ -1025,7 +1038,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("action", nargs="?", default="list", choices=["list", "check", "add", "show", "remove"],
                     help="list (default); check a recipe file; add one (shows what it does, asks first); "
                          "show what one writes; remove one you added")
-    sp.add_argument("target", nargs="?", help="a recipe file (check, add) or a recipe's id (show, remove)")
+    sp.add_argument("target", nargs="?", help="a recipe file or btweakz://recipe/ link (check, add), or a recipe's id (show, remove)")
     sp.add_argument("--theme", help="fill the blanks from this theme (default: the active one)")
     sp.add_argument("--yes", action="store_true", help="add: don't ask")
     sp.set_defaults(func=cmd_recipe)

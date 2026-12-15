@@ -33,5 +33,11 @@ writes a static site into OUT (emptying it first). Not part of the packages.
   it keeps nothing, and the vhost leaves that path out of the access log. Measured 2026-12-15 on all 17
   pages: the card's text ≥ 4.8:1, the field's border ≥ 4.4:1 (a dimmed placeholder fell to 3.4,
   so it's full colour, italic).
+- **Recipes** (`btweakz/recipes/`, shipped ones only: never the builder's own added recipes) get a
+  shelf on the front page and a page each at `r/<id>/`, showing what the recipe does and its whole
+  template, with **Get in Btweakz** (`btweakz://recipe/<id>`: the window fetches `r/<id>/<id>.toml`,
+  shows everything it writes in the person's colours, and asks) and the `.toml` to download. Every
+  theme page has one **Recipes** card: a picker, each recipe filled in with that theme
+  (`t/<slug>/recipe-<id>.txt`), Copy or Download (`static/recipe.js` only switches which is shown).
 - **Userscripts share one `@name` per site across themes**, so installing another theme's script
   replaces the last one instead of adding a second.

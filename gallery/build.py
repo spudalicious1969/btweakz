@@ -39,7 +39,7 @@ sys.path.insert(0, str(ROOT))
 
 from PIL import Image  # noqa: E402
 
-from btweakz import bundle, webapps  # noqa: E402
+from btweakz import bundle, recipes, webapps  # noqa: E402
 from btweakz.adapters import chrome, ghostty, websites  # noqa: E402
 from btweakz.adapters import windows_terminal as wt  # noqa: E402
 from btweakz.exporters import mattermost, vscode  # noqa: E402
@@ -233,6 +233,7 @@ HEAD = """<!doctype html>
 <link rel="stylesheet" href="{up}gallery.css">
 <script src="{up}copy.js" defer></script>
 <script src="{up}webapp.js" defer></script>
+<script src="{up}recipe.js" defer></script>
 <style>:root{{{vars}}}</style>
 </head>
 """
@@ -257,9 +258,21 @@ def card(p: Palette, by: str = "") -> str:
             f'<span class="card-sub">{"by " + e(by) + " · " if by else ""}{websites.mode(p)}</span></span></a>')
 
 
-def index_page(themes: list[Palette], friends: list[tuple[Palette, str]]) -> str:
-    base = {"ground": "#101112", "text": "#e6e4df", "muted": "#a7a49c", "panel": "#1a1b1d", "line": "#3a3b3f",
-            "accent-text": "#e6e4df", "button-bg": "#e6e4df", "button-fg": "#101112", "button-border": "#e6e4df"}
+NEUTRAL = {"ground": "#101112", "text": "#e6e4df", "muted": "#a7a49c", "panel": "#1a1b1d", "line": "#3a3b3f",
+           "accent-text": "#e6e4df", "button-bg": "#e6e4df", "button-fg": "#101112", "button-border": "#e6e4df",
+           "panel-text": "#e6e4df", "panel-strong": "#ffffff", "code-bg": "#0a0a0b", "code-text": "#e6e4df",
+           "panel-button-fg": "#101112"}
+
+
+def recipe_card(r) -> str:
+    return (f'<a class="rcard" href="r/{r.id}/"><span class="card-name">{e(r.name)}</span>'
+            f'<span class="rcard-what">{e(r.what)}</span>'
+            f'<span class="card-sub">{"by " + e(r.by) + " · " if r.by else ""}'
+            f'{"applied with every theme" if r.kind == "terminal" else "to copy and paste"}</span></a>')
+
+
+def index_page(themes: list[Palette], friends: list[tuple[Palette, str]], recs: list = ()) -> str:
+    base = NEUTRAL
     return HEAD.format(title="Btweakz gallery", up="", vars=";".join(f"--{k}:{v}" for k, v in base.items())) + f"""<body class="home">
 <header class="wrap top">
   <div>
@@ -279,6 +292,12 @@ def index_page(themes: list[Palette], friends: list[tuple[Palette, str]]) -> str
   <div class="shelf-head"><h2>Shared by friends</h2><p>Made in Btweakz and shared from it, with the maker's name on it.</p></div>
   <div class="cards">
     {"".join(card(p, by) for p, by in friends) or EMPTY_SHELF}
+  </div>
+</section>
+<section class="wrap">
+  <div class="shelf-head"><h2>Recipes</h2><p>Teach Btweakz an app it doesn't know: every theme then reaches it. Each page shows exactly what it writes.</p></div>
+  <div class="rcards">
+    {"".join(recipe_card(r) for r in recs)}
   </div>
 </section>
 </main>
@@ -343,6 +362,19 @@ def theme_page(p: Palette, toml_text: str, files: dict, wall_name: str | None, b
         cards.append(("Web apps", "For an app you run yourself (or sites built for Btweakz): pick it, type "
                       "its address, then Install in Tampermonkey, in these colours. Where that can't work: "
                       "Copy, then Tampermonkey › Create a new script, paste, Save.", form, acts))
+    if files.get("recipes"):
+        first = files["recipes"][0]
+        opts = "".join(f'<option value="{e(r.id)}" data-file="{e(f)}" data-name="{e(recipes.download_name(r))}" '
+                       f'data-how="{e(recipes.how_elsewhere(r))}">{e(r.name)}</option>'
+                       for r, f, _t in files["recipes"])
+        pres = "".join(f'<pre id="recipe-{e(r.id)}" class="code" data-recipe="{e(r.id)}"{"" if i == 0 else " hidden"}>{e(t)}</pre>'
+                       for i, (r, _f, t) in enumerate(files["recipes"]))
+        block = (f'<div class="webapp"><label>App <select class="field" data-recipe-pick>{opts}</select></label>'
+                 f'<p class="webapp-msg" data-recipe-how>{e(recipes.how_elsewhere(first[0]))}</p></div>{pres}')
+        acts = (f'<button type="button" class="button ghost" data-copy="recipe-{e(first[0].id)}" data-recipe-copy>Copy</button>'
+                f'<a class="button ghost" href="{e(first[1])}" download="{e(recipes.download_name(first[0]))}" data-recipe-dl>Download</a>'
+                f'<a class="button ghost" href="../../r/{e(first[0].id)}/" data-recipe-page>What it does</a>')
+        cards.append(("Recipes", "Apps people have taught Btweakz, filled in with these colours.", block, acts))
     cards_html = "".join(
         f'<div class="panel"><h3>{e(t)}</h3><p>{e(how)}</p>{block}<div class="actions">{acts}</div></div>'
         for t, how, block, acts in cards)
@@ -378,6 +410,46 @@ def theme_page(p: Palette, toml_text: str, files: dict, wall_name: str | None, b
 </section>
 </main>
 <footer class="wrap foot">Btweakz gallery · <a href="../../">all themes</a></footer>
+</body>
+</html>
+"""
+
+
+def recipe_page(r) -> str:
+    if r.kind == "terminal":
+        does = [f"Writes <code>{e(r.path)}</code> each time you apply a theme, filled in with that theme's colours."]
+        if r.hook_file:
+            does.append(f"Adds one line to <code>{e(r.hook_file)}</code>, once, so {e(r.name)} loads it: "
+                        f"<code>{e(r.hook_line)}</code>")
+        if r.reload:
+            does.append(f"Tells {e(r.name)} to pick the colours up straight away if it's running.")
+        does.append("Never overwrites a file Btweakz didn't write.")
+    else:
+        does = ["Nothing on your computer: the text, filled in with a theme's colours, is on every theme's page to copy."]
+    get = (f'<a class="button" href="btweakz://recipe/{r.id}">Get in Btweakz</a>'
+           f'<a class="button ghost" href="{r.id}.toml" download>Download the recipe</a>')
+    return HEAD.format(title=f"{e(r.name)} recipe · Btweakz", up="../../",
+                       vars=";".join(f"--{k}:{v}" for k, v in NEUTRAL.items())) + f"""<body class="recipe">
+<nav class="wrap back"><a href="../../"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>The gallery</a></nav>
+<main>
+<section class="wrap">
+  <p class="kicker">Recipe{" · by " + e(r.by) if r.by else ""}</p>
+  <h1>{e(r.name)}</h1>
+  <p class="lede">{e(r.what)}</p>
+  <div class="actions" style="margin-top:20px">{get}</div>
+  <p class="small" style="margin-top:12px"><strong>Get in Btweakz</strong> opens Btweakz, shows you all of this in your own colours, and asks before adding it. The first time, your browser asks to open Btweakz. Every theme's page also has it filled in, under <strong>Recipes</strong>, for computers without Btweakz.</p>
+</section>
+<section class="wrap">
+  <h2>What it does</h2>
+  <ul class="does">{"".join(f"<li>{d}</li>" for d in does)}</ul>
+</section>
+<section class="wrap">
+  <h2>What it writes</h2>
+  <p class="small">The blanks in <code>{{{{ }}}}</code> are filled in from whichever theme you apply.</p>
+  <pre class="code tall">{e(r.template)}</pre>
+</section>
+</main>
+<footer class="wrap foot">Btweakz gallery · <a href="https://github.com/spudalicious1969/btweakz/blob/main/docs/recipes.md">how to write a recipe</a></footer>
 </body>
 </html>
 """
@@ -428,7 +500,14 @@ def build(out: Path, shared_dir: Path | None = None) -> list[str]:
                 web.append((s, name))
         scripts = [("Reddit", f"btweakz-{p.slug}-reddit.user.js")]
         (d / scripts[0][1]).write_text(baked_userscript(reddit, p))
+        recs = []
+        for r in recipes.shipped():
+            text = recipes.render(r, p)
+            name = f"recipe-{r.id}.txt"
+            (d / name).write_text(text)
+            recs.append((r, name, text))
         files = {
+            "recipes": recs,
             "vsix": f"btweakz-{p.slug}.vsix", "vscode_settings": vscode.settings_block(p),
             "chrome": f"btweakz-{p.slug}-chrome.zip",
             "wt": wt_text, "wt_file": "windows-terminal.json",
@@ -444,7 +523,13 @@ def build(out: Path, shared_dir: Path | None = None) -> list[str]:
                         "by": by, "colors": p.colors, "theme": f"t/{p.slug}/{p.slug}.toml",
                         "picture": f"t/{p.slug}/{wall_name}" if wall_name else None,
                         "thumb": f"t/{p.slug}/thumb.jpg", "page": f"t/{p.slug}/"})
-    (out / "index.html").write_text(index_page(themes, friends))
+    shelf = recipes.shipped()
+    for r in shelf:
+        rd = out / "r" / r.id
+        rd.mkdir(parents=True)
+        shutil.copy2(r.source, rd / f"{r.id}.toml")
+        (rd / "index.html").write_text(recipe_page(r))
+    (out / "index.html").write_text(index_page(themes, friends, shelf))
     (out / "themes.json").write_text(json.dumps({"version": 1, "built": STAMP, "themes": listing}, indent=1) + "\n")
     return built
 
