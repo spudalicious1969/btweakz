@@ -163,7 +163,7 @@ btweakz apply <theme> --only cmus  # apply just that one
 
 Added recipes live in `~/.local/share/btweakz/recipes/`. Shipped ones are in `btweakz/recipes/`.
 
-On the gallery (btweakz.spudalicio.us) every recipe has a page showing everything it writes, and a
+On the gallery ([btweakz.spudalicio.us](https://btweakz.spudalicio.us)) every recipe has a page showing everything it writes, and a
 **Get in Btweakz** button: a `btweakz://recipe/<id>` link, which opens Btweakz, shows the same in
 your colours, and asks before adding it (`btweakz recipe add btweakz://recipe/<id>` does it from the
 command line). Each theme's page also has every recipe filled in with that theme, to copy onto a

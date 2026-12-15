@@ -13,6 +13,10 @@ pointing at its colours.
 It runs on **Ubuntu** and **Fedora** with the **GNOME** desktop (tested on Ubuntu 26.04 and
 Fedora 45).
 
+**See every theme online, no install needed: [btweakz.spudalicio.us](https://btweakz.spudalicio.us)**,
+the Btweakz gallery. Each theme has its own page with its wallpaper, downloads for your other
+computers, and themes and recipes shared by friends.
+
 ---
 
 ## Install
