@@ -1,0 +1,21 @@
+[meta]
+name = "iTerm2 Light Background"
+description = "Imported from Ghostty theme \"iTerm2 Light Background\""
+
+[colors]
+base00 = "#ffffff"
+base01 = "#e6e6e6"
+base02 = "#cccccc"
+base03 = "#686868"
+base04 = "#595959"
+base05 = "#000000"
+base06 = "#808080"
+base07 = "#ffffff"
+base08 = "#c91b00"
+base09 = "#c87000"
+base0A = "#c7c400"
+base0B = "#00c200"
+base0C = "#00c5c7"
+base0D = "#0225c7"
+base0E = "#ca30c7"
+base0F = "#dea966"

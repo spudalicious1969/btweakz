@@ -1,0 +1,21 @@
+[meta]
+name = "Zenwritten Light"
+description = "Imported from Ghostty theme \"Zenwritten Light\""
+
+[colors]
+base00 = "#eeeeee"
+base01 = "#dcdcdc"
+base02 = "#c9c9c9"
+base03 = "#aca9a9"
+base04 = "#767676"
+base05 = "#353535"
+base06 = "#484848"
+base07 = "#5c5c5c"
+base08 = "#a8334c"
+base09 = "#9e3e3a"
+base0A = "#944927"
+base0B = "#4f6c31"
+base0C = "#3b8992"
+base0D = "#286486"
+base0E = "#88507d"
+base0F = "#be8482"

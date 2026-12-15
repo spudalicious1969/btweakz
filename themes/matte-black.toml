@@ -1,0 +1,21 @@
+[meta]
+name = "Matte Black"
+description = "Imported from Ghostty theme \"Matte Black\""
+
+[colors]
+base00 = "#121212"
+base01 = "#232323"
+base02 = "#343434"
+base03 = "#8a8a8d"
+base04 = "#828282"
+base05 = "#bebebe"
+base06 = "#dedede"
+base07 = "#ffffff"
+base08 = "#d35f5f"
+base09 = "#c63e3e"
+base0A = "#b91c1c"
+base0B = "#ffc107"
+base0C = "#bebebe"
+base0D = "#e68e0d"
+base0E = "#d35f5f"
+base0F = "#7e2c2c"

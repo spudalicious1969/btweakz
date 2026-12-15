@@ -1,0 +1,21 @@
+[meta]
+name = "Retro"
+description = "Imported from Ghostty theme \"Retro\""
+
+[colors]
+base00 = "#000000"
+base01 = "#021001"
+base02 = "#042003"
+base03 = "#16ba10"
+base04 = "#0c6909"
+base05 = "#13a10e"
+base06 = "#14ae0f"
+base07 = "#16ba10"
+base08 = "#13a10e"
+base09 = "#13a10e"
+base0A = "#13a10e"
+base0B = "#13a10e"
+base0C = "#13a10e"
+base0D = "#13a10e"
+base0E = "#13a10e"
+base0F = "#0b6108"

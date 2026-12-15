@@ -1,0 +1,21 @@
+[meta]
+name = "Under The Sea"
+description = "Imported from Ghostty theme \"Under The Sea\""
+
+[colors]
+base00 = "#011116"
+base01 = "#1a292d"
+base02 = "#344145"
+base03 = "#384451"
+base04 = "#a6acad"
+base05 = "#ffffff"
+base06 = "#acfdea"
+base07 = "#58fbd6"
+base08 = "#b2302d"
+base09 = "#865864"
+base0A = "#59819c"
+base0B = "#00a941"
+base0C = "#5d7e19"
+base0D = "#459a86"
+base0E = "#00599d"
+base0F = "#513c45"

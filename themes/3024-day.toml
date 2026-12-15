@@ -1,0 +1,21 @@
+[meta]
+name = "3024 Day"
+description = "Imported from Ghostty theme \"3024 Day\""
+
+[colors]
+base00 = "#f7f7f7"
+base01 = "#e6e5e5"
+base02 = "#d4d3d3"
+base03 = "#5c5855"
+base04 = "#878382"
+base05 = "#4a4543"
+base06 = "#a09e9d"
+base07 = "#f7f7f7"
+base08 = "#db2d20"
+base09 = "#d27410"
+base0A = "#caba00"
+base0B = "#01a252"
+base0C = "#8fbece"
+base0D = "#01a0e4"
+base0E = "#a16a94"
+base0F = "#e1a86c"

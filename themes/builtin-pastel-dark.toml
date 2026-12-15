@@ -1,0 +1,21 @@
+[meta]
+name = "Builtin Pastel Dark"
+description = "Imported from Ghostty theme \"Builtin Pastel Dark\""
+
+[colors]
+base00 = "#000000"
+base01 = "#131313"
+base02 = "#252525"
+base03 = "#7c7c7c"
+base04 = "#7a7a7a"
+base05 = "#bbbbbb"
+base06 = "#dddddd"
+base07 = "#ffffff"
+base08 = "#ff6c60"
+base09 = "#ffb68b"
+base0A = "#ffffb6"
+base0B = "#a8ff60"
+base0C = "#c6c5fe"
+base0D = "#96cbfe"
+base0E = "#ff73fd"
+base0F = "#996d53"

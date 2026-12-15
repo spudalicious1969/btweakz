@@ -1,0 +1,21 @@
+[meta]
+name = "Mellow"
+description = "Imported from Ghostty theme \"Mellow\""
+
+[colors]
+base00 = "#161617"
+base01 = "#282829"
+base02 = "#3a393b"
+base03 = "#424246"
+base04 = "#8a898d"
+base05 = "#c9c7cd"
+base06 = "#cac8d5"
+base07 = "#cac9dd"
+base08 = "#f5a191"
+base09 = "#eead97"
+base0A = "#e6b99d"
+base0B = "#90b99f"
+base0C = "#ea83a5"
+base0D = "#aca1cf"
+base0E = "#e29eca"
+base0F = "#987164"

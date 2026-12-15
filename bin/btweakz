@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# btweakz launcher — uses the project venv if present, else falls back to system python3.
+HERE="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+ROOT="$(dirname "$HERE")"
+
+if [[ -x "${ROOT}/.venv/bin/python" ]]; then
+    PY="${ROOT}/.venv/bin/python"
+else
+    PY="python3"
+    export PYTHONPATH="${ROOT}${PYTHONPATH:+:$PYTHONPATH}"
+fi
+
+exec "$PY" -m btweakz "$@"

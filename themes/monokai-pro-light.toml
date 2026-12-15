@@ -1,0 +1,21 @@
+[meta]
+name = "Monokai Pro Light"
+description = "Imported from Ghostty theme \"Monokai Pro Light\""
+
+[colors]
+base00 = "#faf4f2"
+base01 = "#e5dfde"
+base02 = "#d0caca"
+base03 = "#a59fa0"
+base04 = "#726d70"
+base05 = "#29242a"
+base06 = "#29242a"
+base07 = "#29242a"
+base08 = "#e14775"
+base09 = "#d66040"
+base0A = "#cc7a0a"
+base0B = "#269d69"
+base0C = "#1c8ca8"
+base0D = "#e16032"
+base0E = "#7058be"
+base0F = "#e49b87"

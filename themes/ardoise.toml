@@ -1,0 +1,21 @@
+[meta]
+name = "Ardoise"
+description = "Imported from Ghostty theme \"Ardoise\""
+
+[colors]
+base00 = "#1e1e1e"
+base01 = "#323232"
+base02 = "#474747"
+base03 = "#535353"
+base04 = "#a3a3a3"
+base05 = "#eaeaea"
+base06 = "#f4f4f4"
+base07 = "#fefefe"
+base08 = "#d3322d"
+base09 = "#e86e34"
+base0A = "#fca93a"
+base0B = "#588b35"
+base0C = "#64e1b8"
+base0D = "#2465c2"
+base0E = "#7332b4"
+base0F = "#974e2b"

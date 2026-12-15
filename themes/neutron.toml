@@ -1,0 +1,21 @@
+[meta]
+name = "Neutron"
+description = "Imported from Ghostty theme \"Neutron\""
+
+[colors]
+base00 = "#1c1e22"
+base01 = "#303236"
+base02 = "#44464b"
+base03 = "#494c51"
+base04 = "#9fa1a7"
+base05 = "#e6e8ef"
+base06 = "#e8eaf0"
+base07 = "#ebedf2"
+base08 = "#b54036"
+base09 = "#ca7a4e"
+base0A = "#deb566"
+base0B = "#5ab977"
+base0C = "#3f94a8"
+base0D = "#6a7c93"
+base0E = "#a4799d"
+base0F = "#84553c"

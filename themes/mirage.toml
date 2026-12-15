@@ -1,0 +1,21 @@
+[meta]
+name = "Mirage"
+description = "Imported from Ghostty theme \"Mirage\""
+
+[colors]
+base00 = "#1b2738"
+base01 = "#293546"
+base02 = "#374353"
+base03 = "#575656"
+base04 = "#758190"
+base05 = "#a6b2c0"
+base06 = "#d2d8e0"
+base07 = "#ffffff"
+base08 = "#ff9999"
+base09 = "#ffb84c"
+base0A = "#ffd700"
+base0B = "#85cc95"
+base0C = "#21c7a8"
+base0D = "#7fb5ff"
+base0E = "#ddb3ff"
+base0F = "#a47e44"

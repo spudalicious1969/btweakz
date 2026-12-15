@@ -1,0 +1,21 @@
+[meta]
+name = "IRIX Terminal"
+description = "Imported from Ghostty theme \"IRIX Terminal\""
+
+[colors]
+base00 = "#000043"
+base01 = "#181854"
+base02 = "#303066"
+base03 = "#ffff44"
+base04 = "#9d9db5"
+base05 = "#f2f2f2"
+base06 = "#f8f89b"
+base07 = "#ffff44"
+base08 = "#ff2b1e"
+base09 = "#ff9531"
+base0A = "#ffff44"
+base0B = "#57ff3d"
+base0C = "#56ffff"
+base0D = "#0004ff"
+base0E = "#ff2cff"
+base0F = "#995938"

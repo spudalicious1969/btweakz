@@ -1,0 +1,21 @@
+[meta]
+name = "Builtin Light"
+description = "Imported from Ghostty theme \"Builtin Light\""
+
+[colors]
+base00 = "#ffffff"
+base01 = "#e6e6e6"
+base02 = "#cccccc"
+base03 = "#555555"
+base04 = "#595959"
+base05 = "#000000"
+base06 = "#808080"
+base07 = "#ffffff"
+base08 = "#bb0000"
+base09 = "#bb5e00"
+base0A = "#bbbb00"
+base0B = "#00bb00"
+base0C = "#00bbbb"
+base0D = "#0000bb"
+base0E = "#bb00bb"
+base0F = "#d69e66"

@@ -1,0 +1,21 @@
+[meta]
+name = "Material Dark"
+description = "Imported from Ghostty theme \"Material Dark\""
+
+[colors]
+base00 = "#232322"
+base01 = "#363636"
+base02 = "#4a4a49"
+base03 = "#4f4f4f"
+base04 = "#a1a1a1"
+base05 = "#e5e5e5"
+base06 = "#dfdfdf"
+base07 = "#d9d9d9"
+base08 = "#b7141f"
+base09 = "#d6561e"
+base0A = "#f6981e"
+base0B = "#457b24"
+base0C = "#0e717c"
+base0D = "#134eb2"
+base0E = "#6f1aa1"
+base0F = "#8e4220"

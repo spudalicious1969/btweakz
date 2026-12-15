@@ -1,0 +1,21 @@
+[meta]
+name = "Chalkboard"
+description = "Imported from Ghostty theme \"Chalkboard\""
+
+[colors]
+base00 = "#29262f"
+base01 = "#3b3942"
+base02 = "#4c4c56"
+base03 = "#585858"
+base04 = "#9ba3ae"
+base05 = "#d9e6f2"
+base06 = "#ecf2f8"
+base07 = "#ffffff"
+base08 = "#c37372"
+base09 = "#c29b72"
+base0A = "#c2c372"
+base0B = "#72c373"
+base0C = "#72c2c3"
+base0D = "#7372c3"
+base0E = "#c372c2"
+base0F = "#856c57"

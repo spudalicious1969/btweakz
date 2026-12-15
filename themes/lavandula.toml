@@ -1,0 +1,21 @@
+[meta]
+name = "Lavandula"
+description = "Imported from Ghostty theme \"Lavandula\""
+
+[colors]
+base00 = "#050014"
+base01 = "#100b1e"
+base02 = "#1b1629"
+base03 = "#443a53"
+base04 = "#4c4858"
+base05 = "#736e7d"
+base06 = "#8080bc"
+base07 = "#8c91fa"
+base08 = "#7d1625"
+base09 = "#7e4237"
+base0A = "#7f6f49"
+base0B = "#337e6f"
+base0C = "#58777f"
+base0D = "#4f4a7f"
+base0E = "#5a3f7f"
+base0F = "#4e2829"

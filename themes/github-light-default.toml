@@ -1,0 +1,21 @@
+[meta]
+name = "GitHub Light Default"
+description = "Imported from Ghostty theme \"GitHub Light Default\""
+
+[colors]
+base00 = "#ffffff"
+base01 = "#e9e9ea"
+base02 = "#d2d3d4"
+base03 = "#57606a"
+base04 = "#6d7073"
+base05 = "#1f2328"
+base06 = "#565c64"
+base07 = "#8c959f"
+base08 = "#cf222e"
+base09 = "#8e2817"
+base0A = "#4d2d00"
+base0B = "#116329"
+base0C = "#1b7c83"
+base0D = "#0969da"
+base0E = "#8250df"
+base0F = "#bb7e74"

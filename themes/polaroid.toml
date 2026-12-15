@@ -1,0 +1,26 @@
+[meta]
+name = "Polaroid"
+wallpaper = "wallhaven-rqwpjm.jpg"
+description = "from wallhaven-rqwpjm.jpg, built with btweakz's dot picker"
+
+# Every colour is sampled off the picture (the median of a small patch around each
+# dot) except base02-04, an Oklab blend from the ground to the text (t = .12 / .38 / .62).
+#
+# Contrast on the ground: base06 13.4, base07 13.4, base0A 11.2, base0B 8.3, base09 4.4, base05 4.0, base0E 4.0, base0D 3.3, base0C 3.1, base0F 3.0, base04 2.1, base08 1.5, base03 1.4.
+[colors]
+base00 = "#080808"  # the ground
+base01 = "#0d0d0d"  # panels (a step from the ground)
+base02 = "#131212"
+base03 = "#2d2b2a"
+base04 = "#484442"
+base05 = "#756e6c"  # the text
+base06 = "#ddd2bf"  # the lightest light
+base07 = "#ddd2bf"  # the lightest light
+base08 = "#4e2426"  # from the picture
+base09 = "#b85b42"  # from the picture
+base0A = "#d5c339"  # from the picture
+base0B = "#85b557"  # from the picture
+base0C = "#376578"  # from the picture
+base0D = "#3361af"  # from the picture
+base0E = "#447494"  # from the picture
+base0F = "#a33826"  # from the picture

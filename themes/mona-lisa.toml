@@ -1,0 +1,21 @@
+[meta]
+name = "Mona Lisa"
+description = "Imported from Ghostty theme \"Mona Lisa\""
+
+[colors]
+base00 = "#120b0d"
+base01 = "#291f16"
+base02 = "#403420"
+base03 = "#874228"
+base04 = "#a78f49"
+base05 = "#f7d66a"
+base06 = "#fbde81"
+base07 = "#ffe598"
+base08 = "#9b291c"
+base09 = "#af4c22"
+base0A = "#c36e28"
+base0B = "#636232"
+base0C = "#588056"
+base0D = "#515c5d"
+base0E = "#9b1d29"
+base0F = "#70321a"

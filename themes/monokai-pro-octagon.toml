@@ -1,0 +1,21 @@
+[meta]
+name = "Monokai Pro Octagon"
+description = "Imported from Ghostty theme \"Monokai Pro Octagon\""
+
+[colors]
+base00 = "#282a3a"
+base01 = "#3b3e4c"
+base02 = "#4f525f"
+base03 = "#696d77"
+base04 = "#a6acb1"
+base05 = "#eaf2f1"
+base06 = "#eaf2f1"
+base07 = "#eaf2f1"
+base08 = "#ff657a"
+base09 = "#ff9e74"
+base0A = "#ffd76d"
+base0B = "#bad761"
+base0C = "#9cd1bb"
+base0D = "#ff9b5e"
+base0E = "#c39ac9"
+base0F = "#a9705d"

@@ -1,0 +1,21 @@
+[meta]
+name = "Vaughn"
+description = "Imported from Ghostty theme \"Vaughn\""
+
+[colors]
+base00 = "#25234f"
+base01 = "#37365c"
+base02 = "#4a4868"
+base03 = "#709080"
+base04 = "#9c9ba0"
+base05 = "#dcdccc"
+base06 = "#eeeee6"
+base07 = "#ffffff"
+base08 = "#705050"
+base09 = "#a88070"
+base0A = "#dfaf8f"
+base0B = "#60b48a"
+base0C = "#8cd0d3"
+base0D = "#5555ff"
+base0E = "#f08cc3"
+base0F = "#745b63"

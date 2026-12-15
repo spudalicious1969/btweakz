@@ -1,0 +1,21 @@
+[meta]
+name = "Oceanic Next"
+description = "Imported from Ghostty theme \"Oceanic Next\""
+
+[colors]
+base00 = "#162c35"
+base01 = "#273b44"
+base02 = "#384b54"
+base03 = "#65737e"
+base04 = "#848f98"
+base05 = "#c0c5ce"
+base06 = "#e0e2e6"
+base07 = "#ffffff"
+base08 = "#ec5f67"
+base09 = "#f39465"
+base0A = "#fac863"
+base0B = "#99c794"
+base0C = "#5fb3b3"
+base0D = "#6699cc"
+base0E = "#c594c5"
+base0F = "#9b6a52"

@@ -1,0 +1,21 @@
+[meta]
+name = "GitHub Light Colorblind"
+description = "Imported from Ghostty theme \"GitHub Light Colorblind\""
+
+[colors]
+base00 = "#ffffff"
+base01 = "#e9eaea"
+base02 = "#d3d4d5"
+base03 = "#57606a"
+base04 = "#717478"
+base05 = "#24292f"
+base06 = "#585f67"
+base07 = "#8c959f"
+base08 = "#b35900"
+base09 = "#804300"
+base0A = "#4d2d00"
+base0B = "#0550ae"
+base0C = "#1b7c83"
+base0D = "#0969da"
+base0E = "#8250df"
+base0F = "#b38e66"

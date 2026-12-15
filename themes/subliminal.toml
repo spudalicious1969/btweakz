@@ -1,0 +1,21 @@
+[meta]
+name = "Subliminal"
+description = "Imported from Ghostty theme \"Subliminal\""
+
+[colors]
+base00 = "#282c35"
+base01 = "#393d45"
+base02 = "#4a4e55"
+base03 = "#7f7f7f"
+base04 = "#98999c"
+base05 = "#d4d4d4"
+base06 = "#d4d4d4"
+base07 = "#d4d4d4"
+base08 = "#e15a60"
+base09 = "#f09e84"
+base0A = "#ffe2a9"
+base0B = "#a9cfa4"
+base0C = "#5fb3b3"
+base0D = "#6699cc"
+base0E = "#f1a5ab"
+base0F = "#a07064"

@@ -1,0 +1,21 @@
+[meta]
+name = "Violite"
+description = "Imported from Ghostty theme \"Violite\""
+
+[colors]
+base00 = "#241c36"
+base01 = "#383249"
+base02 = "#4c475c"
+base03 = "#554379"
+base04 = "#a7a8b3"
+base05 = "#eef4f6"
+base06 = "#f3f7f9"
+base07 = "#f8fafc"
+base08 = "#ec7979"
+base09 = "#ecae79"
+base0A = "#ece279"
+base0B = "#79ecb3"
+base0C = "#79ecec"
+base0D = "#a979ec"
+base0E = "#ec79ec"
+base0F = "#9c745e"

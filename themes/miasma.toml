@@ -1,0 +1,21 @@
+[meta]
+name = "Miasma"
+description = "Imported from Ghostty theme \"Miasma\""
+
+[colors]
+base00 = "#222222"
+base01 = "#323230"
+base02 = "#42423e"
+base03 = "#666666"
+base04 = "#8a8a7e"
+base05 = "#c2c2b0"
+base06 = "#ccc39a"
+base07 = "#d7c483"
+base08 = "#685742"
+base09 = "#8e6242"
+base0A = "#b36d43"
+base0B = "#5f875f"
+base0C = "#c9a554"
+base0D = "#78824b"
+base0E = "#bb7744"
+base0F = "#634835"

@@ -1,0 +1,21 @@
+[meta]
+name = "Laser"
+description = "Imported from Ghostty theme \"Laser\""
+
+[colors]
+base00 = "#030d18"
+base01 = "#1b0c2c"
+base02 = "#330c41"
+base03 = "#8f8f8f"
+base04 = "#9e089c"
+base05 = "#f106e3"
+base06 = "#f882f1"
+base07 = "#ffffff"
+base08 = "#ff8373"
+base09 = "#849c98"
+base0A = "#09b4bd"
+base0B = "#b4fb73"
+base0C = "#d1d1fe"
+base0D = "#fed300"
+base0E = "#ff90fe"
+base0F = "#506365"

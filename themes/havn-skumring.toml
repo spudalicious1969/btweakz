@@ -1,0 +1,21 @@
+[meta]
+name = "Havn Skumring"
+description = "Imported from Ghostty theme \"Havn Skumring\""
+
+[colors]
+base00 = "#111522"
+base01 = "#252936"
+base02 = "#383d4a"
+base03 = "#36425e"
+base04 = "#9196a5"
+base05 = "#d6dbeb"
+base06 = "#eae8e6"
+base07 = "#fff6e1"
+base08 = "#ea563e"
+base09 = "#f18437"
+base0A = "#f8b330"
+base0B = "#6ead7b"
+base0C = "#d588c1"
+base0D = "#596cf7"
+base0E = "#7c719e"
+base0F = "#97582f"

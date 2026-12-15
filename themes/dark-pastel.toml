@@ -1,0 +1,21 @@
+[meta]
+name = "Dark Pastel"
+description = "Imported from Ghostty theme \"Dark Pastel\""
+
+[colors]
+base00 = "#000000"
+base01 = "#1a1a1a"
+base02 = "#333333"
+base03 = "#555555"
+base04 = "#a6a6a6"
+base05 = "#ffffff"
+base06 = "#ffffff"
+base07 = "#ffffff"
+base08 = "#ff5555"
+base09 = "#ffaa55"
+base0A = "#ffff55"
+base0B = "#55ff55"
+base0C = "#55ffff"
+base0D = "#5555ff"
+base0E = "#ff55ff"
+base0F = "#996633"

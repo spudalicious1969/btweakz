@@ -1,0 +1,21 @@
+[meta]
+name = "Novel"
+description = "Imported from Ghostty theme \"Novel\""
+
+[colors]
+base00 = "#dfdbc3"
+base01 = "#cfc9b3"
+base02 = "#beb6a3"
+base03 = "#808080"
+base04 = "#74635a"
+base05 = "#3b2322"
+base06 = "#9d9190"
+base07 = "#ffffff"
+base08 = "#cc0000"
+base09 = "#ce3600"
+base0A = "#d06b00"
+base0B = "#009600"
+base0C = "#0087cc"
+base0D = "#0000cc"
+base0E = "#cc00cc"
+base0F = "#d5784e"

@@ -1,0 +1,4 @@
+#!/bin/sh
+set -e
+# Byte-compile once, here, so nobody's first launch tries to write into /usr.
+python3 -m compileall -q /usr/share/btweakz/btweakz >/dev/null 2>&1 || true

@@ -1,0 +1,21 @@
+[meta]
+name = "Tinacious Design Dark"
+description = "Imported from Ghostty theme \"Tinacious Design Dark\""
+
+[colors]
+base00 = "#1d1d26"
+base01 = "#2e2e3a"
+base02 = "#40404e"
+base03 = "#636667"
+base04 = "#8e8ea9"
+base05 = "#cbcbf0"
+base06 = "#d0d0f2"
+base07 = "#d5d6f3"
+base08 = "#ff3399"
+base09 = "#ff8080"
+base0A = "#ffcc66"
+base0B = "#00d364"
+base0C = "#00ceca"
+base0D = "#00cbff"
+base0E = "#cc66ff"
+base0F = "#a5585c"

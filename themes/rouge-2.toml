@@ -1,0 +1,21 @@
+[meta]
+name = "Rouge 2"
+description = "Imported from Ghostty theme \"Rouge 2\""
+
+[colors]
+base00 = "#17182b"
+base01 = "#252638"
+base02 = "#333444"
+base03 = "#616274"
+base04 = "#71727e"
+base05 = "#a2a3aa"
+base06 = "#c5c6ca"
+base07 = "#e8e8ea"
+base08 = "#c6797e"
+base09 = "#d0a394"
+base0A = "#dbcdab"
+base0B = "#969e92"
+base0C = "#8ab6c1"
+base0D = "#6e94b9"
+base0E = "#4c4e78"
+base0F = "#866b6a"

@@ -1,0 +1,21 @@
+[meta]
+name = "Dayfox"
+description = "Imported from Ghostty theme \"Dayfox\""
+
+[colors]
+base00 = "#f6f2ee"
+base01 = "#e4dedf"
+base02 = "#d1cad0"
+base03 = "#534c45"
+base04 = "#7e718e"
+base05 = "#3d2b5a"
+base06 = "#988ca0"
+base07 = "#f4ece6"
+base08 = "#a5222f"
+base09 = "#a83b18"
+base0A = "#ac5402"
+base0B = "#396847"
+base0C = "#287980"
+base0D = "#2848a9"
+base0E = "#6e33ce"
+base0F = "#c7846e"

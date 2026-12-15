@@ -1,0 +1,21 @@
+[meta]
+name = "Cobalt2"
+description = "Imported from Ghostty theme \"Cobalt2\""
+
+[colors]
+base00 = "#132738"
+base01 = "#2b3d4c"
+base02 = "#425260"
+base03 = "#555555"
+base04 = "#acb3b9"
+base05 = "#ffffff"
+base06 = "#ffffff"
+base07 = "#ffffff"
+base08 = "#ff0000"
+base09 = "#ff7205"
+base0A = "#ffe50a"
+base0B = "#38de21"
+base0C = "#00bbbb"
+base0D = "#1460d2"
+base0E = "#ff005d"
+base0F = "#a15419"

@@ -1,0 +1,25 @@
+[meta]
+name = "Dark+"
+description = "Imported from Ghostty theme \"Dark+\""
+
+[colors]
+base00 = "#1e1e1e"
+base01 = "#2f2f2f"
+base02 = "#414141"
+base03 = "#666666"
+base04 = "#8f8f8f"
+base05 = "#cccccc"
+base06 = "#d8d8d8"
+base07 = "#e5e5e5"
+base08 = "#cd3131"
+base09 = "#d98b20"
+base0A = "#e5e510"
+base0B = "#0dbc79"
+base0C = "#11a8cd"
+base0D = "#2472c8"
+base0E = "#bc3fbc"
+base0F = "#8e5f1f"
+
+[overrides.chrome]
+# Dark+ is grey with neon hues; every hue was too loud on the toolbar. VS Code's own Dark+ icons are grey too.
+accent = "base04"

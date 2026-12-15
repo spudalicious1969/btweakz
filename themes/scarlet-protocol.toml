@@ -1,0 +1,21 @@
+[meta]
+name = "Scarlet Protocol"
+description = "Imported from Ghostty theme \"Scarlet Protocol\""
+
+[colors]
+base00 = "#1c153d"
+base01 = "#30153f"
+base02 = "#441641"
+base03 = "#686868"
+base04 = "#9e184a"
+base05 = "#e41951"
+base06 = "#f28ca8"
+base07 = "#ffffff"
+base08 = "#ff0051"
+base09 = "#fc7c4b"
+base0A = "#faf945"
+base0B = "#00dc84"
+base0C = "#00c5c7"
+base0D = "#0271b6"
+base0E = "#ca30c7"
+base0F = "#a25345"

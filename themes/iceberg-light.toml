@@ -1,0 +1,21 @@
+[meta]
+name = "Iceberg Light"
+description = "Imported from Ghostty theme \"Iceberg Light\""
+
+[colors]
+base00 = "#e8e9ec"
+base01 = "#d6d7dc"
+base02 = "#c4c5cc"
+base03 = "#8389a3"
+base04 = "#727584"
+base05 = "#33374c"
+base06 = "#2c3046"
+base07 = "#262a3f"
+base08 = "#cc517a"
+base09 = "#c8625a"
+base0A = "#c57339"
+base0B = "#668e3d"
+base0C = "#3f83a6"
+base0D = "#2d539e"
+base0E = "#7759b4"
+base0F = "#d59894"

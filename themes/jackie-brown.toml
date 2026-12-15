@@ -1,0 +1,21 @@
+[meta]
+name = "Jackie Brown"
+description = "Imported from Ghostty theme \"Jackie Brown\""
+
+[colors]
+base00 = "#2c1d16"
+base01 = "#412e18"
+base02 = "#56401b"
+base03 = "#666666"
+base04 = "#b58f26"
+base05 = "#ffcc2f"
+base06 = "#f2d88a"
+base07 = "#e5e5e5"
+base08 = "#ef5734"
+base09 = "#d68b1a"
+base0A = "#bebf00"
+base0B = "#2baf2b"
+base0C = "#00acee"
+base0D = "#246eb2"
+base0E = "#d05ec1"
+base0F = "#925f18"

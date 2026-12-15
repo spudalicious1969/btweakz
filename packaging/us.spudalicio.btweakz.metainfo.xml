@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>us.spudalicio.btweakz</id>
+  <name>Btweakz</name>
+  <summary>One colour theme for your whole desktop</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <description>
+    <p>Pick a theme and Btweakz paints it everywhere at once: GNOME's accent, the top bar's
+    menus, the login screen, folder icons, the wallpaper, and terminal apps such as Ghostty,
+    tmux, btop and yazi.</p>
+    <p>Hundreds of themes come with it. Drop in a picture to find the themes that match it,
+    or point at its colours to build your own.</p>
+  </description>
+  <launchable type="desktop-id">us.spudalicio.btweakz.desktop</launchable>
+  <content_rating type="oars-1.1"/>
+</component>

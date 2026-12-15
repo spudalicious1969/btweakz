@@ -1,0 +1,21 @@
+[meta]
+name = "Tomorrow Night Blue"
+description = "Imported from Ghostty theme \"Tomorrow Night Blue\""
+
+[colors]
+base00 = "#002451"
+base01 = "#1a3a62"
+base02 = "#335074"
+base03 = "#4c4c4c"
+base04 = "#a6b2c2"
+base05 = "#ffffff"
+base06 = "#ffffff"
+base07 = "#ffffff"
+base08 = "#ff9da4"
+base09 = "#ffc6a8"
+base0A = "#ffeead"
+base0B = "#d1f1a9"
+base0C = "#99ffff"
+base0D = "#bbdaff"
+base0E = "#ebbbff"
+base0F = "#998585"

@@ -1,0 +1,21 @@
+[meta]
+name = "Cyberdyne"
+description = "Imported from Ghostty theme \"Cyberdyne\""
+
+[colors]
+base00 = "#151144"
+base01 = "#13294c"
+base02 = "#114154"
+base03 = "#474747"
+base04 = "#07ac77"
+base05 = "#00ff92"
+base06 = "#80ffc8"
+base07 = "#ffffff"
+base08 = "#ff8373"
+base09 = "#e8953a"
+base0A = "#d2a700"
+base0B = "#00c172"
+base0C = "#6bffdd"
+base0D = "#0071cf"
+base0E = "#ff90fe"
+base0F = "#94603e"

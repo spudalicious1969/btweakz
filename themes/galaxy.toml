@@ -1,0 +1,21 @@
+[meta]
+name = "Galaxy"
+description = "Imported from Ghostty theme \"Galaxy\""
+
+[colors]
+base00 = "#1d2837"
+base01 = "#343e4b"
+base02 = "#4a535f"
+base03 = "#555555"
+base04 = "#b0b4b9"
+base05 = "#ffffff"
+base06 = "#ffffff"
+base07 = "#ffffff"
+base08 = "#f9555f"
+base09 = "#fca244"
+base0A = "#fef02a"
+base0B = "#21b089"
+base0C = "#1f9ee7"
+base0D = "#589df6"
+base0E = "#944d95"
+base0F = "#a3713f"

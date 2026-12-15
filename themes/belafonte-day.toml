@@ -1,0 +1,21 @@
+[meta]
+name = "Belafonte Day"
+description = "Imported from Ghostty theme \"Belafonte Day\""
+
+[colors]
+base00 = "#d5ccba"
+base01 = "#c7bdad"
+base02 = "#b8aea1"
+base03 = "#5e5252"
+base04 = "#776b68"
+base05 = "#45373c"
+base06 = "#8d827b"
+base07 = "#d5ccba"
+base08 = "#be100e"
+base09 = "#c74e1f"
+base0A = "#d08b30"
+base0B = "#858162"
+base0C = "#989a9c"
+base0D = "#426a79"
+base0E = "#97522c"
+base0F = "#cd805d"

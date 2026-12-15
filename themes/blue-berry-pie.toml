@@ -1,0 +1,21 @@
+[meta]
+name = "Blue Berry Pie"
+description = "Imported from Ghostty theme \"Blue Berry Pie\""
+
+[colors]
+base00 = "#1c0c28"
+base01 = "#2c1d36"
+base02 = "#3c2f45"
+base03 = "#463d5d"
+base04 = "#837d86"
+base05 = "#babab9"
+base06 = "#62939c"
+base07 = "#0a6c7e"
+base08 = "#99246e"
+base09 = "#c26e8b"
+base0A = "#eab9a8"
+base0B = "#5cb1b3"
+base0C = "#7e83cc"
+base0D = "#90a5bd"
+base0E = "#9d54a7"
+base0F = "#804763"

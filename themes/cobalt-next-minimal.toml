@@ -1,0 +1,21 @@
+[meta]
+name = "Cobalt Next Minimal"
+description = "Imported from Ghostty theme \"Cobalt Next Minimal\""
+
+[colors]
+base00 = "#0b1c24"
+base01 = "#1f2f38"
+base02 = "#34434c"
+base03 = "#62747f"
+base04 = "#909aa5"
+base05 = "#d7deea"
+base06 = "#ebeef4"
+base07 = "#ffffff"
+base08 = "#ff657a"
+base09 = "#ff9663"
+base0A = "#ffc64c"
+base0B = "#8cc98f"
+base0C = "#37b5b4"
+base0D = "#409dd4"
+base0E = "#cba3c7"
+base0F = "#9d654a"

@@ -1,0 +1,21 @@
+[meta]
+name = "Pencil Light"
+description = "Imported from Ghostty theme \"Pencil Light\""
+
+[colors]
+base00 = "#f1f1f1"
+base01 = "#e0e0e0"
+base02 = "#cecece"
+base03 = "#424242"
+base04 = "#7f7f7f"
+base05 = "#424242"
+base06 = "#9a9a9a"
+base07 = "#f1f1f1"
+base08 = "#c30771"
+base09 = "#b65242"
+base0A = "#a89c14"
+base0B = "#10a778"
+base0C = "#20a5ba"
+base0D = "#008ec4"
+base0E = "#523c79"
+base0F = "#ce9288"

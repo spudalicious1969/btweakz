@@ -1,0 +1,21 @@
+[meta]
+name = "Symfonic"
+description = "Imported from Ghostty theme \"Symfonic\""
+
+[colors]
+base00 = "#000000"
+base01 = "#1a1a1a"
+base02 = "#333333"
+base03 = "#414347"
+base04 = "#a6a6a6"
+base05 = "#ffffff"
+base06 = "#ffffff"
+base07 = "#ffffff"
+base08 = "#dc322f"
+base09 = "#ee5b18"
+base0A = "#ff8400"
+base0B = "#56db3a"
+base0C = "#ccccff"
+base0D = "#0084d4"
+base0E = "#b729d9"
+base0F = "#8f370e"

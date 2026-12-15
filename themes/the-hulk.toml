@@ -1,0 +1,21 @@
+[meta]
+name = "The Hulk"
+description = "Imported from Ghostty theme \"The Hulk\""
+
+[colors]
+base00 = "#1b1d1e"
+base01 = "#2a2c2d"
+base02 = "#3a3b3c"
+base03 = "#505354"
+base04 = "#7f8080"
+base05 = "#b5b5b5"
+base06 = "#cdcecb"
+base07 = "#e5e6e1"
+base08 = "#269d1b"
+base09 = "#44c039"
+base0A = "#63e457"
+base0B = "#13ce30"
+base0C = "#378ca9"
+base0D = "#2525f5"
+base0E = "#712c80"
+base0F = "#347f2e"

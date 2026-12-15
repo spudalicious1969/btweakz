@@ -1,0 +1,21 @@
+[meta]
+name = "Spacegray Eighties Dull"
+description = "Imported from Ghostty theme \"Spacegray Eighties Dull\""
+
+[colors]
+base00 = "#222222"
+base01 = "#333231"
+base02 = "#434341"
+base03 = "#555555"
+base04 = "#8f8d86"
+base05 = "#c9c6bc"
+base06 = "#e4e2de"
+base07 = "#ffffff"
+base08 = "#b24a56"
+base09 = "#bc5e58"
+base0A = "#c6735a"
+base0B = "#92b477"
+base0C = "#80cdcb"
+base0D = "#7c8fa5"
+base0E = "#a5789e"
+base0F = "#7e4642"

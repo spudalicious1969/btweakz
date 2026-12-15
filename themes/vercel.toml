@@ -1,0 +1,21 @@
+[meta]
+name = "Vercel"
+description = "Imported from Ghostty theme \"Vercel\""
+
+[colors]
+base00 = "#101010"
+base01 = "#272727"
+base02 = "#3f3f3f"
+base03 = "#a8a8a8"
+base04 = "#a8a8a8"
+base05 = "#fafafa"
+base06 = "#fcfcfc"
+base07 = "#fefefe"
+base08 = "#fc0036"
+base09 = "#fe571b"
+base0A = "#ffae00"
+base0B = "#29a948"
+base0C = "#00ac96"
+base0D = "#006aff"
+base0E = "#f32882"
+base0F = "#9f3b17"

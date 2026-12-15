@@ -1,0 +1,21 @@
+[meta]
+name = "Django Reborn Again"
+description = "Imported from Ghostty theme \"Django Reborn Again\""
+
+[colors]
+base00 = "#051f14"
+base01 = "#1a3228"
+base02 = "#30453c"
+base03 = "#4c4c4c"
+base04 = "#8f9b96"
+base05 = "#dadedc"
+base06 = "#eceeee"
+base07 = "#ffffff"
+base08 = "#fd6209"
+base09 = "#fea536"
+base0A = "#ffe862"
+base0B = "#41a83e"
+base0C = "#9df39f"
+base0D = "#245032"
+base0E = "#f8f8f8"
+base0F = "#9a6f28"

@@ -1,0 +1,21 @@
+[meta]
+name = "Argonaut"
+description = "Imported from Ghostty theme \"Argonaut\""
+
+[colors]
+base00 = "#0e1019"
+base01 = "#26272f"
+base02 = "#3e3f45"
+base03 = "#444444"
+base04 = "#aba8a7"
+base05 = "#fffaf4"
+base06 = "#fffcfa"
+base07 = "#ffffff"
+base08 = "#ff000f"
+base09 = "#ff5c08"
+base0A = "#ffb900"
+base0B = "#8ce10b"
+base0C = "#00d8eb"
+base0D = "#008df8"
+base0E = "#6d43a6"
+base0F = "#9f3e0f"

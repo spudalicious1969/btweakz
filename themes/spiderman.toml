@@ -1,0 +1,21 @@
+[meta]
+name = "Spiderman"
+description = "Imported from Ghostty theme \"Spiderman\""
+
+[colors]
+base00 = "#1b1d1e"
+base01 = "#2f3132"
+base02 = "#434545"
+base03 = "#505354"
+base04 = "#9d9e9e"
+base05 = "#e3e3e3"
+base06 = "#f1f1ee"
+base07 = "#fffff9"
+base08 = "#e60813"
+base09 = "#e42834"
+base0A = "#e24756"
+base0B = "#e22928"
+base0C = "#3256ff"
+base0D = "#2c3fff"
+base0E = "#2435db"
+base0F = "#94242b"

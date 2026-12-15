@@ -1,0 +1,21 @@
+[meta]
+name = "Firefox Dev"
+description = "Imported from Ghostty theme \"Firefox Dev\""
+
+[colors]
+base00 = "#0e1011"
+base01 = "#191d20"
+base02 = "#24292e"
+base03 = "#26444d"
+base04 = "#566371"
+base05 = "#7c8fa4"
+base06 = "#afb8c3"
+base07 = "#e2e2e2"
+base08 = "#e63853"
+base09 = "#c6582c"
+base0A = "#a57706"
+base0B = "#5eb83c"
+base0C = "#4b73a2"
+base0D = "#359ddf"
+base0E = "#d75cff"
+base0F = "#7c3b21"

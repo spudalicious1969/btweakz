@@ -1,0 +1,21 @@
+[meta]
+name = "Lovelace"
+description = "Imported from Ghostty theme \"Lovelace\""
+
+[colors]
+base00 = "#1d1f28"
+base01 = "#33353d"
+base02 = "#4a4b53"
+base03 = "#4e5165"
+base04 = "#afafb2"
+base05 = "#fdfdfd"
+base06 = "#dededf"
+base07 = "#bebec1"
+base08 = "#f37f97"
+base09 = "#f29084"
+base0A = "#f2a272"
+base0B = "#5adecd"
+base0C = "#79e6f3"
+base0D = "#8897f4"
+base0E = "#c574dd"
+base0F = "#9d635f"

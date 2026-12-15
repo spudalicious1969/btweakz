@@ -1,0 +1,21 @@
+[meta]
+name = "Ollie"
+description = "Imported from Ghostty theme \"Ollie\""
+
+[colors]
+base00 = "#222125"
+base01 = "#2c2c33"
+base02 = "#373740"
+base03 = "#674432"
+base04 = "#66677e"
+base05 = "#8a8dae"
+base06 = "#727eaa"
+base07 = "#5b6ea7"
+base08 = "#ac2e31"
+base09 = "#ac3818"
+base0A = "#ac4300"
+base0B = "#31ac61"
+base0C = "#1fa6ac"
+base0D = "#2d57ac"
+base0E = "#b08528"
+base0F = "#752f1d"

@@ -1,0 +1,21 @@
+[meta]
+name = "Tomorrow Night Burns"
+description = "Imported from Ghostty theme \"Tomorrow Night Burns\""
+
+[colors]
+base00 = "#151515"
+base01 = "#232425"
+base02 = "#313436"
+base03 = "#5d6f71"
+base04 = "#707a7f"
+base05 = "#a1b0b8"
+base06 = "#cbd2d6"
+base07 = "#f5f5f5"
+base08 = "#832e31"
+base09 = "#ab3c40"
+base0A = "#d3494e"
+base0B = "#a63c40"
+base0C = "#ba8586"
+base0D = "#fc595f"
+base0E = "#df9395"
+base0F = "#6f2c2f"

@@ -1,0 +1,21 @@
+[meta]
+name = "Jellybeans"
+description = "Imported from Ghostty theme \"Jellybeans\""
+
+[colors]
+base00 = "#121212"
+base01 = "#262626"
+base02 = "#3b3b3b"
+base03 = "#bdbdbd"
+base04 = "#979797"
+base05 = "#dedede"
+base06 = "#eeeeee"
+base07 = "#ffffff"
+base08 = "#e27373"
+base09 = "#f09677"
+base0A = "#ffba7b"
+base0B = "#94b979"
+base0C = "#00988e"
+base0D = "#97bedc"
+base0E = "#e1c0fa"
+base0F = "#97614f"

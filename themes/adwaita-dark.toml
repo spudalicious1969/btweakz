@@ -1,0 +1,21 @@
+[meta]
+name = "Adwaita Dark"
+description = "Imported from Ghostty theme \"Adwaita Dark\""
+
+[colors]
+base00 = "#1d1d20"
+base01 = "#343436"
+base02 = "#4a4a4d"
+base03 = "#5e5c64"
+base04 = "#b0b0b1"
+base05 = "#ffffff"
+base06 = "#fafafa"
+base07 = "#f6f5f4"
+base08 = "#c01c28"
+base09 = "#da6f1c"
+base0A = "#f5c211"
+base0B = "#2ec27e"
+base0C = "#0ab9dc"
+base0D = "#1e78e4"
+base0E = "#9841bb"
+base0F = "#8e4e1e"

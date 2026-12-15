@@ -1,0 +1,21 @@
+[meta]
+name = "Konsolas"
+description = "Imported from Ghostty theme \"Konsolas\""
+
+[colors]
+base00 = "#060606"
+base01 = "#191919"
+base02 = "#2d2b2b"
+base03 = "#7b716e"
+base04 = "#848080"
+base05 = "#c8c1c1"
+base06 = "#e4e0e0"
+base07 = "#ffffff"
+base08 = "#aa1717"
+base09 = "#ca621b"
+base0A = "#ebae1f"
+base0B = "#18b218"
+base0C = "#42b0c8"
+base0D = "#2323a5"
+base0E = "#ad1edc"
+base0F = "#7c3d13"

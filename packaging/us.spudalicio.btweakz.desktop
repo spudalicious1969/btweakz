@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Btweakz
+Comment=One colour theme for your whole desktop
+Exec=btweakz gui
+Icon=us.spudalicio.btweakz
+Terminal=false
+Categories=Settings;DesktopSettings;GTK;
+Keywords=theme;colour;color;wallpaper;base16;terminal;
+StartupWMClass=us.spudalicio.btweakz

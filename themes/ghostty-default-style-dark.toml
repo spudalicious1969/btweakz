@@ -1,0 +1,21 @@
+[meta]
+name = "Ghostty Default Style Dark"
+description = "Imported from Ghostty theme \"Ghostty Default Style Dark\""
+
+[colors]
+base00 = "#282c34"
+base01 = "#3e4148"
+base02 = "#53565d"
+base03 = "#666666"
+base04 = "#b4b5b8"
+base05 = "#ffffff"
+base06 = "#f4f4f4"
+base07 = "#eaeaea"
+base08 = "#cc6566"
+base09 = "#de966d"
+base0A = "#f0c674"
+base0B = "#b6bd68"
+base0C = "#8abeb7"
+base0D = "#82a2be"
+base0E = "#b294bb"
+base0F = "#956c56"

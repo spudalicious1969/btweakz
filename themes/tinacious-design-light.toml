@@ -1,0 +1,21 @@
+[meta]
+name = "Tinacious Design Light"
+description = "Imported from Ghostty theme \"Tinacious Design Light\""
+
+[colors]
+base00 = "#f8f8ff"
+base01 = "#e2e2e9"
+base02 = "#ccccd4"
+base03 = "#636667"
+base04 = "#6a6a72"
+base05 = "#1d1d26"
+base06 = "#797a8c"
+base07 = "#d5d6f3"
+base08 = "#ff3399"
+base09 = "#f27373"
+base0A = "#e5b34d"
+base0B = "#00d364"
+base0C = "#00ceca"
+base0D = "#00cbff"
+base0E = "#cc66ff"
+base0F = "#f4a8ab"

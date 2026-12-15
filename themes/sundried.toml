@@ -1,0 +1,21 @@
+[meta]
+name = "Sundried"
+description = "Imported from Ghostty theme \"Sundried\""
+
+[colors]
+base00 = "#1a1818"
+base01 = "#2c2a2a"
+base02 = "#3d3b3b"
+base03 = "#4d4e48"
+base04 = "#8c8b8b"
+base05 = "#c9c9c9"
+base06 = "#e4e4e4"
+base07 = "#ffffff"
+base08 = "#a7463d"
+base09 = "#a25334"
+base0A = "#9d602a"
+base0B = "#587744"
+base0C = "#9c814f"
+base0D = "#485b98"
+base0E = "#864651"
+base0F = "#6c3b29"

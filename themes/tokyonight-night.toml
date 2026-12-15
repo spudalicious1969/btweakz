@@ -1,0 +1,21 @@
+[meta]
+name = "TokyoNight Night"
+description = "Imported from Ghostty theme \"TokyoNight Night\""
+
+[colors]
+base00 = "#1a1b26"
+base01 = "#2b2c3b"
+base02 = "#3b3e4f"
+base03 = "#414868"
+base04 = "#868dad"
+base05 = "#c0caf5"
+base06 = "#c0caf5"
+base07 = "#c0caf5"
+base08 = "#f7768e"
+base09 = "#ec927b"
+base0A = "#e0af68"
+base0B = "#9ece6a"
+base0C = "#7dcfff"
+base0D = "#7aa2f7"
+base0E = "#bb9af7"
+base0F = "#986259"

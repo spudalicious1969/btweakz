@@ -1,0 +1,21 @@
+[meta]
+name = "Heeler"
+description = "Imported from Ghostty theme \"Heeler\""
+
+[colors]
+base00 = "#211f46"
+base01 = "#373558"
+base02 = "#4d4b6b"
+base03 = "#4d4c4c"
+base04 = "#b0afbd"
+base05 = "#fdfdfd"
+base06 = "#fefefe"
+base07 = "#ffffff"
+base08 = "#e44c2e"
+base09 = "#ec8d4a"
+base0A = "#f4ce65"
+base0B = "#bdd100"
+base0C = "#ff9763"
+base0D = "#5ba5f2"
+base0E = "#ff95c2"
+base0F = "#9b6148"

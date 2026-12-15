@@ -1,0 +1,21 @@
+[meta]
+name = "Farmhouse Dark"
+description = "Imported from Ghostty theme \"Farmhouse Dark\""
+
+[colors]
+base00 = "#1d2027"
+base01 = "#31343a"
+base02 = "#46474c"
+base03 = "#464d54"
+base04 = "#a19fa0"
+base05 = "#e8e4e1"
+base06 = "#eee9e8"
+base07 = "#f4eef0"
+base08 = "#ba0004"
+base09 = "#c13a02"
+base0A = "#c87300"
+base0B = "#549d00"
+base0C = "#1fb65c"
+base0D = "#0049e6"
+base0E = "#9f1b61"
+base0F = "#7f3011"

@@ -1,0 +1,21 @@
+[meta]
+name = "Rapture"
+description = "Imported from Ghostty theme \"Rapture\""
+
+[colors]
+base00 = "#111e2a"
+base01 = "#222f3d"
+base02 = "#34404f"
+base03 = "#304b66"
+base04 = "#838da4"
+base05 = "#c0c9e5"
+base06 = "#e0e4f2"
+base07 = "#ffffff"
+base08 = "#fc644d"
+base09 = "#feaa74"
+base0A = "#fff09b"
+base0B = "#7afde1"
+base0C = "#64e0ff"
+base0D = "#6c9bf5"
+base0E = "#ff4fa1"
+base0F = "#9f7256"

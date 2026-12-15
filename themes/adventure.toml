@@ -1,0 +1,21 @@
+[meta]
+name = "Adventure"
+description = "Imported from Ghostty theme \"Adventure\""
+
+[colors]
+base00 = "#040404"
+base01 = "#1d1d1d"
+base02 = "#363636"
+base03 = "#685656"
+base04 = "#a6a7a7"
+base05 = "#feffff"
+base06 = "#f1eae3"
+base07 = "#e4d5c7"
+base08 = "#d84a33"
+base09 = "#e38250"
+base0A = "#eebb6e"
+base0B = "#5da602"
+base0C = "#bdcfe5"
+base0D = "#417ab3"
+base0E = "#e5c499"
+base0F = "#8a5032"

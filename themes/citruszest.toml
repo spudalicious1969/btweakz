@@ -1,0 +1,21 @@
+[meta]
+name = "Citruszest"
+description = "Imported from Ghostty theme \"Citruszest\""
+
+[colors]
+base00 = "#121212"
+base01 = "#232323"
+base02 = "#353535"
+base03 = "#808080"
+base04 = "#828282"
+base05 = "#bfbfbf"
+base06 = "#dcdcdc"
+base07 = "#f9f9f9"
+base08 = "#ff5454"
+base09 = "#ff942a"
+base0A = "#ffd400"
+base0B = "#00cc7a"
+base0C = "#48d1cc"
+base0D = "#00bfff"
+base0E = "#ff90fe"
+base0F = "#a06020"

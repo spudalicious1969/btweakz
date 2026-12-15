@@ -1,0 +1,21 @@
+[meta]
+name = "Purplepeter"
+description = "Imported from Ghostty theme \"Purplepeter\""
+
+[colors]
+base00 = "#2a1a4a"
+base01 = "#3d2e5c"
+base02 = "#51436d"
+base03 = "#504b63"
+base04 = "#a89fbc"
+base05 = "#ece7fa"
+base06 = "#d2cae6"
+base07 = "#b9aed3"
+base08 = "#ff796d"
+base09 = "#f7ac8c"
+base0A = "#efdfac"
+base0B = "#99b481"
+base0C = "#ba8cff"
+base0D = "#66d9ef"
+base0E = "#e78fcd"
+base0F = "#a57272"

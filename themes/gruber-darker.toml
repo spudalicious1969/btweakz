@@ -1,0 +1,21 @@
+[meta]
+name = "Gruber Darker"
+description = "Imported from Ghostty theme \"Gruber Darker\""
+
+[colors]
+base00 = "#181818"
+base01 = "#2c2c2c"
+base02 = "#414141"
+base03 = "#54494e"
+base04 = "#9d9d9d"
+base05 = "#e4e4e4"
+base06 = "#ececec"
+base07 = "#f5f5f5"
+base08 = "#ff0a36"
+base09 = "#ff721b"
+base0A = "#ffdb00"
+base0B = "#42dc00"
+base0C = "#90aa9e"
+base0D = "#92a7cb"
+base0E = "#a095cb"
+base0F = "#a34e1a"

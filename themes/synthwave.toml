@@ -1,0 +1,21 @@
+[meta]
+name = "Synthwave"
+description = "Imported from Ghostty theme \"Synthwave\""
+
+[colors]
+base00 = "#000000"
+base01 = "#161614"
+base02 = "#2c2b28"
+base03 = "#7f7094"
+base04 = "#8e8d81"
+base05 = "#dad9c7"
+base06 = "#ecece3"
+base07 = "#ffffff"
+base08 = "#f6188f"
+base09 = "#fa8862"
+base0A = "#fdf834"
+base0B = "#1ebb2b"
+base0C = "#12c3e2"
+base0D = "#2186ec"
+base0E = "#f85a21"
+base0F = "#96523b"

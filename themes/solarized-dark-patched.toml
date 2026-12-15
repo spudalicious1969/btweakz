@@ -1,0 +1,21 @@
+[meta]
+name = "Solarized Dark Patched"
+description = "Imported from Ghostty theme \"Solarized Dark Patched\""
+
+[colors]
+base00 = "#001e27"
+base01 = "#0b2830"
+base02 = "#16323a"
+base03 = "#475b62"
+base04 = "#495f63"
+base05 = "#708284"
+base06 = "#b6bbb0"
+base07 = "#fcf4dc"
+base08 = "#d11c24"
+base09 = "#bb4a15"
+base0A = "#a57706"
+base0B = "#738a05"
+base0C = "#259286"
+base0D = "#2176c7"
+base0E = "#c61c6f"
+base0F = "#70381c"

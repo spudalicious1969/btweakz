@@ -1,0 +1,21 @@
+[meta]
+name = "Darkermatrix"
+description = "Imported from Ghostty theme \"Darkermatrix\""
+
+[colors]
+base00 = "#070c0e"
+base01 = "#0c120f"
+base02 = "#101710"
+base03 = "#404040"
+base04 = "#253116"
+base05 = "#35451a"
+base06 = "#1a3e1c"
+base07 = "#00381e"
+base08 = "#1a4832"
+base09 = "#3a5019"
+base0A = "#595900"
+base0B = "#6fa64c"
+base0C = "#125459"
+base0D = "#00cb6b"
+base0E = "#4e375a"
+base0F = "#263515"

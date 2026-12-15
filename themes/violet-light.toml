@@ -1,0 +1,21 @@
+[meta]
+name = "Violet Light"
+description = "Imported from Ghostty theme \"Violet Light\""
+
+[colors]
+base00 = "#fcf4dc"
+base01 = "#ebe6d1"
+base02 = "#dad8c6"
+base03 = "#45484b"
+base04 = "#8e9996"
+base05 = "#536870"
+base06 = "#8e9796"
+base07 = "#c9c6bd"
+base08 = "#c94c22"
+base09 = "#be6a20"
+base0A = "#b4881d"
+base0B = "#85981c"
+base0C = "#32a198"
+base0D = "#2e8bce"
+base0E = "#d13a82"
+base0F = "#d7a16b"

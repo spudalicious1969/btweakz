@@ -1,0 +1,21 @@
+[meta]
+name = "Sea Shells"
+description = "Imported from Ghostty theme \"Sea Shells\""
+
+[colors]
+base00 = "#09141b"
+base01 = "#1e2426"
+base02 = "#343532"
+base03 = "#434b53"
+base04 = "#937f65"
+base05 = "#deb88d"
+base06 = "#eeceae"
+base07 = "#fee4ce"
+base08 = "#d15123"
+base09 = "#e67829"
+base0A = "#fca02f"
+base0B = "#027c9b"
+base0C = "#50a3b5"
+base0D = "#1e4950"
+base0E = "#68d4f1"
+base0F = "#8e5023"

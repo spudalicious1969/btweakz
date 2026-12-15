@@ -1,0 +1,21 @@
+[meta]
+name = "Red Alert"
+description = "Imported from Ghostty theme \"Red Alert\""
+
+[colors]
+base00 = "#762423"
+base01 = "#843a39"
+base02 = "#91504f"
+base03 = "#666666"
+base04 = "#cfb2b2"
+base05 = "#ffffff"
+base06 = "#ffffff"
+base07 = "#ffffff"
+base08 = "#d62e4e"
+base09 = "#ca735c"
+base0A = "#beb86b"
+base0B = "#71be6b"
+base0C = "#6bbeb8"
+base0D = "#489bee"
+base0E = "#e979d7"
+base0F = "#a85345"

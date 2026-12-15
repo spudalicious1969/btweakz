@@ -1,0 +1,21 @@
+[meta]
+name = "Wilmersdorf"
+description = "Imported from Ghostty theme \"Wilmersdorf\""
+
+[colors]
+base00 = "#282b33"
+base01 = "#383a42"
+base02 = "#484a50"
+base03 = "#50545d"
+base04 = "#8f9093"
+base05 = "#c6c6c6"
+base06 = "#cccccc"
+base07 = "#d3d3d3"
+base08 = "#e06383"
+base09 = "#d698a8"
+base0A = "#cccccc"
+base0B = "#7ebebd"
+base0C = "#5b94ab"
+base0D = "#a6c1e0"
+base0E = "#e1c1ee"
+base0F = "#906c79"

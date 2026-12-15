@@ -1,0 +1,21 @@
+[meta]
+name = "Nocturnal Winter"
+description = "Imported from Ghostty theme \"Nocturnal Winter\""
+
+[colors]
+base00 = "#0d0d17"
+base01 = "#23232c"
+base02 = "#383840"
+base03 = "#808080"
+base04 = "#9a999d"
+base05 = "#e6e5e5"
+base06 = "#f2f2f2"
+base07 = "#ffffff"
+base08 = "#f12d52"
+base09 = "#f38f66"
+base0A = "#f5f17a"
+base0B = "#09cd7e"
+base0C = "#09c87a"
+base0D = "#3182e0"
+base0E = "#ff2b6d"
+base0F = "#975b46"

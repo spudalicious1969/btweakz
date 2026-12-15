@@ -1,0 +1,21 @@
+[meta]
+name = "Toy Chest"
+description = "Imported from Ghostty theme \"Toy Chest\""
+
+[colors]
+base00 = "#24364b"
+base01 = "#254550"
+base02 = "#275555"
+base03 = "#336889"
+base04 = "#2c9a6a"
+base05 = "#31d07b"
+base06 = "#83d2a8"
+base07 = "#d5d5d5"
+base08 = "#be2d26"
+base09 = "#cc5e26"
+base0A = "#db8e27"
+base0B = "#1a9172"
+base0C = "#35a08f"
+base0D = "#325d96"
+base0E = "#8a5edc"
+base0F = "#894e35"

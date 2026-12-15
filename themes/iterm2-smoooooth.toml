@@ -1,0 +1,21 @@
+[meta]
+name = "iTerm2 Smoooooth"
+description = "Imported from Ghostty theme \"iTerm2 Smoooooth\""
+
+[colors]
+base00 = "#15191f"
+base01 = "#292c32"
+base02 = "#3d4045"
+base03 = "#686868"
+base04 = "#96989a"
+base05 = "#dcdcdc"
+base06 = "#eeeeee"
+base07 = "#ffffff"
+base08 = "#b43c2a"
+base09 = "#be8015"
+base0A = "#c7c400"
+base0B = "#00c200"
+base0C = "#00c5c7"
+base0D = "#2744c7"
+base0E = "#c040be"
+base0F = "#7a5719"

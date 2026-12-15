@@ -1,0 +1,21 @@
+[meta]
+name = "Cyberpunk"
+description = "Imported from Ghostty theme \"Cyberpunk\""
+
+[colors]
+base00 = "#332a57"
+base01 = "#453d65"
+base02 = "#574f73"
+base03 = "#595959"
+base04 = "#a7a4b3"
+base05 = "#e5e5e5"
+base06 = "#f2f2f2"
+base07 = "#ffffff"
+base08 = "#ff7092"
+base09 = "#ffb57e"
+base0A = "#fffa6a"
+base0B = "#00fbac"
+base0C = "#86cbfe"
+base0D = "#00bfff"
+base0E = "#df95ff"
+base0F = "#ad7d6e"

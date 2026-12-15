@@ -1,0 +1,21 @@
+[meta]
+name = "Deep"
+description = "Imported from Ghostty theme \"Deep\""
+
+[colors]
+base00 = "#090909"
+base01 = "#1d1d1d"
+base02 = "#303030"
+base03 = "#535353"
+base04 = "#888888"
+base05 = "#cdcdcd"
+base06 = "#e6e6e6"
+base07 = "#ffffff"
+base08 = "#d70005"
+base09 = "#d85e16"
+base0A = "#d9bd26"
+base0B = "#1cd915"
+base0C = "#50d2da"
+base0D = "#5665ff"
+base0E = "#b052da"
+base0F = "#853c11"

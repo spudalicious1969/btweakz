@@ -1,0 +1,21 @@
+[meta]
+name = "Duckbones"
+description = "Imported from Ghostty theme \"Duckbones\""
+
+[colors]
+base00 = "#0e101a"
+base01 = "#24262b"
+base02 = "#3a3d3b"
+base03 = "#454860"
+base04 = "#9ea186"
+base05 = "#ebefc0"
+base06 = "#cfd2a9"
+base07 = "#b3b692"
+base08 = "#e03600"
+base09 = "#e26600"
+base0A = "#e39500"
+base0B = "#5dcd97"
+base0C = "#00a3cb"
+base0D = "#00a3cb"
+base0E = "#795ccc"
+base0F = "#8d440a"

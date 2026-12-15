@@ -1,0 +1,21 @@
+[meta]
+name = "Sonokai"
+description = "Imported from Ghostty theme \"Sonokai\""
+
+[colors]
+base00 = "#2c2e34"
+base01 = "#3e4046"
+base02 = "#505257"
+base03 = "#7f8490"
+base04 = "#a2a3a6"
+base05 = "#e2e2e3"
+base06 = "#e2e2e3"
+base07 = "#e2e2e3"
+base08 = "#fc5d7c"
+base09 = "#f29270"
+base0A = "#e7c664"
+base0B = "#9ed072"
+base0C = "#f39660"
+base0D = "#76cce0"
+base0E = "#b39df3"
+base0F = "#a36a58"

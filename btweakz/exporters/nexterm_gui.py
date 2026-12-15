@@ -1,0 +1,170 @@
+"""Nexterm application (GUI chrome) themes, one per scheme in the Nexterm manifest.
+
+Nexterm's interface reads ~15 CSS variables (see its client/src/common/styles/
+_colors.sass). A custom theme is a CSS blob stored in its `themes` table; an
+account's `activeThemeId` picks one, and the client injects it as a <style> at
+the end of <body>, so it beats the built-in palette. No restart, no rebuild —
+a browser refresh shows it.
+
+These sit beside the terminal library (exporters/nexterm.py), driven by the
+same manifest, so every terminal scheme in the picker has a matching GUI theme.
+
+The shape follows the official Catppuccin Mocha theme Nexterm ships, with one
+deliberate change: `--terminal` is base00, the terminal scheme's own ground,
+so the console panel is seamless with the chrome around it.
+
+We write the DB directly (sqlite, via `sudo -n`) rather than the REST API: the
+API wants a login token, and the rows are plain. Our rows are keyed by a
+`btweakz:<slug>` prefix in `description`, owned by the account, so they stay
+editable/deletable in Nexterm's own UI. Source-synced themes are never touched.
+"""
+
+from __future__ import annotations
+
+import getpass
+import json
+import os
+import subprocess
+
+from ..palette import Palette, hex_to_rgb
+from .dash import contrast, pick_accent
+
+NAME = "nexterm"
+DB_PATH = os.environ.get("BTWEAKZ_NEXTERM_DB", "/var/lib/docker/volumes/nexterm_nexterm/_data/nexterm.db")
+ACCOUNT = os.environ.get("BTWEAKZ_NEXTERM_ACCOUNT") or getpass.getuser()   # your Nexterm username
+KEY_PREFIX = "btweakz:"
+
+# Each scheme's *signature* colour, by eye (2026-11-12) — the hue people
+# picture when they name the scheme, not just "the blue". Precedence:
+# [overrides.nexterm] accent in the theme TOML → this table → an existing
+# [overrides.dash] accent → dash's measured pick. Schemes of his own (zero7,
+# dc, pnevma…) are left to the fallback unless named here.
+SIGNATURE = {
+    "catppuccin-mocha": "base0E",       # mauve
+    "catppuccin-macchiato": "base0E",
+    "catppuccin-frappe": "base0E",
+    "catppuccin-latte": "base0E",
+    "comfyglow": "base0E",              # catppuccin-derived
+    "gruvbox-dark-hard": "base0A",      # gruvbox yellow
+    "gruvbox-dark-medium": "base0A",
+    "gruvbox-material-dark-hard": "base0A",
+    "everforest": "base0B",             # matches his papirus override
+    "everforest-dark-hard": "base0B",
+    "nord": "base0C",                   # frost
+    "tokyonight": "base0D",
+    "tokyo-night-storm": "base0E",      # its base0D is cyan; purple reads truer
+    "rose-pine": "base0D",              # iris
+    "rose-pine-moon": "base0D",
+    "dracula": "base0D",                # dracula purple
+    "monokai-pro": "base08",            # monokai pink
+    "ayu-dark": "base09",               # ayu orange
+    "ayu-mirage": "base09",
+    "night-owl": "base0E",
+    "pnevma": "base0C",                 # the mint
+    "pnevma-light": "base0C",
+}
+
+
+def _mix(a: str, b: str, t: float) -> str:
+    ra, ga, ba = hex_to_rgb(a)
+    rb, gb, bb = hex_to_rgb(b)
+    return "#{:02x}{:02x}{:02x}".format(
+        round(ra + (rb - ra) * t), round(ga + (gb - ga) * t), round(ba + (bb - ba) * t))
+
+
+def _rgba(h: str, a: float) -> str:
+    r, g, b = hex_to_rgb(h)
+    return f"rgba({r}, {g}, {b}, {a})"
+
+
+def accent(p: Palette) -> str:
+    bg = p.hex("base00")
+    slot = (p.overrides.get(NAME) or {}).get("accent") or SIGNATURE.get(p.slug)
+    if not slot and (p.overrides.get("dash") or {}).get("accent"):
+        return pick_accent(p)  # honours his dash override
+    if slot and slot in p.colors and contrast(p.hex(slot), bg) >= 3.0:
+        return p.hex(slot)
+    return pick_accent(p)
+
+
+def css(p: Palette) -> str:
+    bg, fg = p.hex("base00"), p.hex("base05")
+    sub = p.hex("base04") if contrast(p.hex("base04"), bg) >= 4.5 else _mix(fg, bg, 0.3)
+    acc = accent(p)
+    v = {
+        "--background": bg,
+        "--terminal": bg,
+        "--lighter-background": _mix(bg, fg, 0.05),
+        "--dialog-background": _rgba(bg, 0.6),
+        "--gray-full": p.hex("base02"),
+        "--darker-gray": _rgba(p.hex("base02"), 0.7),
+        "--dark-gray": _rgba(fg, 0.06),
+        "--gray": _rgba(fg, 0.12),
+        "--light-gray": fg,
+        "--accent-color": acc,
+        "--primary": acc,
+        "--primary-opacity": _rgba(acc, 0.25),
+        "--error": p.hex("base08"),
+        "--error-opacity": _rgba(p.hex("base08"), 0.25),
+        "--success": p.hex("base0B"),
+        "--success-opacity": _rgba(p.hex("base0B"), 0.25),
+        "--warning": p.hex("base09"),
+        "--warning-opacity": _rgba(p.hex("base09"), 0.25),
+        "--white": fg,
+        "--subtext": sub,
+        "--text": fg,
+    }
+    body = "\n".join(f"    {k}: {val};" for k, val in v.items())
+    # One block for all three of Nexterm's modes: the scheme decides light or
+    # dark, not the mode toggle.
+    return (
+        f"/* @name: {p.name} */\n"
+        f"/* Generated by btweakz export-nexterm from '{p.slug}' — regenerate, don't hand-edit. */\n\n"
+        ':root[data-theme="dark"],\n:root[data-theme="light"],\n:root[data-theme="oled"] {\n'
+        f"{body}\n}}\n"
+    )
+
+
+_SYNC = r"""
+import json, sqlite3, sys, datetime
+db, account, prefix = sys.argv[1], sys.argv[2], sys.argv[3]
+job = json.load(sys.stdin)
+now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
+c = sqlite3.connect(db, timeout=10)
+acc_id, active = c.execute("select id, activeThemeId from accounts where username=?", (account,)).fetchone()
+have = {d[len(prefix):].split(" ", 1)[0]: i for i, d in
+        c.execute("select id, description from themes where description like ?", (prefix + "%",))}
+want = {t["slug"] for t in job["themes"]}
+added = updated = removed = 0
+for t in job["themes"]:
+    desc = f"{prefix}{t['slug']} — matches the {t['name']} terminal theme"
+    if t["slug"] in have:
+        c.execute("update themes set name=?, css=?, description=?, updatedAt=? where id=?",
+                  (t["name"], t["css"], desc, now, have[t["slug"]])); updated += 1
+    else:
+        c.execute("insert into themes (name, css, description, accountId, sourceId, createdAt, updatedAt)"
+                  " values (?,?,?,?,NULL,?,?)", (t["name"], t["css"], desc, acc_id, now, now)); added += 1
+for slug, i in have.items():
+    if slug not in want and i != active:
+        c.execute("delete from themes where id=?", (i,)); removed += 1
+act = job.get("activate")
+if act:
+    row = c.execute("select id from themes where description like ?", (prefix + act + " %",)).fetchone()
+    if row:
+        c.execute("update accounts set activeThemeId=? where id=?", (row[0], acc_id))
+    else:
+        print(f"activate: no btweakz GUI theme for '{act}'"); act = None
+c.commit()
+print(json.dumps({"added": added, "updated": updated, "removed": removed, "activated": act}))
+"""
+
+
+def sync(palettes: list[Palette], activate: str | None = None) -> dict:
+    """Upsert one GUI theme per palette into Nexterm's DB; drop our stale ones."""
+    job = {"themes": [{"slug": p.slug, "name": p.name, "css": css(p)} for p in palettes],
+           "activate": activate}
+    r = subprocess.run(["sudo", "-n", "python3", "-c", _SYNC, DB_PATH, ACCOUNT, KEY_PREFIX],
+                       input=json.dumps(job), capture_output=True, text=True)
+    if r.returncode != 0:
+        raise RuntimeError(r.stderr.strip() or "nexterm GUI sync failed")
+    return json.loads(r.stdout.strip().splitlines()[-1])

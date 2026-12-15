@@ -1,0 +1,21 @@
+[meta]
+name = "Broadcast"
+description = "Imported from Ghostty theme \"Broadcast\""
+
+[colors]
+base00 = "#2b2b2b"
+base01 = "#3e3d3d"
+base02 = "#504f4e"
+base03 = "#585858"
+base04 = "#a5a19e"
+base05 = "#e6e1dc"
+base06 = "#f2f0ee"
+base07 = "#ffffff"
+base08 = "#da4939"
+base09 = "#ec8e42"
+base0A = "#ffd24a"
+base0B = "#519f50"
+base0C = "#6e9cbe"
+base0D = "#6d9cbe"
+base0E = "#d0d0ff"
+base0F = "#9f6639"

@@ -1,0 +1,21 @@
+[meta]
+name = "Blue Matrix"
+description = "Imported from Ghostty theme \"Blue Matrix\""
+
+[colors]
+base00 = "#101116"
+base01 = "#0e202d"
+base02 = "#0d2e45"
+base03 = "#686868"
+base04 = "#066fad"
+base05 = "#00a2ff"
+base06 = "#80d0ff"
+base07 = "#ffffff"
+base08 = "#ff5680"
+base09 = "#ffa96c"
+base0A = "#fffc58"
+base0B = "#00ff9c"
+base0C = "#76c1ff"
+base0D = "#00b0ff"
+base0E = "#d57bff"
+base0F = "#9f6c4a"

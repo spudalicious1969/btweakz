@@ -1,0 +1,21 @@
+[meta]
+name = "Sublette"
+description = "Imported from Ghostty theme \"Sublette\""
+
+[colors]
+base00 = "#202535"
+base01 = "#313644"
+base02 = "#424754"
+base03 = "#405570"
+base04 = "#90939a"
+base05 = "#ccced0"
+base06 = "#e6e6df"
+base07 = "#ffffee"
+base08 = "#ee5577"
+base09 = "#f69980"
+base0A = "#ffdd88"
+base0B = "#55ee77"
+base0C = "#44eeee"
+base0D = "#5588ff"
+base0E = "#ff77cc"
+base0F = "#a06b62"

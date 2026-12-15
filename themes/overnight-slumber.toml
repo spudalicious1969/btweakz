@@ -1,0 +1,21 @@
+[meta]
+name = "Overnight Slumber"
+description = "Imported from Ghostty theme \"Overnight Slumber\""
+
+[colors]
+base00 = "#0e1729"
+base01 = "#212a3a"
+base02 = "#343c4c"
+base03 = "#575656"
+base04 = "#8b9199"
+base05 = "#ced2d6"
+base06 = "#e6e8ea"
+base07 = "#ffffff"
+base08 = "#ffa7c4"
+base09 = "#ffb9a8"
+base0A = "#ffcb8b"
+base0B = "#85cc95"
+base0C = "#78ccf0"
+base0D = "#8dabe1"
+base0E = "#c792eb"
+base0F = "#9f7875"

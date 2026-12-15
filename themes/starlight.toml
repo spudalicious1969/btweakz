@@ -1,0 +1,21 @@
+[meta]
+name = "Starlight"
+description = "Imported from Ghostty theme \"Starlight\""
+
+[colors]
+base00 = "#242424"
+base01 = "#3a3a3a"
+base02 = "#505050"
+base03 = "#616161"
+base04 = "#b2b2b2"
+base05 = "#ffffff"
+base06 = "#ffffff"
+base07 = "#ffffff"
+base08 = "#f62b5a"
+base09 = "#ec782e"
+base0A = "#e3c401"
+base0B = "#47b413"
+base0C = "#13c299"
+base0D = "#24acd4"
+base0E = "#f2affd"
+base0F = "#9c562a"

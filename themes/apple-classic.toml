@@ -1,0 +1,21 @@
+[meta]
+name = "Apple Classic"
+description = "Imported from Ghostty theme \"Apple Classic\""
+
+[colors]
+base00 = "#2c2b2b"
+base01 = "#3d3727"
+base02 = "#4e4322"
+base03 = "#686868"
+base04 = "#9a780f"
+base05 = "#d5a200"
+base06 = "#ead080"
+base07 = "#ffffff"
+base08 = "#c91b00"
+base09 = "#c87000"
+base0A = "#c7c400"
+base0B = "#00c200"
+base0C = "#00c5c7"
+base0D = "#1c3fe1"
+base0E = "#ca30c7"
+base0F = "#8a5411"

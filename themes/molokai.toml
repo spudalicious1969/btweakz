@@ -1,0 +1,21 @@
+[meta]
+name = "Molokai"
+description = "Imported from Ghostty theme \"Molokai\""
+
+[colors]
+base00 = "#121212"
+base01 = "#232323"
+base02 = "#343434"
+base03 = "#555555"
+base04 = "#808080"
+base05 = "#bbbbbb"
+base06 = "#dddddd"
+base07 = "#ffffff"
+base08 = "#fa2573"
+base09 = "#ec7c6a"
+base0A = "#dfd460"
+base0B = "#98e123"
+base0C = "#43a8d0"
+base0D = "#1080d0"
+base0E = "#8700ff"
+base0F = "#955247"

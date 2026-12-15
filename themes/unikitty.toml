@@ -1,0 +1,21 @@
+[meta]
+name = "Unikitty"
+description = "Imported from Ghostty theme \"Unikitty\""
+
+[colors]
+base00 = "#ff8cd9"
+base01 = "#e77fc4"
+base02 = "#ce72b0"
+base03 = "#434343"
+base04 = "#603853"
+base05 = "#0b0b0b"
+base06 = "#857f84"
+base07 = "#fff3fe"
+base08 = "#a80f20"
+base09 = "#d48442"
+base0A = "#fff965"
+base0B = "#c7ff98"
+base0C = "#9effef"
+base0D = "#145fcd"
+base0E = "#ffe9ff"
+base0F = "#e5877e"

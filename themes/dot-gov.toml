@@ -1,0 +1,21 @@
+[meta]
+name = "Dot Gov"
+description = "Imported from Ghostty theme \"Dot Gov\""
+
+[colors]
+base00 = "#262c35"
+base01 = "#3a3f47"
+base02 = "#4d5259"
+base03 = "#595959"
+base04 = "#a6a8ab"
+base05 = "#ebebeb"
+base06 = "#f5f5f5"
+base07 = "#ffffff"
+base08 = "#bf091d"
+base09 = "#da6228"
+base0A = "#f6bb34"
+base0B = "#3d9751"
+base0C = "#8bd2ed"
+base0D = "#17b2e0"
+base0E = "#7830b0"
+base0F = "#924c2d"

@@ -1,0 +1,21 @@
+[meta]
+name = "Crayon Pony Fish"
+description = "Imported from Ghostty theme \"Crayon Pony Fish\""
+
+[colors]
+base00 = "#150707"
+base01 = "#1d0e0f"
+base02 = "#261618"
+base03 = "#49373b"
+base04 = "#4b383d"
+base05 = "#68525a"
+base06 = "#8c737c"
+base07 = "#b0949d"
+base08 = "#91002b"
+base09 = "#9e1823"
+base0A = "#ab311b"
+base0B = "#579524"
+base0C = "#e8a866"
+base0D = "#8c87b0"
+base0E = "#692f50"
+base0F = "#671118"

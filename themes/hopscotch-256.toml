@@ -1,0 +1,21 @@
+[meta]
+name = "Hopscotch.256"
+description = "Imported from Ghostty theme \"Hopscotch.256\""
+
+[colors]
+base00 = "#322931"
+base01 = "#40373e"
+base02 = "#4d454c"
+base03 = "#797379"
+base04 = "#8a8489"
+base05 = "#b9b5b8"
+base06 = "#dcdadc"
+base07 = "#ffffff"
+base08 = "#dd464c"
+base09 = "#ed8952"
+base0A = "#fdcc59"
+base0B = "#8fc13e"
+base0C = "#149b93"
+base0D = "#1290bf"
+base0E = "#c85e7c"
+base0F = "#a26345"

@@ -1,0 +1,21 @@
+[meta]
+name = "Pnevma Light"
+description = "Derived from Pnevma: grey ramp mirrored; accents darkened in Oklab (hue kept) only until 4.5:1 on base00"
+
+[colors]
+base00 = "#efefef"
+base01 = "#e0e0e0"
+base02 = "#d0d0d0"
+base03 = "#919191"
+base04 = "#4a4845"
+base05 = "#404040"
+base06 = "#2e2e2e"
+base07 = "#1c1c1c"
+base08 = "#a36666"
+base09 = "#91614f"
+base0A = "#8a6640"
+base0B = "#60734d"
+base0C = "#267b58"
+base0D = "#4d7188"
+base0E = "#866184"
+base0F = "#7d5e52"

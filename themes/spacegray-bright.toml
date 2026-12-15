@@ -1,0 +1,21 @@
+[meta]
+name = "Spacegray Bright"
+description = "Imported from Ghostty theme \"Spacegray Bright\""
+
+[colors]
+base00 = "#2a2e3a"
+base01 = "#3e424c"
+base02 = "#52555f"
+base03 = "#626262"
+base04 = "#adaeb2"
+base05 = "#f3f3f3"
+base06 = "#f5f5f5"
+base07 = "#f7f7f7"
+base08 = "#bc5553"
+base09 = "#d98f6d"
+base0A = "#f6c987"
+base0B = "#a0b56c"
+base0C = "#85c9b8"
+base0D = "#7baec1"
+base0E = "#b98aae"
+base0F = "#936859"

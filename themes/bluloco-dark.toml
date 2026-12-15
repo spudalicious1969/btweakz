@@ -1,0 +1,21 @@
+[meta]
+name = "Bluloco Dark"
+description = "Imported from Ghostty theme \"Bluloco Dark\""
+
+[colors]
+base00 = "#282c34"
+base01 = "#363b43"
+base02 = "#454a52"
+base03 = "#8f9aae"
+base04 = "#868c96"
+base05 = "#b9c0cb"
+base06 = "#dce0e5"
+base07 = "#ffffff"
+base08 = "#fc2f52"
+base09 = "#fe615e"
+base0A = "#ff936a"
+base0B = "#25a45c"
+base0C = "#4483aa"
+base0D = "#3476ff"
+base0E = "#7a82da"
+base0F = "#a84c4d"

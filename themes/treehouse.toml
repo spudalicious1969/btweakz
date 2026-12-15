@@ -1,0 +1,21 @@
+[meta]
+name = "Treehouse"
+description = "Imported from Ghostty theme \"Treehouse\""
+
+[colors]
+base00 = "#191919"
+base01 = "#22211f"
+base02 = "#2c2925"
+base03 = "#504332"
+base04 = "#574e3f"
+base05 = "#786b53"
+base06 = "#bc9a2a"
+base07 = "#ffc800"
+base08 = "#b2270e"
+base09 = "#ae540d"
+base0A = "#aa820c"
+base0B = "#44a900"
+base0C = "#b25a1e"
+base0D = "#58859a"
+base0E = "#97363d"
+base0F = "#723c12"

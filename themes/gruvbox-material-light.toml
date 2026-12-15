@@ -1,0 +1,21 @@
+[meta]
+name = "Gruvbox Material Light"
+description = "Imported from Ghostty theme \"Gruvbox Material Light\""
+
+[colors]
+base00 = "#fbf1c7"
+base01 = "#ece0b8"
+base02 = "#ddcfaa"
+base03 = "#a89984"
+base04 = "#9a8268"
+base05 = "#654735"
+base06 = "#5a402f"
+base07 = "#4f3829"
+base08 = "#c14a4a"
+base09 = "#ba5e2a"
+base0A = "#b47109"
+base0B = "#6c782e"
+base0C = "#4c7a5d"
+base0D = "#45707a"
+base0E = "#945e80"
+base0F = "#d49969"

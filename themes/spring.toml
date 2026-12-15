@@ -1,0 +1,21 @@
+[meta]
+name = "Spring"
+description = "Imported from Ghostty theme \"Spring\""
+
+[colors]
+base00 = "#ffffff"
+base01 = "#ededed"
+base02 = "#dbdbdb"
+base03 = "#000000"
+base04 = "#8b8b8b"
+base05 = "#4d4d4c"
+base06 = "#a6a6a6"
+base07 = "#ffffff"
+base08 = "#ff4d83"
+base09 = "#8f8b6f"
+base0A = "#1fc95b"
+base0B = "#1f8c3b"
+base0C = "#3e999f"
+base0D = "#1dd3ee"
+base0E = "#8959a8"
+base0F = "#bcb9a9"

@@ -1,0 +1,21 @@
+[meta]
+name = "Relaxed"
+description = "Imported from Ghostty theme \"Relaxed\""
+
+[colors]
+base00 = "#353a44"
+base01 = "#454a53"
+base02 = "#565a62"
+base03 = "#636363"
+base04 = "#a0a1a5"
+base05 = "#d9d9d9"
+base06 = "#e8e8e8"
+base07 = "#f7f7f7"
+base08 = "#bc5653"
+base09 = "#d48c66"
+base0A = "#ebc17a"
+base0B = "#909d63"
+base0C = "#c9dfff"
+base0D = "#6a8799"
+base0E = "#b06698"
+base0F = "#946b58"

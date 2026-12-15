@@ -1,0 +1,21 @@
+[meta]
+name = "Teerb"
+description = "Imported from Ghostty theme \"Teerb\""
+
+[colors]
+base00 = "#262626"
+base01 = "#373737"
+base02 = "#484848"
+base03 = "#4f4f4f"
+base04 = "#949494"
+base05 = "#d0d0d0"
+base06 = "#e0e0e0"
+base07 = "#efefef"
+base08 = "#d68686"
+base09 = "#d69a86"
+base0A = "#d7af87"
+base0B = "#aed686"
+base0C = "#8adbb4"
+base0D = "#86aed6"
+base0E = "#d6aed6"
+base0F = "#906c60"

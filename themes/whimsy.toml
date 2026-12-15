@@ -1,0 +1,21 @@
+[meta]
+name = "Whimsy"
+description = "Imported from Ghostty theme \"Whimsy\""
+
+[colors]
+base00 = "#29283b"
+base01 = "#37364a"
+base02 = "#45435a"
+base03 = "#535178"
+base04 = "#8380a0"
+base05 = "#b3b0d6"
+base06 = "#d9d8ea"
+base07 = "#ffffff"
+base08 = "#ef6487"
+base09 = "#f69e7f"
+base0A = "#fdd877"
+base0B = "#5eca89"
+base0C = "#43c1be"
+base0D = "#65aef7"
+base0E = "#aa7ff0"
+base0F = "#a46f64"

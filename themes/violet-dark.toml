@@ -1,0 +1,21 @@
+[meta]
+name = "Violet Dark"
+description = "Imported from Ghostty theme \"Violet Dark\""
+
+[colors]
+base00 = "#1c1d1f"
+base01 = "#242729"
+base02 = "#2d3133"
+base03 = "#45484b"
+base04 = "#535f61"
+base05 = "#708284"
+base06 = "#9ca4a0"
+base07 = "#c9c6bd"
+base08 = "#c94c22"
+base09 = "#be6a20"
+base0A = "#b4881d"
+base0B = "#85981c"
+base0C = "#32a198"
+base0D = "#2e8bce"
+base0E = "#d13a82"
+base0F = "#7d4b20"

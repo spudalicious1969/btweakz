@@ -1,0 +1,28 @@
+[meta]
+name = "cactus"
+description = "Extracted from cactus.png"
+wallpaper = "cactus.png"
+[colors]
+base00 = "#080c0f"
+base01 = "#162938"
+base02 = "#273f4d"
+base03 = "#3c6572"
+base04 = "#778c8c"
+base05 = "#99b8b3"
+base06 = "#b0d1b0"
+base07 = "#c6ebcb"
+base08 = "#b75b5b"
+base09 = "#8c6d4d"
+base0A = "#8c874d"
+base0B = "#4d8c4d"
+base0C = "#50b2b2"
+base0D = "#5071b2"
+base0E = "#a15bb7"
+base0F = "#b26950"
+
+[overrides.tmux]
+active_window_pill = "base0B"
+border_active = "base09"
+hostname_pill = "base08"
+message_bg = "base0E"
+session_pill = "base0A"

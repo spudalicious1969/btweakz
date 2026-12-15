@@ -1,0 +1,21 @@
+[meta]
+name = "Vimbones"
+description = "Imported from Ghostty theme \"Vimbones\""
+
+[colors]
+base00 = "#f0f0ca"
+base01 = "#ddddbb"
+base02 = "#cbcbac"
+base03 = "#acac89"
+base04 = "#767669"
+base05 = "#353535"
+base06 = "#484848"
+base07 = "#5c5c5c"
+base08 = "#a8334c"
+base09 = "#9e3e3a"
+base0A = "#944927"
+base0B = "#4f6c31"
+base0C = "#3b8992"
+base0D = "#286486"
+base0E = "#88507d"
+base0F = "#bf8574"

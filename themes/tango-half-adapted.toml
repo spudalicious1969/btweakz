@@ -1,0 +1,21 @@
+[meta]
+name = "Tango Half Adapted"
+description = "Imported from Ghostty theme \"Tango Half Adapted\""
+
+[colors]
+base00 = "#ffffff"
+base01 = "#e6e6e6"
+base02 = "#cccccc"
+base03 = "#797d76"
+base04 = "#595959"
+base05 = "#000000"
+base06 = "#7a7a79"
+base07 = "#f4f4f2"
+base08 = "#ff0000"
+base09 = "#f06000"
+base0A = "#e2c000"
+base0B = "#4cc300"
+base0C = "#00bdc3"
+base0D = "#008ef6"
+base0E = "#a96cb3"
+base0F = "#f6a066"

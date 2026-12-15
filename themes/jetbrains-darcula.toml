@@ -1,0 +1,21 @@
+[meta]
+name = "JetBrains Darcula"
+description = "Imported from Ghostty theme \"JetBrains Darcula\""
+
+[colors]
+base00 = "#202020"
+base01 = "#2e2e2e"
+base02 = "#3c3c3c"
+base03 = "#555555"
+base04 = "#7c7c7c"
+base05 = "#adadad"
+base06 = "#cecece"
+base07 = "#eeeeee"
+base08 = "#fa5355"
+base09 = "#de8b2a"
+base0A = "#c2c300"
+base0B = "#126e00"
+base0C = "#33c2c1"
+base0D = "#4581eb"
+base0E = "#fa54ff"
+base0F = "#926026"

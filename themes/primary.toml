@@ -1,0 +1,21 @@
+[meta]
+name = "Primary"
+description = "Imported from Ghostty theme \"Primary\""
+
+[colors]
+base00 = "#ffffff"
+base01 = "#e6e6e6"
+base02 = "#cccccc"
+base03 = "#000000"
+base04 = "#595959"
+base05 = "#000000"
+base06 = "#808080"
+base07 = "#ffffff"
+base08 = "#db4437"
+base09 = "#e87c1c"
+base0A = "#f4b400"
+base0B = "#0f9d58"
+base0C = "#4285f4"
+base0D = "#4285f4"
+base0E = "#db4437"
+base0F = "#f1b077"

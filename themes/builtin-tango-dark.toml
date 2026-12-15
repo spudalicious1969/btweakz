@@ -1,0 +1,21 @@
+[meta]
+name = "Builtin Tango Dark"
+description = "Imported from Ghostty theme \"Builtin Tango Dark\""
+
+[colors]
+base00 = "#000000"
+base01 = "#1a1a1a"
+base02 = "#333333"
+base03 = "#555753"
+base04 = "#a6a6a6"
+base05 = "#ffffff"
+base06 = "#f6f6f6"
+base07 = "#eeeeec"
+base08 = "#cc0000"
+base09 = "#c85000"
+base0A = "#c4a000"
+base0B = "#4e9a06"
+base0C = "#06989a"
+base0D = "#3465a4"
+base0E = "#75507b"
+base0F = "#783000"

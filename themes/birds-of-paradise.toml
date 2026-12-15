@@ -1,0 +1,21 @@
+[meta]
+name = "Birds Of Paradise"
+description = "Imported from Ghostty theme \"Birds Of Paradise\""
+
+[colors]
+base00 = "#2a1f1d"
+base01 = "#3c322c"
+base02 = "#4e453c"
+base03 = "#9b6c4a"
+base04 = "#a09981"
+base05 = "#e0dbb7"
+base06 = "#f0eac6"
+base07 = "#fff9d5"
+base08 = "#be2d26"
+base09 = "#d46528"
+base0A = "#e99d2a"
+base0B = "#6ba18a"
+base0C = "#74a6ad"
+base0D = "#5a86ad"
+base0E = "#ac80a6"
+base0F = "#904924"

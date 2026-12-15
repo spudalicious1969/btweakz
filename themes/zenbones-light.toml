@@ -1,0 +1,21 @@
+[meta]
+name = "Zenbones Light"
+description = "Imported from Ghostty theme \"Zenbones Light\""
+
+[colors]
+base00 = "#f0edec"
+base01 = "#dcdbda"
+base02 = "#c9c8c9"
+base03 = "#b5a7a0"
+base04 = "#71767a"
+base05 = "#2c363c"
+base06 = "#3e4a52"
+base07 = "#4f5e68"
+base08 = "#a8334c"
+base09 = "#9e3e3a"
+base0A = "#944927"
+base0B = "#4f6c31"
+base0C = "#3b8992"
+base0D = "#286486"
+base0E = "#88507d"
+base0F = "#bf8481"

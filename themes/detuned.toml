@@ -1,0 +1,21 @@
+[meta]
+name = "Detuned"
+description = "Imported from Ghostty theme \"Detuned\""
+
+[colors]
+base00 = "#000000"
+base01 = "#141414"
+base02 = "#282828"
+base03 = "#686868"
+base04 = "#818181"
+base05 = "#c7c7c7"
+base06 = "#e3e3e3"
+base07 = "#ffffff"
+base08 = "#fe4386"
+base09 = "#f28e7c"
+base0A = "#e6da73"
+base0B = "#a6e32d"
+base0C = "#50b7d9"
+base0D = "#0094d9"
+base0E = "#9b37ff"
+base0F = "#91554a"

@@ -1,0 +1,21 @@
+[meta]
+name = "Hipster Green"
+description = "Imported from Ghostty theme \"Hipster Green\""
+
+[colors]
+base00 = "#100b05"
+base01 = "#1c1d0a"
+base02 = "#272f0f"
+base03 = "#666666"
+base04 = "#5b8126"
+base05 = "#84c138"
+base06 = "#b4d38e"
+base07 = "#e5e5e5"
+base08 = "#b6214a"
+base09 = "#ba7025"
+base0A = "#bfbf00"
+base0B = "#00a600"
+base0C = "#00a6b2"
+base0D = "#246eb2"
+base0E = "#b200b2"
+base0F = "#764818"

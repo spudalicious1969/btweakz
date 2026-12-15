@@ -1,0 +1,21 @@
+[meta]
+name = "Ryuuko"
+description = "Imported from Ghostty theme \"Ryuuko\""
+
+[colors]
+base00 = "#2c3941"
+base01 = "#3f4b52"
+base02 = "#525d63"
+base03 = "#5d7079"
+base04 = "#a9adb0"
+base05 = "#ececec"
+base06 = "#ececec"
+base07 = "#ececec"
+base08 = "#865f5b"
+base09 = "#9c8476"
+base0A = "#b1a990"
+base0B = "#66907d"
+base0C = "#88b2ac"
+base0D = "#6a8e95"
+base0E = "#b18a73"
+base0F = "#6f6661"

@@ -1,0 +1,21 @@
+[meta]
+name = "Monokai Classic"
+description = "Imported from Ghostty theme \"Monokai Classic\""
+
+[colors]
+base00 = "#272822"
+base01 = "#3c3e37"
+base02 = "#52534b"
+base03 = "#6e7066"
+base04 = "#b2b4a9"
+base05 = "#fdfff1"
+base06 = "#fdfff1"
+base07 = "#fdfff1"
+base08 = "#f92672"
+base09 = "#f08073"
+base0A = "#e6db74"
+base0B = "#a6e22e"
+base0C = "#66d9ef"
+base0D = "#fd971f"
+base0E = "#ae81ff"
+base0F = "#a05d53"

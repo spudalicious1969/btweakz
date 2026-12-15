@@ -1,0 +1,21 @@
+[meta]
+name = "Wild Cherry"
+description = "Imported from Ghostty theme \"Wild Cherry\""
+
+[colors]
+base00 = "#1f1726"
+base01 = "#322e3c"
+base02 = "#444451"
+base03 = "#009cc9"
+base04 = "#99abb3"
+base05 = "#dafaff"
+base06 = "#dfbec6"
+base07 = "#e4838d"
+base08 = "#d94085"
+base09 = "#ec887a"
+base0A = "#ffd16f"
+base0B = "#2ab250"
+base0C = "#c1b8b7"
+base0D = "#883cdc"
+base0E = "#ececec"
+base0F = "#9a5b58"

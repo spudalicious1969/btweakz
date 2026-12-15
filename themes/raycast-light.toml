@@ -1,0 +1,21 @@
+[meta]
+name = "Raycast Light"
+description = "Imported from Ghostty theme \"Raycast Light\""
+
+[colors]
+base00 = "#ffffff"
+base01 = "#e6e6e6"
+base02 = "#cccccc"
+base03 = "#000000"
+base04 = "#595959"
+base05 = "#000000"
+base06 = "#808080"
+base07 = "#ffffff"
+base08 = "#b12424"
+base09 = "#d46412"
+base0A = "#f8a300"
+base0B = "#006b4f"
+base0C = "#3eb8bf"
+base0D = "#138af2"
+base0E = "#9a1b6e"
+base0F = "#e5a271"

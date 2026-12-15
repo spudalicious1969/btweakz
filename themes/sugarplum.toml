@@ -1,0 +1,21 @@
+[meta]
+name = "Sugarplum"
+description = "Imported from Ghostty theme \"Sugarplum\""
+
+[colors]
+base00 = "#111147"
+base01 = "#251c56"
+base02 = "#392765"
+base03 = "#44447a"
+base04 = "#9457a8"
+base05 = "#db7ddd"
+base06 = "#c87aed"
+base07 = "#b577fd"
+base08 = "#5ca8dc"
+base09 = "#40a1b0"
+base0A = "#249a84"
+base0B = "#53b397"
+base0C = "#f9f3f9"
+base0D = "#db7ddd"
+base0E = "#d0beee"
+base0F = "#2d6786"

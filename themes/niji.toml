@@ -1,0 +1,21 @@
+[meta]
+name = "Niji"
+description = "Imported from Ghostty theme \"Niji\""
+
+[colors]
+base00 = "#141515"
+base01 = "#2c2c2c"
+base02 = "#434444"
+base03 = "#515151"
+base04 = "#adadad"
+base05 = "#ffffff"
+base06 = "#ffffff"
+base07 = "#ffffff"
+base08 = "#d23e08"
+base09 = "#e89a04"
+base0A = "#fff700"
+base0B = "#54ca74"
+base0C = "#1ef9f5"
+base0D = "#2ab9ff"
+base0E = "#ff50da"
+base0F = "#93650b"

@@ -1,0 +1,21 @@
+[meta]
+name = "Neobones Light"
+description = "Imported from Ghostty theme \"Neobones Light\""
+
+[colors]
+base00 = "#e5ede6"
+base01 = "#d1dad1"
+base02 = "#bec7bd"
+base03 = "#99ac9c"
+base04 = "#657160"
+base05 = "#202e18"
+base06 = "#304426"
+base07 = "#415934"
+base08 = "#a8334c"
+base09 = "#9e3e3a"
+base0A = "#944927"
+base0B = "#567a30"
+base0C = "#3b8992"
+base0D = "#286486"
+base0E = "#88507d"
+base0F = "#ba847f"

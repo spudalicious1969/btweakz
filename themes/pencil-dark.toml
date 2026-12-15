@@ -1,0 +1,21 @@
+[meta]
+name = "Pencil Dark"
+description = "Imported from Ghostty theme \"Pencil Dark\""
+
+[colors]
+base00 = "#212121"
+base01 = "#363636"
+base02 = "#4b4b4b"
+base03 = "#4f4f4f"
+base04 = "#a8a8a8"
+base05 = "#f1f1f1"
+base06 = "#f1f1f1"
+base07 = "#f1f1f1"
+base08 = "#c30771"
+base09 = "#b65242"
+base0A = "#a89c14"
+base0B = "#10a778"
+base0C = "#20a5ba"
+base0D = "#008ec4"
+base0E = "#5f4986"
+base0F = "#7a3e35"

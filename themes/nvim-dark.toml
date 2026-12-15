@@ -1,0 +1,21 @@
+[meta]
+name = "Nvim Dark"
+description = "Imported from Ghostty theme \"Nvim Dark\""
+
+[colors]
+base00 = "#14161b"
+base01 = "#282a30"
+base02 = "#3d3f44"
+base03 = "#4f5258"
+base04 = "#999ba2"
+base05 = "#e0e2ea"
+base06 = "#e7eaf1"
+base07 = "#eef1f8"
+base08 = "#ffc0b9"
+base09 = "#fed0a6"
+base0A = "#fce094"
+base0B = "#b3f6c0"
+base0C = "#8cf8f7"
+base0D = "#a6dbff"
+base0E = "#ffcaff"
+base0F = "#a0866e"

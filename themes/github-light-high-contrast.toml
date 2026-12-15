@@ -1,0 +1,21 @@
+[meta]
+name = "GitHub Light High Contrast"
+description = "Imported from Ghostty theme \"GitHub Light High Contrast\""
+
+[colors]
+base00 = "#ffffff"
+base01 = "#e7e7e8"
+base02 = "#cfcfd0"
+base03 = "#4b535d"
+base04 = "#626468"
+base05 = "#0e1116"
+base06 = "#4b525a"
+base07 = "#88929d"
+base08 = "#a0111f"
+base09 = "#701a10"
+base0A = "#3f2200"
+base0B = "#024c1a"
+base0C = "#1b7c83"
+base0D = "#0349b4"
+base0E = "#622cbc"
+base0F = "#a97670"

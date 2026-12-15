@@ -1,0 +1,21 @@
+[meta]
+name = "Liquid Carbon"
+description = "Imported from Ghostty theme \"Liquid Carbon\""
+
+[colors]
+base00 = "#303030"
+base01 = "#3d3f3f"
+base02 = "#494d4d"
+base03 = "#595959"
+base04 = "#838f8f"
+base05 = "#afc2c2"
+base06 = "#b6c7c7"
+base07 = "#bccccc"
+base08 = "#ff3030"
+base09 = "#e66e18"
+base0A = "#ccac00"
+base0B = "#559a70"
+base0C = "#7ac4cc"
+base0D = "#0099cc"
+base0E = "#cc69c8"
+base0F = "#9d5522"

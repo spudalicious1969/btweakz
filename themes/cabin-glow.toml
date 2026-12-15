@@ -1,0 +1,51 @@
+[meta]
+name = "Cabin Glow"
+wallpaper = "xmas2.png"
+description = "dark, from the snowy-cabin Christmas render (lit tree, crescent moon; signed 'SB', artist otherwise unknown) — built 2026-12-13"
+
+# Every colour is a pixel off the wallpaper: flat-patch medians for the grounds,
+# and for the lights the most saturated pixels in each lightness band of the glow
+# around the bulbs and windows. Only base02–04 are derived, as an Oklab blend
+# from the rock ground to the bulb cream (t = .12 / .38 / .62), same as zero7,
+# dc, dear-moon and winter-fox. The 'SB' signature is left in the corner.
+#
+# The picture is one hue (slate-teal snow and sky) plus the warm glow of the
+# lights, near-black, and the moon. No red and no green, so slots double up:
+#   - base08 (red) is where the glow fades into the snow, a deep amber-brown.
+#   - base0B (green) is the moonlit snow on the treetops, a cool pale grey.
+#   - base0C / base0D (cyan / blue) are the moon's haze and the sky itself.
+#   - base0E (magenta) is the peach halo just outside a bulb.
+#   - base0F is the cabin's logs, true to the picture at 2.1:1, structure only.
+# base01 is the snow in shadow — panels sit on the snow.
+#
+# Contrast on the ground: bulb core 17.7, cream 15.8, moonlight 12.4, peach 11.2,
+# gold 10.6, treetop 10.0, amber 6.7, haze 5.6, glow-falloff 4.6, sky 4.2,
+# logs 2.1.
+[colors]
+base00 = "#0b1616"  # the shadow under the rocks
+base01 = "#1d3f4e"  # the snow in shadow
+base02 = "#222b28"
+base03 = "#5a5f51"
+base04 = "#94947b"
+base05 = "#d1d4d7"  # the moon
+base06 = "#f8eec2"  # the glow around a bulb
+base07 = "#fdfcdc"  # a bulb's hot core
+base08 = "#a77450"  # the glow fading into the snow
+base09 = "#ca8f64"  # the amber of the lit windows
+base0A = "#ecbb8a"  # the gold of the halo
+base0B = "#bbbfc4"  # moonlit snow on the treetops (no green in the picture)
+base0C = "#82909c"  # the moon's haze
+base0D = "#657c8c"  # the sky
+base0E = "#ecc1a6"  # the peach just outside a bulb
+base0F = "#63432e"  # the cabin's logs
+
+# The window amber is the accent everywhere. Left alone, the pickers would
+# take base0D (the sky, 4.2) and the bar would go slate.
+[overrides.tmux]
+hostname_pill = "base09"
+
+[overrides.openbar]
+accent = "base09"
+
+[overrides.dash]
+accent = "base09"

@@ -1,0 +1,21 @@
+[meta]
+name = "Calamity"
+description = "Imported from Ghostty theme \"Calamity\""
+
+[colors]
+base00 = "#2f2833"
+base01 = "#403944"
+base02 = "#504954"
+base03 = "#7e6c88"
+base04 = "#9b949f"
+base05 = "#d5ced9"
+base06 = "#eae6ec"
+base07 = "#ffffff"
+base08 = "#fc644d"
+base09 = "#f29e79"
+base0A = "#e9d7a5"
+base0B = "#a5f69c"
+base0C = "#74d3de"
+base0D = "#3b79c7"
+base0E = "#f92672"
+base0F = "#a46f5d"

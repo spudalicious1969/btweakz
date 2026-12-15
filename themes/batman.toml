@@ -1,0 +1,21 @@
+[meta]
+name = "Batman"
+description = "Imported from Ghostty theme \"Batman\""
+
+[colors]
+base00 = "#1b1d1e"
+base01 = "#232526"
+base02 = "#2c2d2e"
+base03 = "#505354"
+base04 = "#525253"
+base05 = "#6f6f6f"
+base06 = "#a4a5a2"
+base07 = "#dadbd6"
+base08 = "#e6dc44"
+base09 = "#edec33"
+base0A = "#f4fd22"
+base0B = "#c8be46"
+base0C = "#62605f"
+base0D = "#737174"
+base0E = "#747271"
+base0F = "#99992b"

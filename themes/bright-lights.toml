@@ -1,0 +1,21 @@
+[meta]
+name = "Bright Lights"
+description = "Imported from Ghostty theme \"Bright Lights\""
+
+[colors]
+base00 = "#191919"
+base01 = "#282b2c"
+base02 = "#383c3f"
+base03 = "#4c4c4c"
+base04 = "#7d8b94"
+base05 = "#b3c9d7"
+base06 = "#bac8d7"
+base07 = "#c2c8d7"
+base08 = "#ff355b"
+base09 = "#ff7c56"
+base0A = "#ffc251"
+base0B = "#b7e876"
+base0C = "#6cbfb5"
+base0D = "#76d4ff"
+base0E = "#ba76e7"
+base0F = "#a3543e"

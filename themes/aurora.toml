@@ -1,0 +1,21 @@
+[meta]
+name = "Aurora"
+description = "Imported from Ghostty theme \"Aurora\""
+
+[colors]
+base00 = "#23262e"
+base01 = "#39362d"
+base02 = "#4f472d"
+base03 = "#4f545e"
+base04 = "#b2912a"
+base05 = "#ffca28"
+base06 = "#e38c8a"
+base07 = "#c74ded"
+base08 = "#f0266f"
+base09 = "#f8866e"
+base0A = "#ffe66d"
+base0B = "#8fd46d"
+base0C = "#03d6b8"
+base0D = "#102ee4"
+base0E = "#ee5d43"
+base0F = "#a36054"

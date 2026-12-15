@@ -1,0 +1,21 @@
+[meta]
+name = "Fun Forrest"
+description = "Imported from Ghostty theme \"Fun Forrest\""
+
+[colors]
+base00 = "#251200"
+base01 = "#38240a"
+base02 = "#4a3514"
+base03 = "#7f6a55"
+base04 = "#9d8442"
+base05 = "#dec165"
+base06 = "#eed684"
+base07 = "#ffeaa3"
+base08 = "#d6262b"
+base09 = "#ca581f"
+base0A = "#be8a13"
+base0B = "#919c00"
+base0C = "#da8213"
+base0D = "#4699a3"
+base0E = "#8d4331"
+base0F = "#883c13"

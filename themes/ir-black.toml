@@ -1,0 +1,21 @@
+[meta]
+name = "IR Black"
+description = "Imported from Ghostty theme \"IR Black\""
+
+[colors]
+base00 = "#000000"
+base01 = "#181818"
+base02 = "#303030"
+base03 = "#7b7b7b"
+base04 = "#9d9d9d"
+base05 = "#f1f1f1"
+base06 = "#f8f8f8"
+base07 = "#ffffff"
+base08 = "#fa6c60"
+base09 = "#fcb58c"
+base0A = "#fffeb7"
+base0B = "#a8ff60"
+base0C = "#c6c5fe"
+base0D = "#96cafe"
+base0E = "#fa73fd"
+base0F = "#976d54"

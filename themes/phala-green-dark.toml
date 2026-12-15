@@ -1,0 +1,21 @@
+[meta]
+name = "Phala Green Dark"
+description = "Imported from Ghostty theme \"Phala Green Dark\""
+
+[colors]
+base00 = "#000000"
+base01 = "#131900"
+base02 = "#273201"
+base03 = "#797979"
+base04 = "#7da402"
+base05 = "#c1fc03"
+base06 = "#d6f376"
+base07 = "#eaeaea"
+base08 = "#ab1500"
+base09 = "#aa5e00"
+base0A = "#a9a700"
+base0B = "#00b100"
+base0C = "#00b4c0"
+base0D = "#0223c0"
+base0E = "#c22ec0"
+base0F = "#663800"

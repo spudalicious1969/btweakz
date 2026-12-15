@@ -1,0 +1,21 @@
+[meta]
+name = "Wryan"
+description = "Imported from Ghostty theme \"Wryan\""
+
+[colors]
+base00 = "#101010"
+base01 = "#1e1e1d"
+base02 = "#2b2b2a"
+base03 = "#3d3d3d"
+base04 = "#696965"
+base05 = "#999993"
+base06 = "#acacaa"
+base07 = "#c0c0c0"
+base08 = "#8c4665"
+base09 = "#84617f"
+base0A = "#7c7c99"
+base0B = "#287373"
+base0C = "#31658c"
+base0D = "#395573"
+base0E = "#5e468c"
+base0F = "#564153"

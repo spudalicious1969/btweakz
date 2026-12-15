@@ -1,0 +1,21 @@
+[meta]
+name = "C64"
+description = "Imported from Ghostty theme \"C64\""
+
+[colors]
+base00 = "#40318d"
+base01 = "#463792"
+base02 = "#4b3c98"
+base03 = "#000000"
+base04 = "#6455b1"
+base05 = "#7869c4"
+base06 = "#b8b0de"
+base07 = "#f7f7f7"
+base08 = "#a2534c"
+base09 = "#b0905f"
+base0A = "#bfce72"
+base0B = "#55a049"
+base0C = "#67b6bd"
+base0D = "#6657b3"
+base0E = "#984ca3"
+base0F = "#836a71"

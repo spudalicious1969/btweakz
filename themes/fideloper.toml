@@ -1,0 +1,21 @@
+[meta]
+name = "Fideloper"
+description = "Imported from Ghostty theme \"Fideloper\""
+
+[colors]
+base00 = "#292f33"
+base01 = "#3b4044"
+base02 = "#4d5156"
+base03 = "#496068"
+base04 = "#9d9ea3"
+base05 = "#dbdae0"
+base06 = "#ece7e0"
+base07 = "#fcf4df"
+base08 = "#cb1e2d"
+base09 = "#c16464"
+base0A = "#b7ab9b"
+base0B = "#edb8ac"
+base0C = "#309186"
+base0D = "#2e78c2"
+base0E = "#c0236f"
+base0F = "#844f50"

@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# btweakz-nowplaying — the tmux theme's right side: what's playing, in a pill.
+#
+#   btweakz-nowplaying ACCENT-HEX BAR-BG-HEX   a rounded pill in those colours
+#   btweakz-nowplaying                         plain text (for anything else)
+#
+# The generated tmux theme calls it with its own colours, single-quoted (a bare
+# #hex starts a shell comment). Sources, first one with something wins:
+#
+#   1. THIS computer (MPRIS, via playerctl): any player GNOME's panel shows,
+#      web apps in Chrome/Chromium included. Only a player that is Playing.
+#   2. A fallback command, if ~/.config/btweakz/nowplaying-fallback exists and
+#      is executable: it prints one line ("♪ Artist — Track") or nothing. Off
+#      while the tmux option @btweakz_nowplaying_fallback is "off".
+#   3. Idle: the host name, or nothing at all with
+#      `set -g @btweakz_nowplaying_idle none`.
+#
+# Best-effort: never wedges or spews into the bar (no set -e, short timeouts).
+# Without playerctl, source 1 is simply skipped (`sudo apt install playerctl`).
+
+accent="$1"
+bar_bg="$2"
+MAXLEN=48
+LOCAL_MARK="♪"
+FALLBACK="${XDG_CONFIG_HOME:-$HOME/.config}/btweakz/nowplaying-fallback"
+
+opt() { [[ -n "$TMUX" ]] && tmux show -gqv "$1" 2>/dev/null; }
+
+trim() {
+	local s="$1"
+	if ((${#s} > MAXLEN)); then s="${s:0:MAXLEN-1}…"; fi
+	printf '%s' "$s"
+}
+
+pill() {
+	if [[ -n "$accent" && -n "$bar_bg" ]]; then
+		printf '#[fg=%s,bg=%s]%s#[fg=%s,bg=%s,bold] %s #[fg=%s,bg=%s]%s' \
+			"$accent" "$bar_bg" $'' "$bar_bg" "$accent" "$1" "$accent" "$bar_bg" $''
+	else
+		printf '%s' "$1"
+	fi
+}
+
+# ── 1. this computer ──────────────────────────────────────────────────────────
+if command -v playerctl >/dev/null 2>&1; then
+	while IFS= read -r player; do
+		[[ -z "$player" ]] && continue
+		[[ "$(timeout 1 playerctl -p "$player" status 2>/dev/null)" == "Playing" ]] || continue
+		line=$(timeout 1 playerctl -p "$player" metadata \
+			--format '{{ artist }}|{{ title }}' 2>/dev/null)
+		artist="${line%%|*}"
+		title="${line#*|}"
+		# A web page's media is often just the tab's title: drop the site's tail.
+		title="${title% - YouTube}"
+		[[ -z "$title" ]] && continue
+		if [[ -n "$artist" ]]; then text="$artist — $title"; else text="$title"; fi
+		pill "$LOCAL_MARK $(trim "$text")"
+		exit 0
+	done < <(timeout 1 playerctl -l 2>/dev/null)
+fi
+
+# ── 2. the fallback ───────────────────────────────────────────────────────────
+if [[ -x "$FALLBACK" && "$(opt @btweakz_nowplaying_fallback)" != "off" ]]; then
+	line=$(timeout 3 "$FALLBACK" 2>/dev/null | head -n 1)
+	if [[ -n "$line" ]]; then
+		pill "$(trim "$line")"
+		exit 0
+	fi
+fi
+
+# ── 3. idle ───────────────────────────────────────────────────────────────────
+[[ "$(opt @btweakz_nowplaying_idle)" == "none" ]] && exit 0
+pill "$(hostname -s)"

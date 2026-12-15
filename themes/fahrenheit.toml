@@ -1,0 +1,21 @@
+[meta]
+name = "Fahrenheit"
+description = "Imported from Ghostty theme \"Fahrenheit\""
+
+[colors]
+base00 = "#000000"
+base01 = "#1a1a15"
+base02 = "#333329"
+base03 = "#404040"
+base04 = "#a6a686"
+base05 = "#ffffce"
+base06 = "#ffffe6"
+base07 = "#ffffff"
+base08 = "#cda074"
+base09 = "#e6b874"
+base0A = "#fecf75"
+base0B = "#9e744d"
+base0C = "#979797"
+base0D = "#7f0e0e"
+base0E = "#734c4d"
+base0F = "#8a6e46"

@@ -1,0 +1,34 @@
+
+# Nexterm + btweakz terminal-theme library — example compose.
+#
+# Two things matter here and nothing else:
+#   1. build.dockerfile -> Dockerfile.themes, so the patched client is layered
+#      onto the proven upstream image (see README.md: never rebuild the engine).
+#   2. the ./terminal-themes.json bind mount, which is what lets a theme change
+#      be a browser refresh instead of a Docker rebuild.
+#
+# Generate your OWN encryption key. Do not copy one from anywhere:
+#   openssl rand -hex 32
+# It encrypts stored SSH credentials. Changing it later orphans every saved
+# connection, so set it once, before you add servers, and back it up.
+
+services:
+  nexterm:
+    build:
+      context: ./src              # your upstream nexterm checkout
+      dockerfile: ../Dockerfile.themes
+    image: nexterm:upstream-plus-themes
+    environment:
+      ENCRYPTION_KEY: "REPLACE_ME_WITH_openssl_rand_hex_32"
+    ports:
+      - "6989:6989"
+    restart: always
+    volumes:
+      - nexterm:/app/data
+      # btweakz-generated terminal palette library, served statically at
+      # /terminal-themes.json and merged into the client at runtime. Regenerate
+      # with `btweakz export-nexterm` + browser refresh — no rebuild.
+      - ./terminal-themes.json:/app/dist/terminal-themes.json:ro
+
+volumes:
+  nexterm:

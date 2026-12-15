@@ -1,0 +1,21 @@
+[meta]
+name = "Melange Light"
+description = "Imported from Ghostty theme \"Melange Light\""
+
+[colors]
+base00 = "#f1f1f1"
+base01 = "#e1e0df"
+base02 = "#d2cecc"
+base03 = "#a98a78"
+base04 = "#8b807a"
+base05 = "#54433a"
+base06 = "#54433a"
+base07 = "#54433a"
+base08 = "#c77b8b"
+base09 = "#c26c46"
+base0A = "#bc5c00"
+base0B = "#6e9b72"
+base0C = "#739797"
+base0D = "#7892bd"
+base0E = "#be79bb"
+base0F = "#d5a18a"

@@ -1,0 +1,21 @@
+[meta]
+name = "Midnight In Mojave"
+description = "Imported from Ghostty theme \"Midnight In Mojave\""
+
+[colors]
+base00 = "#1e1e1e"
+base01 = "#343434"
+base02 = "#4b4b4b"
+base03 = "#515151"
+base04 = "#b0b0b0"
+base05 = "#ffffff"
+base06 = "#ffffff"
+base07 = "#ffffff"
+base08 = "#ff453a"
+base09 = "#ff8e22"
+base0A = "#ffd60a"
+base0B = "#32d74b"
+base0C = "#5ac8fa"
+base0D = "#0a84ff"
+base0E = "#bf5af2"
+base0F = "#a56120"

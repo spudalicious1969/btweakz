@@ -1,0 +1,21 @@
+[meta]
+name = "Monokai Pro Ristretto"
+description = "Imported from Ghostty theme \"Monokai Pro Ristretto\""
+
+[colors]
+base00 = "#2c2525"
+base01 = "#41393a"
+base02 = "#564e4e"
+base03 = "#72696a"
+base04 = "#b5aaab"
+base05 = "#fff1f3"
+base06 = "#fff1f3"
+base07 = "#fff1f3"
+base08 = "#fd6883"
+base09 = "#fb9a78"
+base0A = "#f9cc6c"
+base0B = "#adda78"
+base0C = "#85dacc"
+base0D = "#f38d70"
+base0E = "#a8a9eb"
+base0F = "#a86b57"

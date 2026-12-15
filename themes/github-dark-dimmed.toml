@@ -1,0 +1,21 @@
+[meta]
+name = "GitHub Dark Dimmed"
+description = "Imported from Ghostty theme \"GitHub Dark Dimmed\""
+
+[colors]
+base00 = "#22272e"
+base01 = "#30363d"
+base02 = "#3e444d"
+base03 = "#636e7b"
+base04 = "#7c8791"
+base05 = "#adbac7"
+base06 = "#bdcad6"
+base07 = "#cdd9e5"
+base08 = "#f47067"
+base09 = "#dd8046"
+base0A = "#c69026"
+base0B = "#57ab5a"
+base0C = "#39c5cf"
+base0D = "#539bf5"
+base0E = "#b083f0"
+base0F = "#925c3c"

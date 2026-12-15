@@ -1,0 +1,21 @@
+[meta]
+name = "Abernathy"
+description = "Imported from Ghostty theme \"Abernathy\""
+
+[colors]
+base00 = "#111416"
+base01 = "#272a2b"
+base02 = "#3d4041"
+base03 = "#404040"
+base04 = "#a1a2a1"
+base05 = "#eeeeec"
+base06 = "#f6f6f6"
+base07 = "#ffffff"
+base08 = "#cd0000"
+base09 = "#cd6600"
+base0A = "#cdcd00"
+base0B = "#00cd00"
+base0C = "#00cdcd"
+base0D = "#1093f5"
+base0E = "#cd00cd"
+base0F = "#824509"

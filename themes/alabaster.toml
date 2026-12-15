@@ -1,0 +1,21 @@
+[meta]
+name = "Alabaster"
+description = "Imported from Ghostty theme \"Alabaster\""
+
+[colors]
+base00 = "#f7f7f7"
+base01 = "#dedede"
+base02 = "#c6c6c6"
+base03 = "#777777"
+base04 = "#565656"
+base05 = "#000000"
+base06 = "#7c7c7c"
+base07 = "#f7f7f7"
+base08 = "#aa3731"
+base09 = "#ba6418"
+base0A = "#cb9000"
+base0B = "#448c27"
+base0C = "#0083b2"
+base0D = "#325cc0"
+base0E = "#7a3e9d"
+base0F = "#d29f71"

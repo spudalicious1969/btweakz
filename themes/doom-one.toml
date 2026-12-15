@@ -1,0 +1,21 @@
+[meta]
+name = "Doom One"
+description = "Imported from Ghostty theme \"Doom One\""
+
+[colors]
+base00 = "#282c34"
+base01 = "#373b44"
+base02 = "#454a53"
+base03 = "#595959"
+base04 = "#888e99"
+base05 = "#bbc2cf"
+base06 = "#bdc0c7"
+base07 = "#bfbfbf"
+base08 = "#ff6c6b"
+base09 = "#f69573"
+base0A = "#ecbe7b"
+base0B = "#98be65"
+base0C = "#51afef"
+base0D = "#a9a1e1"
+base0E = "#c678dd"
+base0F = "#a46b5a"

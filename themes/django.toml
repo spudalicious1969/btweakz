@@ -1,0 +1,21 @@
+[meta]
+name = "Django"
+description = "Imported from Ghostty theme \"Django\""
+
+[colors]
+base00 = "#0b2f20"
+base01 = "#234336"
+base02 = "#3a574b"
+base03 = "#585858"
+base04 = "#a5b2ac"
+base05 = "#f8f8f8"
+base06 = "#fcfcfc"
+base07 = "#ffffff"
+base08 = "#fd6209"
+base09 = "#fea536"
+base0A = "#ffe862"
+base0B = "#41a83e"
+base0C = "#9df39f"
+base0D = "#315d3f"
+base0E = "#f8f8f8"
+base0F = "#9d762d"

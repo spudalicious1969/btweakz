@@ -1,0 +1,21 @@
+[meta]
+name = "Highway"
+description = "Imported from Ghostty theme \"Highway\""
+
+[colors]
+base00 = "#222225"
+base01 = "#363639"
+base02 = "#4b4b4d"
+base03 = "#5d504a"
+base04 = "#a6a6a7"
+base05 = "#ededed"
+base06 = "#f6f6f6"
+base07 = "#ffffff"
+base08 = "#d00e18"
+base09 = "#e86c2b"
+base0A = "#ffcb3e"
+base0B = "#138034"
+base0C = "#455271"
+base0D = "#006bb3"
+base0E = "#773482"
+base0F = "#994e29"

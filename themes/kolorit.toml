@@ -1,0 +1,21 @@
+[meta]
+name = "Kolorit"
+description = "Imported from Ghostty theme \"Kolorit\""
+
+[colors]
+base00 = "#1d1a1e"
+base01 = "#322f33"
+base02 = "#474447"
+base03 = "#504d51"
+base04 = "#a6a2a4"
+base05 = "#efecec"
+base06 = "#eeecec"
+base07 = "#ededed"
+base08 = "#ff5b82"
+base09 = "#f4a072"
+base0A = "#e8e562"
+base0B = "#47d7a1"
+base0C = "#57e9eb"
+base0D = "#5db4ee"
+base0E = "#da6cda"
+base0F = "#9e6a50"

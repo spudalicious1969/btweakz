@@ -1,0 +1,21 @@
+[meta]
+name = "Dimidium"
+description = "Imported from Ghostty theme \"Dimidium\""
+
+[colors]
+base00 = "#141414"
+base01 = "#252424"
+base02 = "#353534"
+base03 = "#817e7e"
+base04 = "#807e7d"
+base05 = "#bab7b6"
+base06 = "#c6c8c8"
+base07 = "#d3d8d9"
+base08 = "#cf494c"
+base09 = "#d5722e"
+base0A = "#db9c11"
+base0B = "#60b442"
+base0C = "#1db6bb"
+base0D = "#0575d8"
+base0E = "#af5ed2"
+base0F = "#884c24"

@@ -1,0 +1,24 @@
+[meta]
+name = "Arthur"
+description = "Imported from Ghostty theme \"Arthur\""
+wallpaper = "dc.png"
+[colors]
+base00 = "#1c1c1c"
+base01 = "#2f312f"
+base02 = "#434643"
+base03 = "#554444"
+base04 = "#99a499"
+base05 = "#ddeedd"
+base06 = "#ddddcc"
+base07 = "#ddccbb"
+base08 = "#cd5c5c"
+base09 = "#da855c"
+base0A = "#e8ae5b"
+base0B = "#86af80"
+base0C = "#b0c4de"
+base0D = "#6495ed"
+base0E = "#deb887"
+base0F = "#8e5b42"
+
+[overrides.tmux]
+hostname_pill = "base0E"

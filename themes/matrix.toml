@@ -1,0 +1,21 @@
+[meta]
+name = "Matrix"
+description = "Imported from Ghostty theme \"Matrix\""
+
+[colors]
+base00 = "#0f191c"
+base01 = "#142120"
+base02 = "#192824"
+base03 = "#688060"
+base04 = "#304b36"
+base05 = "#426644"
+base06 = "#547952"
+base07 = "#678c61"
+base08 = "#23755a"
+base09 = "#91a62d"
+base0A = "#ffd700"
+base0B = "#82d967"
+base0C = "#50b45a"
+base0D = "#3f5242"
+base0E = "#409931"
+base0F = "#5d6e26"

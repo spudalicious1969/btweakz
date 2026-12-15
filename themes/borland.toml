@@ -1,0 +1,21 @@
+[meta]
+name = "Borland"
+description = "Imported from Ghostty theme \"Borland\""
+
+[colors]
+base00 = "#0000a4"
+base01 = "#1a1a9b"
+base02 = "#333393"
+base03 = "#7c7c7c"
+base04 = "#a6a66c"
+base05 = "#ffff4e"
+base06 = "#ffffa6"
+base07 = "#ffffff"
+base08 = "#ff6c60"
+base09 = "#ffb68b"
+base0A = "#ffffb6"
+base0B = "#a8ff60"
+base0C = "#c6c5fe"
+base0D = "#96cbfe"
+base0E = "#ff73fd"
+base0F = "#996d95"

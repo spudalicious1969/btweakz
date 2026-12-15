@@ -1,0 +1,21 @@
+[meta]
+name = "Medallion"
+description = "Imported from Ghostty theme \"Medallion\""
+
+[colors]
+base00 = "#1d1908"
+base01 = "#2e2a16"
+base02 = "#403b24"
+base03 = "#5e5219"
+base04 = "#8d8764"
+base05 = "#cac296"
+base06 = "#e4cc97"
+base07 = "#fed698"
+base08 = "#b64c00"
+base09 = "#c48413"
+base0A = "#d3bd26"
+base0B = "#7c8b16"
+base0C = "#916c25"
+base0D = "#616bb0"
+base0E = "#8c5a90"
+base0F = "#81590f"

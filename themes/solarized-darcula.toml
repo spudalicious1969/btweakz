@@ -1,0 +1,21 @@
+[meta]
+name = "Solarized Darcula"
+description = "Imported from Ghostty theme \"Solarized Darcula\""
+
+[colors]
+base00 = "#3d3f41"
+base01 = "#4c4e50"
+base02 = "#5b5e5f"
+base03 = "#65696a"
+base04 = "#9ea2a4"
+base05 = "#d2d8d9"
+base06 = "#d2d8d9"
+base07 = "#d2d8d9"
+base08 = "#f24840"
+base09 = "#d46820"
+base0A = "#b68800"
+base0B = "#629655"
+base0C = "#15968d"
+base0D = "#2075c7"
+base0E = "#797fd4"
+base0F = "#98582d"

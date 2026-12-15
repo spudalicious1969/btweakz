@@ -1,0 +1,21 @@
+[meta]
+name = "Idle Toes"
+description = "Imported from Ghostty theme \"Idle Toes\""
+
+[colors]
+base00 = "#323232"
+base01 = "#464646"
+base02 = "#5b5b5b"
+base03 = "#606060"
+base04 = "#b7b7b7"
+base05 = "#ffffff"
+base06 = "#ffffff"
+base07 = "#ffffff"
+base08 = "#d25252"
+base09 = "#e88c60"
+base0A = "#ffc66d"
+base0B = "#7fe173"
+base0C = "#bed6ff"
+base0D = "#4099ff"
+base0E = "#f680ff"
+base0F = "#9f684e"

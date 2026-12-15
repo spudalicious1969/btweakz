@@ -1,0 +1,21 @@
+[meta]
+name = "Hurtado"
+description = "Imported from Ghostty theme \"Hurtado\""
+
+[colors]
+base00 = "#000000"
+base01 = "#161616"
+base02 = "#2c2c2c"
+base03 = "#3f3f3f"
+base04 = "#8e8e8e"
+base05 = "#dbdbdb"
+base06 = "#dbdbdb"
+base07 = "#dbdbdb"
+base08 = "#ff1b00"
+base09 = "#fd8125"
+base0A = "#fbe74a"
+base0B = "#a5e055"
+base0C = "#86e9fe"
+base0D = "#496487"
+base0E = "#fd5ff1"
+base0F = "#984d16"

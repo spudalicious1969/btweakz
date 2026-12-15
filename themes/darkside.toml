@@ -1,0 +1,21 @@
+[meta]
+name = "Darkside"
+description = "Imported from Ghostty theme \"Darkside\""
+
+[colors]
+base00 = "#222324"
+base01 = "#313233"
+base02 = "#404142"
+base03 = "#4c4c4c"
+base04 = "#858586"
+base05 = "#bababa"
+base06 = "#bababa"
+base07 = "#bababa"
+base08 = "#e8341c"
+base09 = "#ed8424"
+base0A = "#f2d42c"
+base0B = "#68c256"
+base0C = "#1c98e8"
+base0D = "#1c98e8"
+base0E = "#8e69c9"
+base0F = "#9c5d24"

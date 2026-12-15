@@ -1,0 +1,21 @@
+[meta]
+name = "Srcery"
+description = "Imported from Ghostty theme \"Srcery\""
+
+[colors]
+base00 = "#1c1b19"
+base01 = "#32302a"
+base02 = "#49443b"
+base03 = "#918175"
+base04 = "#aea088"
+base05 = "#fce8c3"
+base06 = "#fce8c3"
+base07 = "#fce8c3"
+base08 = "#ef2f27"
+base09 = "#f57428"
+base0A = "#fbb829"
+base0B = "#519f50"
+base0C = "#0aaeb3"
+base0D = "#2c78bf"
+base0E = "#e02c6d"
+base0F = "#9e5022"

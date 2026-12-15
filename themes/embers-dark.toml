@@ -1,0 +1,21 @@
+[meta]
+name = "Embers Dark"
+description = "Imported from Ghostty theme \"Embers Dark\""
+
+[colors]
+base00 = "#16130f"
+base01 = "#24201c"
+base02 = "#322e29"
+base03 = "#5a5047"
+base04 = "#726b63"
+base05 = "#a39a90"
+base06 = "#bfb8b0"
+base07 = "#dbd6d1"
+base08 = "#826d57"
+base09 = "#787857"
+base0A = "#6d8257"
+base0B = "#57826d"
+base0C = "#576d82"
+base0D = "#6d5782"
+base0E = "#82576d"
+base0F = "#51503a"

@@ -1,0 +1,21 @@
+[meta]
+name = "Paul Millr"
+description = "Imported from Ghostty theme \"Paul Millr\""
+
+[colors]
+base00 = "#000000"
+base01 = "#181818"
+base02 = "#303030"
+base03 = "#666666"
+base04 = "#9d9d9d"
+base05 = "#f2f2f2"
+base06 = "#f8f8f8"
+base07 = "#ffffff"
+base08 = "#ff0000"
+base09 = "#f36000"
+base0A = "#e7bf00"
+base0B = "#79ff0f"
+base0C = "#66ccff"
+base0D = "#396bd7"
+base0E = "#b449be"
+base0F = "#923a00"

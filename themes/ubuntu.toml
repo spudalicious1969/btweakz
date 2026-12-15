@@ -1,0 +1,21 @@
+[meta]
+name = "Ubuntu"
+description = "Imported from Ghostty theme \"Ubuntu\""
+
+[colors]
+base00 = "#300a24"
+base01 = "#432138"
+base02 = "#56384c"
+base03 = "#555753"
+base04 = "#ac9ea6"
+base05 = "#eeeeec"
+base06 = "#eeeeec"
+base07 = "#eeeeec"
+base08 = "#cc0000"
+base09 = "#c85000"
+base0A = "#c4a000"
+base0B = "#4e9a06"
+base0C = "#06989a"
+base0D = "#3465a4"
+base0E = "#75507b"
+base0F = "#8b340e"

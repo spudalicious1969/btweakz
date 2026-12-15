@@ -1,0 +1,21 @@
+[meta]
+name = "Elementary"
+description = "Imported from Ghostty theme \"Elementary\""
+
+[colors]
+base00 = "#181818"
+base01 = "#2e2e2e"
+base02 = "#434343"
+base03 = "#4b4b4b"
+base04 = "#a4a4a4"
+base05 = "#efefef"
+base06 = "#be78ee"
+base07 = "#8c00ec"
+base08 = "#d71c15"
+base09 = "#ea6810"
+base0A = "#fdb40c"
+base0B = "#5aa513"
+base0C = "#2595e1"
+base0D = "#124799"
+base0E = "#e40038"
+base0F = "#964813"

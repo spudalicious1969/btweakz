@@ -1,0 +1,21 @@
+[meta]
+name = "Squirrelsong Dark"
+description = "Imported from Ghostty theme \"Squirrelsong Dark\""
+
+[colors]
+base00 = "#372920"
+base01 = "#43342a"
+base02 = "#4f4035"
+base03 = "#704f39"
+base04 = "#867364"
+base05 = "#b19b89"
+base06 = "#d2b8a2"
+base07 = "#f2d4bb"
+base08 = "#ba4138"
+base09 = "#c77938"
+base0A = "#d4b139"
+base0B = "#468336"
+base0C = "#2f9794"
+base0D = "#4395c6"
+base0E = "#855fb8"
+base0F = "#8d592e"

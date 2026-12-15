@@ -1,0 +1,21 @@
+[meta]
+name = "Peppermint"
+description = "Imported from Ghostty theme \"Peppermint\""
+
+[colors]
+base00 = "#000000"
+base01 = "#141414"
+base02 = "#282828"
+base03 = "#535353"
+base04 = "#828282"
+base05 = "#c8c8c8"
+base06 = "#d4d4d4"
+base07 = "#dfdfdf"
+base08 = "#e74669"
+base09 = "#e07f5e"
+base0A = "#dab853"
+base0B = "#89d287"
+base0C = "#65aaaf"
+base0D = "#449fd0"
+base0E = "#da62dc"
+base0F = "#864c38"

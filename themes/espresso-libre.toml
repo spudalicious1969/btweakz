@@ -1,0 +1,21 @@
+[meta]
+name = "Espresso Libre"
+description = "Imported from Ghostty theme \"Espresso Libre\""
+
+[colors]
+base00 = "#2a211c"
+base01 = "#382e28"
+base02 = "#463c35"
+base03 = "#555753"
+base04 = "#86796d"
+base05 = "#b8a898"
+base06 = "#d3cbc2"
+base07 = "#eeeeec"
+base08 = "#cc0000"
+base09 = "#de721d"
+base0A = "#f0e53a"
+base0B = "#1a921c"
+base0C = "#06989a"
+base0D = "#0066ff"
+base0E = "#c5656b"
+base0F = "#96521d"

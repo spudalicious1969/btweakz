@@ -1,0 +1,21 @@
+[meta]
+name = "Night Lion V1"
+description = "Imported from Ghostty theme \"Night Lion V1\""
+
+[colors]
+base00 = "#000000"
+base01 = "#131313"
+base02 = "#252525"
+base03 = "#555555"
+base04 = "#7a7a7a"
+base05 = "#bbbbbb"
+base06 = "#dddddd"
+base07 = "#ffffff"
+base08 = "#bb0000"
+base09 = "#d77834"
+base0A = "#f3f167"
+base0B = "#5fde8f"
+base0C = "#00dadf"
+base0D = "#276bd8"
+base0E = "#bb00bb"
+base0F = "#81481f"

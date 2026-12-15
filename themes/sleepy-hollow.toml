@@ -1,0 +1,21 @@
+[meta]
+name = "Sleepy Hollow"
+description = "Imported from Ghostty theme \"Sleepy Hollow\""
+
+[colors]
+base00 = "#121214"
+base01 = "#222020"
+base02 = "#312d2d"
+base03 = "#4e4b61"
+base04 = "#786a65"
+base05 = "#af9a91"
+base06 = "#c0b09d"
+base07 = "#d2c7a9"
+base08 = "#ba3934"
+base09 = "#b8481a"
+base0A = "#b55600"
+base0B = "#91773f"
+base0C = "#8faea9"
+base0D = "#5f63b4"
+base0E = "#a17c7b"
+base0F = "#763218"

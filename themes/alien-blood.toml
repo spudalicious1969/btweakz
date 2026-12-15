@@ -1,0 +1,21 @@
+[meta]
+name = "Alien Blood"
+description = "Imported from Ghostty theme \"Alien Blood\""
+
+[colors]
+base00 = "#0f1610"
+base01 = "#17201a"
+base02 = "#202b24"
+base03 = "#3c4812"
+base04 = "#465952"
+base05 = "#637d75"
+base06 = "#6bbc83"
+base07 = "#73fa91"
+base08 = "#7f2b27"
+base09 = "#785526"
+base0A = "#717f24"
+base0B = "#2f7e25"
+base0C = "#327f77"
+base0D = "#2f6a7f"
+base0E = "#47587f"
+base0F = "#4e3c1d"

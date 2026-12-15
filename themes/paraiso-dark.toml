@@ -1,0 +1,21 @@
+[meta]
+name = "Paraiso Dark"
+description = "Imported from Ghostty theme \"Paraiso Dark\""
+
+[colors]
+base00 = "#2f1e2e"
+base01 = "#3b2b39"
+base02 = "#463844"
+base03 = "#776e71"
+base04 = "#7a7175"
+base05 = "#a39e9b"
+base06 = "#c5c4bb"
+base07 = "#e7e9db"
+base08 = "#ef6155"
+base09 = "#f69236"
+base0A = "#fec418"
+base0B = "#48b685"
+base0C = "#5bc4bf"
+base0D = "#06b6ef"
+base0E = "#815ba4"
+base0F = "#a66433"

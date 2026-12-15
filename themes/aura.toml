@@ -1,0 +1,21 @@
+[meta]
+name = "Aura"
+description = "Imported from Ghostty theme \"Aura\""
+
+[colors]
+base00 = "#15141b"
+base01 = "#2b2a30"
+base02 = "#403f45"
+base03 = "#4d4d4d"
+base04 = "#a1a0a4"
+base05 = "#edecee"
+base06 = "#edecee"
+base07 = "#edecee"
+base08 = "#ff6767"
+base09 = "#ff9876"
+base0A = "#ffca85"
+base0B = "#61ffca"
+base0C = "#61ffca"
+base0D = "#a277ff"
+base0E = "#a277ff"
+base0F = "#a16352"

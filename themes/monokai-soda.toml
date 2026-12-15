@@ -1,0 +1,21 @@
+[meta]
+name = "monokai-soda"
+description = "Monokai Soda — bold neon on a deep charcoal canvas"
+
+[colors]
+base00 = "#1a1a1a"
+base01 = "#343434"
+base02 = "#535362"
+base03 = "#6e6e6e"
+base04 = "#b8b8b8"
+base05 = "#c4c5b5"
+base06 = "#e0e0e0"
+base07 = "#f8f8f2"
+base08 = "#f92672"
+base09 = "#fd971f"
+base0A = "#e6db74"
+base0B = "#a6e22e"
+base0C = "#66d9ef"
+base0D = "#90e7f7"
+base0E = "#cd5ac5"
+base0F = "#9d65ff"

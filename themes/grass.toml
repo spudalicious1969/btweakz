@@ -1,0 +1,21 @@
+[meta]
+name = "Grass"
+description = "Imported from Ghostty theme \"Grass\""
+
+[colors]
+base00 = "#13773d"
+base01 = "#2b8347"
+base02 = "#428f52"
+base03 = "#959595"
+base04 = "#acc681"
+base05 = "#fff0a5"
+base06 = "#fff8d2"
+base07 = "#ffffff"
+base08 = "#ff5959"
+base09 = "#f3842c"
+base0A = "#e7b000"
+base0B = "#00bb00"
+base0C = "#00bbbb"
+base0D = "#0000a3"
+base0E = "#ee59bb"
+base0F = "#997f33"

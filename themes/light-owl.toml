@@ -1,0 +1,21 @@
+[meta]
+name = "Light Owl"
+description = "Imported from Ghostty theme \"Light Owl\""
+
+[colors]
+base00 = "#fbfbfb"
+base01 = "#e8e8ea"
+base02 = "#d6d5d9"
+base03 = "#989fb1"
+base04 = "#81818e"
+base05 = "#403f53"
+base06 = "#9898a2"
+base07 = "#f0f0f0"
+base08 = "#de3d3b"
+base09 = "#df761e"
+base0A = "#e0af02"
+base0B = "#08916a"
+base0C = "#2aa298"
+base0D = "#288ed7"
+base0E = "#d6438a"
+base0F = "#eaab76"

@@ -1,0 +1,21 @@
+[meta]
+name = "Adwaita"
+description = "Imported from Ghostty theme \"Adwaita\""
+
+[colors]
+base00 = "#ffffff"
+base01 = "#e6e6e6"
+base02 = "#cccccc"
+base03 = "#5e5c64"
+base04 = "#595959"
+base05 = "#000000"
+base06 = "#7b7a7a"
+base07 = "#f6f5f4"
+base08 = "#c01c28"
+base09 = "#d46816"
+base0A = "#e8b504"
+base0B = "#2ec27e"
+base0C = "#0ab9dc"
+base0D = "#1e78e4"
+base0E = "#9841bb"
+base0F = "#e5a473"

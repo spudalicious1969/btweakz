@@ -1,0 +1,21 @@
+[meta]
+name = "Material Ocean"
+description = "Imported from Ghostty theme \"Material Ocean\""
+
+[colors]
+base00 = "#0f111a"
+base01 = "#1c1e28"
+base02 = "#292b35"
+base03 = "#546e7a"
+base04 = "#626672"
+base05 = "#8f93a2"
+base06 = "#c7c9d0"
+base07 = "#ffffff"
+base08 = "#ff5370"
+base09 = "#ff8f6e"
+base0A = "#ffcb6b"
+base0B = "#c3e88d"
+base0C = "#89ddff"
+base0D = "#82aaff"
+base0E = "#c792ea"
+base0F = "#9f5d4c"

@@ -1,0 +1,21 @@
+[meta]
+name = "Shaman"
+description = "Imported from Ghostty theme \"Shaman\""
+
+[colors]
+base00 = "#001015"
+base01 = "#06171b"
+base02 = "#0d1e22"
+base03 = "#384451"
+base04 = "#2a3d3f"
+base05 = "#405555"
+base06 = "#4ca896"
+base07 = "#58fbd6"
+base08 = "#b2302d"
+base09 = "#885e6c"
+base0A = "#5e8baa"
+base0B = "#00a941"
+base0C = "#5d7e19"
+base0D = "#449a86"
+base0E = "#00599d"
+base0F = "#523f49"

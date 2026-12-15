@@ -1,0 +1,21 @@
+[meta]
+name = "Neopolitan"
+description = "Imported from Ghostty theme \"Neopolitan\""
+
+[colors]
+base00 = "#271f19"
+base01 = "#3d3530"
+base02 = "#524c47"
+base03 = "#4c4c4c"
+base04 = "#b3b1ae"
+base05 = "#ffffff"
+base06 = "#fcfcfc"
+base07 = "#f8f8f8"
+base08 = "#9a1a1a"
+base09 = "#ca7c24"
+base0A = "#fbde2d"
+base0B = "#61ce3c"
+base0C = "#8da6ce"
+base0D = "#324883"
+base0E = "#ff0080"
+base0F = "#895720"

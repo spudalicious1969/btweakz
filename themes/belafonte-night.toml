@@ -1,0 +1,21 @@
+[meta]
+name = "Belafonte Night"
+description = "Imported from Ghostty theme \"Belafonte Night\""
+
+[colors]
+base00 = "#20111b"
+base01 = "#2c1d25"
+base02 = "#382a30"
+base03 = "#5e5252"
+base04 = "#6d615f"
+base05 = "#968c83"
+base06 = "#b6ac9e"
+base07 = "#d5ccba"
+base08 = "#be100e"
+base09 = "#d45a2c"
+base0A = "#eaa549"
+base0B = "#858162"
+base0C = "#989a9c"
+base0D = "#426a79"
+base0E = "#97522c"
+base0F = "#8c3d25"

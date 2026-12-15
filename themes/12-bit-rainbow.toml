@@ -1,0 +1,21 @@
+[meta]
+name = "12-bit Rainbow"
+description = "Imported from Ghostty theme \"12-bit Rainbow\""
+
+[colors]
+base00 = "#040404"
+base01 = "#1d1d1d"
+base02 = "#363636"
+base03 = "#685656"
+base04 = "#a6a7a7"
+base05 = "#feffff"
+base06 = "#feffff"
+base07 = "#ffffff"
+base08 = "#a03050"
+base09 = "#c06048"
+base0A = "#e09040"
+base0B = "#40d080"
+base0C = "#0090c0"
+base0D = "#3060b0"
+base0E = "#603090"
+base0F = "#753b2d"

@@ -1,0 +1,21 @@
+[meta]
+name = "Duotone Dark"
+description = "Imported from Ghostty theme \"Duotone Dark\""
+
+[colors]
+base00 = "#1f1d27"
+base01 = "#2e2a3d"
+base02 = "#3d3752"
+base03 = "#4f4b60"
+base04 = "#8273b3"
+base05 = "#b7a1ff"
+base06 = "#d0c3ff"
+base07 = "#eae5ff"
+base08 = "#d9393e"
+base09 = "#d97856"
+base0A = "#d9b76e"
+base0B = "#2dcd73"
+base0C = "#2488ff"
+base0D = "#ffc284"
+base0E = "#de8d40"
+base0F = "#8f5443"

@@ -1,0 +1,21 @@
+[meta]
+name = "Zenburned"
+description = "Imported from Ghostty theme \"Zenburned\""
+
+[colors]
+base00 = "#404040"
+base01 = "#52504e"
+base02 = "#63615d"
+base03 = "#6f6768"
+base04 = "#b2ab9d"
+base05 = "#f0e4cf"
+base06 = "#d8c8aa"
+base07 = "#c0ab86"
+base08 = "#e3716e"
+base09 = "#cd7869"
+base0A = "#b77e64"
+base0B = "#819b69"
+base0C = "#66a5ad"
+base0D = "#6099c0"
+base0E = "#b279a7"
+base0F = "#956259"

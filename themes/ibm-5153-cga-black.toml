@@ -1,0 +1,21 @@
+[meta]
+name = "IBM 5153 CGA (Black)"
+description = "Imported from Ghostty theme \"IBM 5153 CGA (Black)\""
+
+[colors]
+base00 = "#000000"
+base01 = "#141414"
+base02 = "#272727"
+base03 = "#4e4e4e"
+base04 = "#7f7f7f"
+base05 = "#c4c4c4"
+base06 = "#e2e2e2"
+base07 = "#ffffff"
+base08 = "#c40000"
+base09 = "#c43f00"
+base0A = "#c47e00"
+base0B = "#00c400"
+base0C = "#00c4c4"
+base0D = "#0000c4"
+base0E = "#c400c4"
+base0F = "#762600"

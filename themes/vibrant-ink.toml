@@ -1,0 +1,21 @@
+[meta]
+name = "Vibrant Ink"
+description = "Imported from Ghostty theme \"Vibrant Ink\""
+
+[colors]
+base00 = "#000000"
+base01 = "#1a1a1a"
+base02 = "#333333"
+base03 = "#555555"
+base04 = "#a6a6a6"
+base05 = "#ffffff"
+base06 = "#f2f2f2"
+base07 = "#e5e5e5"
+base08 = "#ff6600"
+base09 = "#ff9900"
+base0A = "#ffcc00"
+base0B = "#ccff04"
+base0C = "#44b4cc"
+base0D = "#44b4cc"
+base0E = "#9933cc"
+base0F = "#995c00"

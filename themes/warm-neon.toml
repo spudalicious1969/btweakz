@@ -1,0 +1,21 @@
+[meta]
+name = "Warm Neon"
+description = "Imported from Ghostty theme \"Warm Neon\""
+
+[colors]
+base00 = "#404040"
+base01 = "#4b4f4c"
+base02 = "#565f58"
+base03 = "#fefcfc"
+base04 = "#88a48d"
+base05 = "#afdab6"
+base06 = "#c4d1b8"
+base07 = "#d8c8bb"
+base08 = "#e24346"
+base09 = "#de9246"
+base0A = "#dae145"
+base0B = "#39b13a"
+base0C = "#2abbd4"
+base0D = "#4261c5"
+base0E = "#f920fb"
+base0F = "#9f7144"

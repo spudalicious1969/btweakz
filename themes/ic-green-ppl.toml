@@ -1,0 +1,21 @@
+[meta]
+name = "IC Green PPL"
+description = "Imported from Ghostty theme \"IC Green PPL\""
+
+[colors]
+base00 = "#2c2c2c"
+base01 = "#3e403e"
+base02 = "#50534f"
+base03 = "#106910"
+base04 = "#a1ac9e"
+base05 = "#e0f1dc"
+base06 = "#e0f1dc"
+base07 = "#e0f1dc"
+base08 = "#ff2736"
+base09 = "#ba6834"
+base0A = "#76a831"
+base0B = "#41a638"
+base0C = "#3ca078"
+base0D = "#2ec3b9"
+base0E = "#50a096"
+base0F = "#815031"

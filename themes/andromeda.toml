@@ -1,0 +1,21 @@
+[meta]
+name = "Andromeda"
+description = "Imported from Ghostty theme \"Andromeda\""
+
+[colors]
+base00 = "#262a33"
+base01 = "#393d45"
+base02 = "#4c4f57"
+base03 = "#666666"
+base04 = "#a2a4a7"
+base05 = "#e5e5e5"
+base06 = "#e5e5e5"
+base07 = "#e5e5e5"
+base08 = "#cd3131"
+base09 = "#d98b22"
+base0A = "#e5e512"
+base0B = "#05bc79"
+base0C = "#0fa8cd"
+base0D = "#2472c8"
+base0E = "#bc3fbc"
+base0F = "#916429"

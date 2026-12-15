@@ -1,0 +1,21 @@
+[meta]
+name = "Monokai Remastered"
+description = "Imported from Ghostty theme \"Monokai Remastered\""
+
+[colors]
+base00 = "#0c0c0c"
+base01 = "#202020"
+base02 = "#353535"
+base03 = "#625e4c"
+base04 = "#919191"
+base05 = "#d9d9d9"
+base06 = "#e8e8e4"
+base07 = "#f6f6ef"
+base08 = "#f4005f"
+base09 = "#f84c3f"
+base0A = "#fd971f"
+base0B = "#98e024"
+base0C = "#58d1eb"
+base0D = "#9d65ff"
+base0E = "#f4005f"
+base0F = "#9a322b"

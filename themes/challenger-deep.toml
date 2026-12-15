@@ -1,0 +1,21 @@
+[meta]
+name = "Challenger Deep"
+description = "Imported from Ghostty theme \"Challenger Deep\""
+
+[colors]
+base00 = "#1e1c31"
+base01 = "#2f3043"
+base02 = "#414355"
+base03 = "#565575"
+base04 = "#8e9ca7"
+base05 = "#cbe1e7"
+base06 = "#cbe2e7"
+base07 = "#cbe3e7"
+base08 = "#ff5458"
+base09 = "#ff8468"
+base0A = "#ffb378"
+base0B = "#62d196"
+base0C = "#63f2f1"
+base0D = "#65b2ff"
+base0E = "#906cff"
+base0F = "#a55a52"

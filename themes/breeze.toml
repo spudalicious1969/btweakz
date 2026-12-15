@@ -1,0 +1,21 @@
+[meta]
+name = "Breeze"
+description = "Imported from Ghostty theme \"Breeze\""
+
+[colors]
+base00 = "#31363b"
+base01 = "#44494d"
+base02 = "#575b5f"
+base03 = "#7f8c8d"
+base04 = "#acafb1"
+base05 = "#eff0f1"
+base06 = "#f6f6f6"
+base07 = "#fcfcfc"
+base08 = "#ed1515"
+base09 = "#f2440a"
+base0A = "#f67400"
+base0B = "#11d116"
+base0C = "#1abc9c"
+base0D = "#1d99f3"
+base0E = "#9b59b6"
+base0F = "#a53e1e"

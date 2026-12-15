@@ -1,0 +1,21 @@
+[meta]
+name = "Front End Delight"
+description = "Imported from Ghostty theme \"Front End Delight\""
+
+[colors]
+base00 = "#1b1c1d"
+base01 = "#2a2a2b"
+base02 = "#38393a"
+base03 = "#5fac6d"
+base04 = "#7a7a7b"
+base05 = "#adadad"
+base06 = "#9c9084"
+base07 = "#8c735b"
+base08 = "#f8511b"
+base09 = "#f9641c"
+base0A = "#fa771d"
+base0B = "#565747"
+base0C = "#3ca1a6"
+base0D = "#2c70b7"
+base0E = "#f02e4f"
+base0F = "#a0471c"

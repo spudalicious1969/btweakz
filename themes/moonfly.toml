@@ -1,0 +1,21 @@
+[meta]
+name = "Moonfly"
+description = "Imported from Ghostty theme \"Moonfly\""
+
+[colors]
+base00 = "#080808"
+base01 = "#1a1a1a"
+base02 = "#2c2c2c"
+base03 = "#949494"
+base04 = "#7e7e7e"
+base05 = "#bdbdbd"
+base06 = "#d0d0d0"
+base07 = "#e4e4e4"
+base08 = "#ff5454"
+base09 = "#f18e6f"
+base0A = "#e3c78a"
+base0B = "#8cc85f"
+base0C = "#79dac8"
+base0D = "#80a0ff"
+base0E = "#cf87e8"
+base0F = "#945846"

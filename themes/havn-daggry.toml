@@ -1,0 +1,21 @@
+[meta]
+name = "Havn Daggry"
+description = "Imported from Ghostty theme \"Havn Daggry\""
+
+[colors]
+base00 = "#f8f9fb"
+base01 = "#e5e8ee"
+base02 = "#d2d6e1"
+base03 = "#1f2842"
+base04 = "#7d87a7"
+base05 = "#3b4a7a"
+base06 = "#8892b2"
+base07 = "#d6dbeb"
+base08 = "#985248"
+base09 = "#ab5e24"
+base0A = "#be6b00"
+base0B = "#577159"
+base0C = "#925780"
+base0D = "#3a577d"
+base0E = "#7c5c97"
+base0F = "#ca9c7a"

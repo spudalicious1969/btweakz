@@ -1,0 +1,21 @@
+[meta]
+name = "Wombat"
+description = "Imported from Ghostty theme \"Wombat\""
+
+[colors]
+base00 = "#171717"
+base01 = "#2b2a29"
+base02 = "#3f3e3c"
+base03 = "#4b4b4b"
+base04 = "#98968f"
+base05 = "#dedacf"
+base06 = "#eeece7"
+base07 = "#ffffff"
+base08 = "#ff615a"
+base09 = "#f59d7b"
+base0A = "#ebd99c"
+base0B = "#b1e969"
+base0C = "#82fff7"
+base0D = "#5da9f6"
+base0E = "#e86aff"
+base0F = "#9c6753"

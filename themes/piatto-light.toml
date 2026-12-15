@@ -1,0 +1,21 @@
+[meta]
+name = "Piatto Light"
+description = "Imported from Ghostty theme \"Piatto Light\""
+
+[colors]
+base00 = "#ffffff"
+base01 = "#ececec"
+base02 = "#d9d9d9"
+base03 = "#3f3f3f"
+base04 = "#848484"
+base05 = "#414141"
+base06 = "#9a9a9a"
+base07 = "#f2f2f2"
+base08 = "#b23771"
+base09 = "#c05352"
+base0A = "#cd6f34"
+base0B = "#66781e"
+base0C = "#66781e"
+base0D = "#3c5ea8"
+base0E = "#a454b2"
+base0F = "#d99897"

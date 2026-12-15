@@ -1,0 +1,21 @@
+[meta]
+name = "Hybrid"
+description = "Imported from Ghostty theme \"Hybrid\""
+
+[colors]
+base00 = "#161719"
+base01 = "#262829"
+base02 = "#363839"
+base03 = "#444548"
+base04 = "#7f8282"
+base05 = "#b7bcba"
+base06 = "#888f92"
+base07 = "#5a626a"
+base08 = "#b84d51"
+base09 = "#ce8158"
+base0A = "#e4b55e"
+base0B = "#b3bf5a"
+base0C = "#7fbfb4"
+base0D = "#6e90b0"
+base0E = "#a17eac"
+base0F = "#84573f"

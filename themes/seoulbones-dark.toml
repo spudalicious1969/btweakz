@@ -1,0 +1,21 @@
+[meta]
+name = "Seoulbones Dark"
+description = "Imported from Ghostty theme \"Seoulbones Dark\""
+
+[colors]
+base00 = "#4b4b4b"
+base01 = "#5a5a5a"
+base02 = "#686868"
+base03 = "#797172"
+base04 = "#aaaaaa"
+base05 = "#dddddd"
+base06 = "#c2c2c2"
+base07 = "#a8a8a8"
+base08 = "#e388a3"
+base09 = "#f1b49f"
+base0A = "#ffdf9b"
+base0B = "#98bd99"
+base0C = "#6fbdbe"
+base0D = "#97bdde"
+base0E = "#a5a6c5"
+base0F = "#af8a7d"

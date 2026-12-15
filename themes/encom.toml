@@ -1,0 +1,21 @@
+[meta]
+name = "ENCOM"
+description = "Imported from Ghostty theme \"ENCOM\""
+
+[colors]
+base00 = "#000000"
+base01 = "#00100f"
+base02 = "#00211e"
+base03 = "#555555"
+base04 = "#006b61"
+base05 = "#00a595"
+base06 = "#80d2ca"
+base07 = "#ffffff"
+base08 = "#9f0000"
+base09 = "#cf6800"
+base0A = "#ffd000"
+base0B = "#008b00"
+base0C = "#008b8b"
+base0D = "#0081ff"
+base0E = "#bc00ca"
+base0F = "#7c3e00"

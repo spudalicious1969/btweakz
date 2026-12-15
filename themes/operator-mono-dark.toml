@@ -1,0 +1,21 @@
+[meta]
+name = "Operator Mono Dark"
+description = "Imported from Ghostty theme \"Operator Mono Dark\""
+
+[colors]
+base00 = "#191919"
+base01 = "#2a2b2a"
+base02 = "#3b3c3b"
+base03 = "#9a9b99"
+base04 = "#888c87"
+base05 = "#c3cac2"
+base06 = "#e0e4dc"
+base07 = "#fdfdf6"
+base08 = "#ca372d"
+base09 = "#cf8662"
+base0A = "#d4d697"
+base0B = "#4d7b3a"
+base0C = "#72d5c6"
+base0D = "#4387cf"
+base0E = "#b86cb4"
+base0F = "#865a45"

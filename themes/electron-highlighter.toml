@@ -1,0 +1,21 @@
+[meta]
+name = "Electron Highlighter"
+description = "Imported from Ghostty theme \"Electron Highlighter\""
+
+[colors]
+base00 = "#23283d"
+base01 = "#30364c"
+base02 = "#3d445b"
+base03 = "#4a6789"
+base04 = "#78849f"
+base05 = "#a5b6d4"
+base06 = "#b4c2db"
+base07 = "#c3cee2"
+base08 = "#ff6c8d"
+base09 = "#ffa29b"
+base0A = "#ffd7a9"
+base0B = "#00ffc3"
+base0C = "#00fdff"
+base0D = "#77abff"
+base0E = "#daa4f4"
+base0F = "#a77175"

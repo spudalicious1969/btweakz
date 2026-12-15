@@ -1,0 +1,21 @@
+[meta]
+name = "Cursor Dark"
+description = "Imported from Ghostty theme \"Cursor Dark\""
+
+[colors]
+base00 = "#141414"
+base01 = "#2c2c2c"
+base02 = "#434343"
+base03 = "#505050"
+base04 = "#adadad"
+base05 = "#ffffff"
+base06 = "#ffffff"
+base07 = "#ffffff"
+base08 = "#bf616a"
+base09 = "#d5967a"
+base0A = "#ebcb8b"
+base0B = "#a3be8c"
+base0C = "#88c0d0"
+base0D = "#81a1c1"
+base0E = "#b48ead"
+base0F = "#886251"

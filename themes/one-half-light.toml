@@ -1,0 +1,21 @@
+[meta]
+name = "One Half Light"
+description = "Imported from Ghostty theme \"One Half Light\""
+
+[colors]
+base00 = "#fafafa"
+base01 = "#e7e7e8"
+base02 = "#d3d4d5"
+base03 = "#4f525e"
+base04 = "#7c7d82"
+base05 = "#383a42"
+base06 = "#9c9ca0"
+base07 = "#ffffff"
+base08 = "#e45649"
+base09 = "#d26d25"
+base0A = "#c18401"
+base0B = "#50a14f"
+base0C = "#0997b3"
+base0D = "#0184bc"
+base0E = "#a626a4"
+base0F = "#e2a57a"

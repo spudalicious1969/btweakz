@@ -1,0 +1,21 @@
+[meta]
+name = "Kanagawabones"
+description = "Imported from Ghostty theme \"Kanagawabones\""
+
+[colors]
+base00 = "#1f1f28"
+base01 = "#323237"
+base02 = "#454445"
+base03 = "#49495e"
+base04 = "#9a9788"
+base05 = "#ddd8bb"
+base06 = "#c2bea4"
+base07 = "#a8a48d"
+base08 = "#e46a78"
+base09 = "#e4967e"
+base0A = "#e5c283"
+base0B = "#98bc6d"
+base0C = "#7eb3c9"
+base0D = "#7eb3c9"
+base0E = "#957fb8"
+base0F = "#95665c"

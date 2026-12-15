@@ -1,0 +1,21 @@
+[meta]
+name = "Mathias"
+description = "Imported from Ghostty theme \"Mathias\""
+
+[colors]
+base00 = "#000000"
+base01 = "#131313"
+base02 = "#252525"
+base03 = "#555555"
+base04 = "#7a7a7a"
+base05 = "#bbbbbb"
+base06 = "#dddddd"
+base07 = "#ffffff"
+base08 = "#e52222"
+base09 = "#f05c20"
+base0A = "#fc951e"
+base0B = "#a6e32d"
+base0C = "#67d9f0"
+base0D = "#c48dff"
+base0E = "#fa2573"
+base0F = "#903713"

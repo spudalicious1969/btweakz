@@ -1,0 +1,21 @@
+[meta]
+name = "Solarized Dark Higher Contrast"
+description = "Imported from Ghostty theme \"Solarized Dark Higher Contrast\""
+
+[colors]
+base00 = "#001e27"
+base01 = "#102e37"
+base02 = "#1f3f46"
+base03 = "#006488"
+base04 = "#65898c"
+base05 = "#9cc2c3"
+base06 = "#ccdbd0"
+base07 = "#fcf4dc"
+base08 = "#d11c24"
+base09 = "#bb4a15"
+base0A = "#a57706"
+base0B = "#6cbe6c"
+base0C = "#259286"
+base0D = "#2176c7"
+base0E = "#c61c6f"
+base0F = "#70381c"

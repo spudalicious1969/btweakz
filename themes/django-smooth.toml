@@ -1,0 +1,21 @@
+[meta]
+name = "Django Smooth"
+description = "Imported from Ghostty theme \"Django Smooth\""
+
+[colors]
+base00 = "#245032"
+base01 = "#396146"
+base02 = "#4e725a"
+base03 = "#727272"
+base04 = "#aebdb3"
+base05 = "#f8f8f8"
+base06 = "#fcfcfc"
+base07 = "#ffffff"
+base08 = "#fd6209"
+base09 = "#fea536"
+base0A = "#ffe862"
+base0B = "#41a83e"
+base0C = "#9df39f"
+base0D = "#989898"
+base0E = "#f8f8f8"
+base0F = "#a78334"

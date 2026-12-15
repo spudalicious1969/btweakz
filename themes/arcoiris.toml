@@ -1,0 +1,21 @@
+[meta]
+name = "Arcoiris"
+description = "Imported from Ghostty theme \"Arcoiris\""
+
+[colors]
+base00 = "#201f1e"
+base01 = "#353331"
+base02 = "#494643"
+base03 = "#777777"
+base04 = "#a69f98"
+base05 = "#eee4d9"
+base06 = "#eeeae4"
+base07 = "#efefef"
+base08 = "#da2700"
+base09 = "#ec762b"
+base0A = "#ffc656"
+base0B = "#12c258"
+base0C = "#63fad5"
+base0D = "#518bfc"
+base0E = "#e37bd9"
+base0F = "#9a5326"

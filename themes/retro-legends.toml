@@ -1,0 +1,21 @@
+[meta]
+name = "Retro Legends"
+description = "Imported from Ghostty theme \"Retro Legends\""
+
+[colors]
+base00 = "#0d0d0d"
+base01 = "#132313"
+base02 = "#183918"
+base03 = "#4c594c"
+base04 = "#319d31"
+base05 = "#45eb45"
+base06 = "#9cf59c"
+base07 = "#f2fff2"
+base08 = "#de5454"
+base09 = "#ea8a40"
+base0A = "#f7bf2b"
+base0B = "#45eb45"
+base0C = "#40d9e6"
+base0D = "#4066f2"
+base0E = "#bf4cf2"
+base0F = "#92582c"

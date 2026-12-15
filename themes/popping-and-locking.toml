@@ -1,0 +1,21 @@
+[meta]
+name = "Popping And Locking"
+description = "Imported from Ghostty theme \"Popping And Locking\""
+
+[colors]
+base00 = "#181921"
+base01 = "#2d2c30"
+base02 = "#42403e"
+base03 = "#928374"
+base04 = "#a1977f"
+base05 = "#ebdbb2"
+base06 = "#ebdbb2"
+base07 = "#ebdbb2"
+base08 = "#cc241d"
+base09 = "#d25e1f"
+base0A = "#d79921"
+base0B = "#98971a"
+base0C = "#689d6a"
+base0D = "#458588"
+base0E = "#b16286"
+base0F = "#884220"

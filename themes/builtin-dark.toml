@@ -1,0 +1,21 @@
+[meta]
+name = "Builtin Dark"
+description = "Imported from Ghostty theme \"Builtin Dark\""
+
+[colors]
+base00 = "#000000"
+base01 = "#131313"
+base02 = "#252525"
+base03 = "#555555"
+base04 = "#7a7a7a"
+base05 = "#bbbbbb"
+base06 = "#dddddd"
+base07 = "#ffffff"
+base08 = "#bb0000"
+base09 = "#bb5e00"
+base0A = "#bbbb00"
+base0B = "#00bb00"
+base0C = "#00bbbb"
+base0D = "#0d0dc8"
+base0E = "#bb00bb"
+base0F = "#703800"

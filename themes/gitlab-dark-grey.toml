@@ -1,0 +1,21 @@
+[meta]
+name = "GitLab Dark Grey"
+description = "Imported from Ghostty theme \"GitLab Dark Grey\""
+
+[colors]
+base00 = "#222222"
+base01 = "#383838"
+base02 = "#4e4e4e"
+base03 = "#666666"
+base04 = "#b2b2b2"
+base05 = "#ffffff"
+base06 = "#ffffff"
+base07 = "#ffffff"
+base08 = "#f57f6c"
+base09 = "#e78a4e"
+base0A = "#d99530"
+base0B = "#52b87a"
+base0C = "#32c5d2"
+base0D = "#7fb6ed"
+base0E = "#f88aaf"
+base0F = "#98603c"

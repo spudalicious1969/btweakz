@@ -1,0 +1,21 @@
+[meta]
+name = "Dimmed Monokai"
+description = "Imported from Ghostty theme \"Dimmed Monokai\""
+
+[colors]
+base00 = "#1f1f1f"
+base01 = "#2e2f2e"
+base02 = "#3e3e3e"
+base03 = "#888987"
+base04 = "#838584"
+base05 = "#b9bcba"
+base06 = "#dbdeba"
+base07 = "#fdffb9"
+base08 = "#be3f48"
+base09 = "#c2723e"
+base0A = "#c5a635"
+base0B = "#879a3b"
+base0C = "#578fa4"
+base0D = "#4f76a1"
+base0E = "#855c8d"
+base0F = "#815132"

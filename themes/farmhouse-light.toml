@@ -1,0 +1,21 @@
+[meta]
+name = "Farmhouse Light"
+description = "Imported from Ghostty theme \"Farmhouse Light\""
+
+[colors]
+base00 = "#e8e4e1"
+base01 = "#d4d0ce"
+base02 = "#bfbdbc"
+base03 = "#394047"
+base04 = "#646568"
+base05 = "#1d2027"
+base06 = "#88878c"
+base07 = "#f4eef0"
+base08 = "#8d0003"
+base09 = "#9b2b02"
+base0A = "#a95600"
+base0B = "#3a7d00"
+base0C = "#229256"
+base0D = "#092ccd"
+base0E = "#820046"
+base0F = "#ba755b"

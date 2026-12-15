@@ -1,0 +1,21 @@
+[meta]
+name = "Breadog"
+description = "Imported from Ghostty theme \"Breadog\""
+
+[colors]
+base00 = "#f1ebe6"
+base01 = "#ded8d3"
+base02 = "#ccc5bf"
+base03 = "#514337"
+base04 = "#776f68"
+base05 = "#362c24"
+base06 = "#90867f"
+base07 = "#eae1da"
+base08 = "#b10b00"
+base09 = "#9e2c00"
+base0A = "#8b4c00"
+base0B = "#007232"
+base0C = "#006a78"
+base0D = "#005cb4"
+base0E = "#9b0097"
+base0F = "#bf785c"

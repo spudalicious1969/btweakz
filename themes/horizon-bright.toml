@@ -1,0 +1,21 @@
+[meta]
+name = "Horizon Bright"
+description = "Imported from Ghostty theme \"Horizon Bright\""
+
+[colors]
+base00 = "#fdf0ed"
+base01 = "#e6dad8"
+base02 = "#cfc4c3"
+base03 = "#1a1c24"
+base04 = "#676266"
+base05 = "#16161d"
+base06 = "#8a8486"
+base07 = "#fff2ef"
+base08 = "#fc4777"
+base09 = "#fe7479"
+base0A = "#ffa27b"
+base0B = "#00ce81"
+base0C = "#00c8c1"
+base0D = "#00bedd"
+base0E = "#ff58b1"
+base0F = "#fea6a7"

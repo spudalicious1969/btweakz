@@ -1,0 +1,21 @@
+[meta]
+name = "Hivacruz"
+description = "Imported from Ghostty theme \"Hivacruz\""
+
+[colors]
+base00 = "#132638"
+base01 = "#293949"
+base02 = "#3f4c5a"
+base03 = "#6b7394"
+base04 = "#a1a2a8"
+base05 = "#ede4e4"
+base06 = "#f1eef2"
+base07 = "#f5f7ff"
+base08 = "#c94922"
+base09 = "#c46a29"
+base0A = "#c08b30"
+base0B = "#ac9739"
+base0C = "#22a2c9"
+base0D = "#3d8fd1"
+base0E = "#6679cc"
+base0F = "#7d4f2f"

@@ -1,0 +1,29 @@
+[meta]
+name = "Comfyglow"
+wallpaper = "ddlion.jpeg"
+description = "dark, Catppuccin Macchiato re-tinted to the dusk sky of the dandelion wallpaper — built 2026-10-24"
+
+# Macchiato's accents are untouched: they carry 5 of the wallpaper's 6 lit colours
+# (match_multi --pastel, the best score in the library). Only the grey ramp moved.
+# base00–04 keep Macchiato's Oklab lightness exactly, rotate hue 277° → 302° (the
+# median hue of the picture's dark pixels) and take 1.4x Macchiato's chroma for
+# "the more purple tint" Brent asked for. base05 rotates the same way at its own
+# chroma. Computed, not picked: no hex here was chosen by eye.
+
+[colors]
+base00 = "#2d223d"
+base01 = "#251c32"
+base02 = "#413552"
+base03 = "#544867"
+base04 = "#675a7c"
+base05 = "#dacef0"
+base06 = "#f4dbd6"
+base07 = "#b7bdf8"
+base08 = "#ed8796"
+base09 = "#f5a97f"
+base0A = "#eed49f"
+base0B = "#a6da95"
+base0C = "#8bd5ca"
+base0D = "#8aadf4"
+base0E = "#c6a0f6"
+base0F = "#f0c6c6"

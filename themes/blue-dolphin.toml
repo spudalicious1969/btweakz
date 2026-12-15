@@ -1,0 +1,21 @@
+[meta]
+name = "Blue Dolphin"
+description = "Imported from Ghostty theme \"Blue Dolphin\""
+
+[colors]
+base00 = "#006984"
+base01 = "#147790"
+base02 = "#27849d"
+base03 = "#838798"
+base04 = "#80c2d4"
+base05 = "#c5f2ff"
+base06 = "#e2f8ff"
+base07 = "#ffffff"
+base08 = "#ff8288"
+base09 = "#faac94"
+base0A = "#f4d69f"
+base0B = "#b4e88d"
+base0C = "#89ebff"
+base0D = "#82aaff"
+base0E = "#e9c1ff"
+base0F = "#96918e"

@@ -1,0 +1,21 @@
+[meta]
+name = "Smyck"
+description = "Imported from Ghostty theme \"Smyck\""
+
+[colors]
+base00 = "#1b1b1b"
+base01 = "#313131"
+base02 = "#474747"
+base03 = "#7a7a7a"
+base04 = "#aaaaaa"
+base05 = "#f7f7f7"
+base06 = "#f7f7f7"
+base07 = "#f7f7f7"
+base08 = "#b84131"
+base09 = "#be7318"
+base0A = "#c4a500"
+base0B = "#7da900"
+base0C = "#207383"
+base0D = "#62a3c4"
+base0E = "#ba8acc"
+base0F = "#7d5019"

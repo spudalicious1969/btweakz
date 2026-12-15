@@ -1,0 +1,21 @@
+[meta]
+name = "Coffee Theme"
+description = "Imported from Ghostty theme \"Coffee Theme\""
+
+[colors]
+base00 = "#f5deb3"
+base01 = "#dcc8a1"
+base02 = "#c4b28f"
+base03 = "#686868"
+base04 = "#564e3f"
+base05 = "#000000"
+base06 = "#808080"
+base07 = "#ffffff"
+base08 = "#c91b00"
+base09 = "#bc6300"
+base0A = "#aeab00"
+base0B = "#00c200"
+base0C = "#00b9bb"
+base0D = "#0225c7"
+base0E = "#ca30c7"
+base0F = "#d39448"

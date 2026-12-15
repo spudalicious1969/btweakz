@@ -1,0 +1,21 @@
+[meta]
+name = "Powershell"
+description = "Imported from Ghostty theme \"Powershell\""
+
+[colors]
+base00 = "#052454"
+base01 = "#1d3964"
+base02 = "#354e75"
+base03 = "#808080"
+base04 = "#a2acbe"
+base05 = "#f6f6f7"
+base06 = "#dcdcdd"
+base07 = "#c2c1c3"
+base08 = "#971921"
+base09 = "#ae5c10"
+base0A = "#c4a000"
+base0B = "#098003"
+base0C = "#0e807f"
+base0D = "#403fc2"
+base0E = "#d33682"
+base0F = "#6a462b"

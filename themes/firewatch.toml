@@ -1,0 +1,21 @@
+[meta]
+name = "Firewatch"
+description = "Imported from Ghostty theme \"Firewatch\""
+
+[colors]
+base00 = "#1e2027"
+base01 = "#2a2d35"
+base02 = "#373a43"
+base03 = "#585f6d"
+base04 = "#6f7481"
+base05 = "#9ba2b2"
+base06 = "#c0c4d8"
+base07 = "#e6e5ff"
+base08 = "#d95360"
+base09 = "#dc8462"
+base0A = "#dfb563"
+base0B = "#5ab977"
+base0C = "#44a8b6"
+base0D = "#4d89c4"
+base0E = "#d55119"
+base0F = "#905c4a"

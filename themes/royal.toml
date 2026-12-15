@@ -1,0 +1,21 @@
+[meta]
+name = "Royal"
+description = "Imported from Ghostty theme \"Royal\""
+
+[colors]
+base00 = "#100815"
+base01 = "#160e1d"
+base02 = "#1d1526"
+base03 = "#3e3a49"
+base04 = "#3a324b"
+base05 = "#514968"
+base06 = "#786a92"
+base07 = "#9e8cbd"
+base08 = "#91284c"
+base09 = "#a2623a"
+base0A = "#b49d27"
+base0B = "#23801c"
+base0C = "#8aaabe"
+base0D = "#6580b0"
+base0E = "#674d96"
+base0F = "#683e2b"

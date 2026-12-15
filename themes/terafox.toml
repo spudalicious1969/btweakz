@@ -1,0 +1,21 @@
+[meta]
+name = "Terafox"
+description = "Imported from Ghostty theme \"Terafox\""
+
+[colors]
+base00 = "#152528"
+base01 = "#2a393b"
+base02 = "#3f4c4f"
+base03 = "#4e5157"
+base04 = "#9da5a6"
+base05 = "#e6eaea"
+base06 = "#eaecec"
+base07 = "#eeeeee"
+base08 = "#e85c51"
+base09 = "#f28068"
+base0A = "#fda47f"
+base0B = "#7aa4a1"
+base0C = "#a1cdd8"
+base0D = "#5a93aa"
+base0E = "#ad5c7c"
+base0F = "#9a5c4e"

@@ -1,0 +1,21 @@
+[meta]
+name = "Tearout"
+description = "Imported from Ghostty theme \"Tearout\""
+
+[colors]
+base00 = "#34392d"
+base01 = "#47483a"
+base02 = "#5a5847"
+base03 = "#74634e"
+base04 = "#b19c81"
+base05 = "#f4d2ae"
+base06 = "#d4b486"
+base07 = "#b5955e"
+base08 = "#cc967b"
+base09 = "#9c976e"
+base0A = "#6c9861"
+base0B = "#97976d"
+base0C = "#d7c483"
+base0D = "#b5955e"
+base0E = "#c9a554"
+base0F = "#727154"

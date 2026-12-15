@@ -1,0 +1,21 @@
+[meta]
+name = "Oceanic Material"
+description = "Imported from Ghostty theme \"Oceanic Material\""
+
+[colors]
+base00 = "#1c262b"
+base01 = "#2d363c"
+base02 = "#3d464d"
+base03 = "#777777"
+base04 = "#888f9b"
+base05 = "#c2c8d7"
+base06 = "#e0e4eb"
+base07 = "#ffffff"
+base08 = "#ee2b2a"
+base09 = "#f68a2c"
+base0A = "#ffea2e"
+base0B = "#40a33f"
+base0C = "#16afca"
+base0D = "#1e80f0"
+base0E = "#8800a0"
+base0F = "#9f622c"

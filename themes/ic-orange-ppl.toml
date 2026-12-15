@@ -1,0 +1,21 @@
+[meta]
+name = "IC Orange PPL"
+description = "Imported from Ghostty theme \"IC Orange PPL\""
+
+[colors]
+base00 = "#262626"
+base01 = "#3c362f"
+base02 = "#514739"
+base03 = "#6a4f2a"
+base04 = "#b39162"
+base05 = "#ffcb83"
+base06 = "#fce2c1"
+base07 = "#fafaff"
+base08 = "#c13900"
+base09 = "#c67400"
+base0A = "#caaf00"
+base0B = "#a4a900"
+base0C = "#f79500"
+base0D = "#bd6d00"
+base0E = "#fc5e00"
+base0F = "#86550f"

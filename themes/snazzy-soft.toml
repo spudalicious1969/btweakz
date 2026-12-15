@@ -1,0 +1,21 @@
+[meta]
+name = "Snazzy Soft"
+description = "Imported from Ghostty theme \"Snazzy Soft\""
+
+[colors]
+base00 = "#282a36"
+base01 = "#3c3e48"
+base02 = "#50525a"
+base03 = "#686868"
+base04 = "#a9abac"
+base05 = "#eff0eb"
+base06 = "#f0f0ee"
+base07 = "#f1f1f0"
+base08 = "#ff5c57"
+base09 = "#f9aa7a"
+base0A = "#f3f99d"
+base0B = "#5af78e"
+base0C = "#9aedfe"
+base0D = "#57c7ff"
+base0E = "#ff6ac1"
+base0F = "#a5775f"

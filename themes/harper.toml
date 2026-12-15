@@ -1,0 +1,21 @@
+[meta]
+name = "Harper"
+description = "Imported from Ghostty theme \"Harper\""
+
+[colors]
+base00 = "#010101"
+base01 = "#121111"
+base02 = "#222220"
+base03 = "#726e6a"
+base04 = "#6e6b66"
+base05 = "#a8a49d"
+base06 = "#d3d0c4"
+base07 = "#fefbea"
+base08 = "#f8b63f"
+base09 = "#e7c832"
+base0A = "#d6da25"
+base0B = "#7fb5e1"
+base0C = "#f5bfd7"
+base0D = "#489e48"
+base0E = "#b296c6"
+base0F = "#8b781e"

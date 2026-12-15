@@ -1,0 +1,1093 @@
+"""The GTK face of btweakz: a gallery of every scheme, browse and apply.
+
+Runs on the system python, where PyGObject comes from apt; `btweakz gui` launches
+it. Applying shells out to bin/btweakz, so the venv-only engines and the backup
+step work the same as from the terminal.
+"""
+from __future__ import annotations
+
+import getpass
+import json
+import math
+import sys
+import threading
+from datetime import datetime
+from pathlib import Path
+
+import gi
+
+gi.require_version("Adw", "1")
+gi.require_version("Gtk", "4.0")
+gi.require_version("PangoCairo", "1.0")
+from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk, Pango, PangoCairo
+
+from .. import backup, library, match
+from ..adapters import tmux
+from ..exporters.dash import pick_accent
+from ..palette import ACTIVE_FILE, IMAGE_EXTS, Palette, hex_to_rgb, write_overrides, write_wallpaper
+
+APP_ID = "us.spudalicio.btweakz"
+ROOT = Path(__file__).resolve().parents[2]
+BTWEAKZ = ROOT / "bin" / "btweakz"
+GUI_STATE = ACTIVE_FILE.parent / "gui.json"   # small things the window remembers (keep it dark)
+SHORTLIST = 18
+
+CARD_ROWS = [
+    [("~/work", "base0D"), (" ❯ ", "base0B"), ("git status", "base05")],
+    [("M ", "base0A"), ("src/main.rs", "base05")],
+    [("def ", "base0E"), ("spin", "base0D"), ("(", "base05"), ("disc", "base08"), ("):", "base05")],
+    [("  # side one", "base03")],
+    [("  play(", "base05"), ('"track"', "base0B"), (", ", "base05"), ("33", "base09"), (")", "base05")],
+]
+PREVIEW_ROWS = CARD_ROWS + [
+    [],
+    [("~/work", "base0D"), (" ❯ ", "base0B"), ("echo ", "base05"), ('"hello, $USER"', "base0E")],
+    [(f"hello, {getpass.getuser()}", "base05")],
+    [],
+    [("error", "base08"), (": cannot find type ", "base05"), ("Foo", "base0A")],
+    [("  --> src/main.rs:42:13", "base0C")],
+    [("42 |", "base03"), ("  let x: Foo = ", "base09"), ("bar();", "base05")],
+]
+ACCENTS = ["base08", "base09", "base0A", "base0B", "base0C", "base0D", "base0E"]
+TMUX_PICKS = {"session_pill": "Session", "active_window_pill": "Active window", "hostname_pill": "Now playing",
+              "border_active": "Active border", "message_bg": "Messages"}
+DOT = 26
+HIDDEN_ADAPTERS = {"active"}  # btweakz's own bookkeeping, not something it does to an app
+MANUAL_STEPS = {"chrome": "re-run Load unpacked to pick up the new theme", "ghostty": "reload its config",
+                "btop": "restart it", "weechat": "restart it"}
+
+STATIC_CSS = """
+gridview { background: none; }
+gridview > child { padding: 6px; border-radius: 14px; }
+gridview > child:selected { background: var(--accent-bg-color); }
+.theme-title { font-size: 1.5em; font-weight: 700; }
+.wallpaper-frame { border-radius: 12px; }
+.match-strip { padding: 10px 16px; border-bottom: 1px solid alpha(currentColor, 0.12); }
+.match-thumb { border-radius: 8px; }
+"""
+
+
+def luminance(hex_color: str) -> float:
+    r, g, b = hex_to_rgb(hex_color)
+    return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255
+
+
+def is_dark(p: Palette) -> bool:
+    return luminance(p.colors["base00"]) < 0.5
+
+
+def set_source(cr, hex_color: str, alpha: float = 1.0) -> None:
+    r, g, b = hex_to_rgb(hex_color)
+    cr.set_source_rgba(r / 255, g / 255, b / 255, alpha)
+
+
+def rounded(cr, x: float, y: float, w: float, h: float, r: float) -> None:
+    cr.new_sub_path()
+    cr.arc(x + w - r, y + r, r, -math.pi / 2, 0)
+    cr.arc(x + w - r, y + h - r, r, 0, math.pi / 2)
+    cr.arc(x + r, y + h - r, r, math.pi / 2, math.pi)
+    cr.arc(x + r, y + r, r, math.pi, 1.5 * math.pi)
+    cr.close_path()
+
+
+def draw_text(cr, text: str, font: Pango.FontDescription, x: float, y: float, width: float = -1) -> int:
+    layout = PangoCairo.create_layout(cr)
+    layout.set_font_description(font)
+    layout.set_text(text, -1)
+    if width > 0:
+        layout.set_width(int(width * Pango.SCALE))
+        layout.set_ellipsize(Pango.EllipsizeMode.END)
+    cr.move_to(x, y)
+    PangoCairo.show_layout(cr, layout)
+    return layout.get_pixel_size()[0]
+
+
+def draw_scheme(cr, w: int, h: int, p: Palette, rows: list, size: float, strip: int, title: str | None = None,
+                tags: str = "", active: bool = False, carried: list | None = None) -> None:
+    """A terminal in the scheme's real colours, with its accents along the bottom."""
+    rounded(cr, 0, 0, w, h, 11)
+    cr.save()
+    cr.clip_preserve()
+    set_source(cr, p.colors["base00"])
+    cr.fill()
+    pad = round(size * 1.2)
+    y = pad - 2
+    if title:
+        font = Pango.FontDescription.from_string(f"Sans Bold {size + 1.5}")
+        set_source(cr, p.colors["base05"])
+        room = w - pad * 2 - (len(carried) * 13 + 6 if carried else 0)   # leave the dots their corner
+        draw_text(cr, title, font, pad, y, room)
+        y += round(size * 2.4)
+    mono = Pango.FontDescription.from_string(f"Monospace {size}")
+    line = round(size * 1.7)
+    for row in rows:
+        x = pad
+        for text, slot in row:
+            set_source(cr, p.colors[slot])
+            x += draw_text(cr, text, mono, x, y)
+        y += line
+    band = w / len(ACCENTS)
+    for i, slot in enumerate(ACCENTS):
+        set_source(cr, p.colors[slot])
+        cr.rectangle(i * band, h - strip, band + 1, strip)
+        cr.fill()
+    if tags:
+        font = Pango.FontDescription.from_string("Sans 7.5")
+        set_source(cr, p.colors["base04"])
+        layout = PangoCairo.create_layout(cr)
+        layout.set_font_description(font)
+        layout.set_text(tags, -1)
+        tag_w, tag_h = layout.get_pixel_size()
+        cr.move_to(w - tag_w - pad, h - strip - tag_h - 5)
+        PangoCairo.show_layout(cr, layout)
+    if carried:
+        # The picture's colours, top right: solid where this theme has it, a ring where it doesn't.
+        r = 5
+        x = w - pad - r
+        for swatch, _slot, d in reversed(carried):
+            cr.new_sub_path()
+            cr.arc(x, pad + r, r, 0, 2 * math.pi)
+            set_source(cr, swatch.hex)
+            if d < match.HIT:
+                cr.fill()
+            else:
+                cr.set_line_width(1.6)
+                cr.stroke()
+            x -= r * 2 + 3
+    cr.restore()
+    if active:
+        rounded(cr, 1.5, 1.5, w - 3, h - 3, 10)
+        set_source(cr, p.colors["base05"])
+        cr.set_line_width(3)
+        cr.stroke()
+
+
+def thumbnail(path: str, w: int, h: int):
+    """A picture cut to exactly w×h, through Pillow (which reads what GdkPixbuf may not, AVIF
+    included): Gtk.Picture sizes itself to its image and ignores a size request."""
+    import io
+
+    from PIL import ImageOps
+    scale = 2   # sharp on a HiDPI screen; the widget is sized to w×h below
+    im = ImageOps.fit(match.open_rgb(Path(path)), (w * scale, h * scale))
+    buf = io.BytesIO()
+    im.save(buf, "PNG")
+    texture = Gdk.Texture.new_from_bytes(GLib.Bytes.new(buf.getvalue()))
+    return _Sized(texture, w, h)
+
+
+class _Sized(GObject.Object, Gdk.Paintable):
+    """A texture that reports a fixed size, so the picture widget lays out at w×h."""
+    def __init__(self, texture, w: int, h: int) -> None:
+        super().__init__()
+        self.texture, self.w, self.h = texture, w, h
+
+    def do_get_intrinsic_width(self) -> int:
+        return self.w
+
+    def do_get_intrinsic_height(self) -> int:
+        return self.h
+
+    def do_snapshot(self, snapshot, width: float, height: float) -> None:
+        self.texture.snapshot(snapshot, width, height)
+
+
+def draw_tmux_bar(cr, w: int, h: int, p: Palette) -> None:
+    """The real bar's shape: rounded pills on base01, text in the bar colour."""
+    bar = p.colors["base01"]
+    rounded(cr, 0, 0, w, h, 8)
+    cr.save()
+    cr.clip()
+    set_source(cr, p.colors["base00"])
+    cr.paint()
+    top = 10  # a slice of terminal above the bar, so it reads against the panel
+    set_source(cr, bar)
+    cr.rectangle(0, top, w, h - top)
+    cr.fill()
+    cr.restore()
+    font = Pango.FontDescription.from_string("Monospace Bold 9")
+
+    def role(name: str) -> str:
+        return p.role_hex(tmux.NAME, name, tmux.ROLES[name])
+
+    def width(text: str) -> int:
+        layout = PangoCairo.create_layout(cr)
+        layout.set_font_description(font)
+        layout.set_text(text, -1)
+        return layout.get_pixel_size()[0]
+
+    def pill(x: float, text: str, colour: str) -> float:
+        pill_w = width(text) + 18
+        rounded(cr, x, top + 6, pill_w, h - top - 12, (h - top - 12) / 2)
+        set_source(cr, colour)
+        cr.fill()
+        set_source(cr, bar)
+        draw_text(cr, text, font, x + 9, top + (h - top - 16) / 2)
+        return x + pill_w
+
+    x = pill(8, "main", role("session_pill")) + 8
+    set_source(cr, role("inactive_window_fg"))
+    x += draw_text(cr, "0:zsh", font, x, top + (h - top - 16) / 2) + 8
+    pill(x, "1:vim", role("active_window_pill"))
+    track = "♪ Ratboys"
+    pill(w - width(track) - 26, track, role("hostname_pill"))
+
+
+class ThemeItem(GObject.Object):
+    def __init__(self, palette: Palette) -> None:
+        super().__init__()
+        self.palette = palette
+        self.search = f"{palette.name} {palette.slug} {palette.description}".lower()
+
+
+class Window(Adw.ApplicationWindow):
+    def __init__(self, app: Adw.Application) -> None:
+        super().__init__(application=app, title="btweakz", default_width=1400, default_height=900)
+        self.provider = Gtk.CssProvider()
+        Gtk.StyleContext.add_provider_for_display(
+            Gdk.Display.get_default(), self.provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        static = Gtk.CssProvider()
+        static.load_from_string(STATIC_CSS)
+        Gtk.StyleContext.add_provider_for_display(
+            Gdk.Display.get_default(), static, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+        self.colors = {"base05": "#888888"}
+        self.active = ACTIVE_FILE.read_text().strip() if ACTIVE_FILE.exists() else None
+        self.current: ThemeItem | None = None
+        self.cards: set[Gtk.DrawingArea] = set()
+        self.unsaved: dict[str, dict] = {}  # slug -> the saved tmux roles, while edits are pending
+        self.picture: str | None = None      # matching against this picture, when set
+        self.picture_read: match.Picture | None = None
+        self.ranked: dict[str, tuple[int, match.Match]] = {}   # slug -> (rank, match)
+        self.state = self.load_state()
+
+        header = self.build_header()
+        self.store = Gio.ListStore(item_type=ThemeItem)
+        for f in library.files():
+            try:
+                self.store.append(ThemeItem(Palette.from_toml(f)))
+            except Exception as e:
+                print(f"skipping {f.name}: {e}", file=sys.stderr)
+        self.store.sort(lambda a, b: (a.palette.name.lower() > b.palette.name.lower())
+                        - (a.palette.name.lower() < b.palette.name.lower()))
+
+        self.filter = Gtk.CustomFilter.new(self.matches)
+        self.filtered = Gtk.FilterListModel(model=self.store, filter=self.filter)
+        self.filtered.connect("items-changed", lambda *_: self.update_count())
+        # In match mode the shortlist shows best first; otherwise the store's own name order stands.
+        self.sorter = Gtk.CustomSorter.new(self.by_rank)
+        self.view = Gtk.SortListModel(model=self.filtered, sorter=self.sorter)
+        self.selection = Gtk.SingleSelection(model=self.view, autoselect=False, can_unselect=True)
+        self.selection.connect("notify::selected-item", lambda *_: self.on_selected())
+
+        self.toasts = Adw.ToastOverlay()
+        self.set_content(self.toasts)
+        toolbar = Adw.ToolbarView()
+        self.toasts.set_child(toolbar)
+        toolbar.add_top_bar(header)
+
+        split = Adw.OverlaySplitView(sidebar_position=Gtk.PackType.END, max_sidebar_width=460,
+                                     min_sidebar_width=380, sidebar_width_fraction=0.32)
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        content.append(self.build_match_strip())
+        content.append(self.build_gallery())
+        split.set_content(content)
+        split.set_sidebar(self.build_detail())
+        toolbar.set_content(split)
+
+        self.search.set_key_capture_widget(self)
+        self.update_count()
+        self.wear(self.find(self.active))
+        self.select(self.active)
+
+    # ---- layout
+
+    def build_header(self) -> Adw.HeaderBar:
+        header = Adw.HeaderBar()
+        self.heading = Adw.WindowTitle(title="btweakz")
+        header.set_title_widget(self.heading)
+
+        self.search = Gtk.SearchEntry(placeholder_text="Type to find a scheme", width_request=260)
+        self.search.connect("search-changed", lambda *_: self.refilter())
+        header.pack_start(self.search)
+
+        self.shade = Adw.ToggleGroup()
+        for name, label in (("all", "All"), ("dark", "Dark"), ("light", "Light")):
+            self.shade.add(Adw.Toggle(name=name, label=label))
+        self.shade.set_active_name("all")
+        self.shade.connect("notify::active-name", lambda *_: self.refilter())
+        header.pack_start(self.shade)
+
+        self.only_walls = Gtk.ToggleButton(label="With wallpaper")
+        self.only_walls.connect("toggled", lambda *_: self.refilter())
+        header.pack_start(self.only_walls)
+
+        self.match_button = Gtk.Button(label="Match a picture…",
+                                       tooltip_text="Find the themes you have that match a picture. "
+                                                    "You can also drop a picture on the gallery.")
+        self.match_button.connect("clicked", lambda *_: self.choose_picture())
+        header.pack_start(self.match_button)
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=6, margin_bottom=6,
+                      margin_start=6, margin_end=6, width_request=280)
+        self.good_label = Gtk.Label(xalign=0, wrap=True)
+        save = Gtk.Button(label="Save known good")
+        save.connect("clicked", lambda *_: self.save_known_good())
+        self.good_restore = Gtk.Button(label="Restore known good")
+        self.good_restore.connect("clicked", lambda *_: self.confirm_restore())
+        for w in (self.good_label, save, self.good_restore):
+            box.append(w)
+        self.good_menu = Gtk.MenuButton(label="Known good", popover=Gtk.Popover(child=box))
+        self.good_menu.get_popover().connect("show", lambda *_: self.show_known_good())
+        header.pack_end(self.good_menu)
+
+        wrong = Gtk.Button(icon_name="dialog-question-symbolic",
+                           tooltip_text="What's wrong? A report to send to whoever helps you")
+        wrong.connect("clicked", lambda *_: self.show_report())
+        header.pack_end(wrong)
+        return header
+
+    def build_gallery(self) -> Gtk.Widget:
+        factory = Gtk.SignalListItemFactory()
+        factory.connect("setup", self.card_setup)
+        factory.connect("bind", self.card_bind)
+        factory.connect("unbind", self.card_unbind)
+        self.grid = Gtk.GridView(model=self.selection, factory=factory, min_columns=2, max_columns=8,
+                                 single_click_activate=False)
+        self.grid.set_margin_start(10)
+        self.grid.set_margin_end(10)
+        self.grid.set_margin_top(6)
+        self.grid.connect("activate", lambda *_: self.apply_current())
+        scroller = Gtk.ScrolledWindow(child=self.grid, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
+        drop = Gtk.DropTarget.new(Gio.File, Gdk.DragAction.COPY)
+        drop.connect("drop", self.on_gallery_drop)
+        scroller.add_controller(drop)
+        return scroller
+
+    def build_match_strip(self) -> Gtk.Widget:
+        bar = Gtk.Box(spacing=14, css_classes=["match-strip"])
+        self.match_thumb = Gtk.Picture(content_fit=Gtk.ContentFit.COVER, can_shrink=False, valign=Gtk.Align.CENTER,
+                                       css_classes=["match-thumb"], overflow=Gtk.Overflow.HIDDEN)
+        words = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, valign=Gtk.Align.CENTER, hexpand=True)
+        self.match_title = Gtk.Label(xalign=0, css_classes=["heading"], ellipsize=Pango.EllipsizeMode.MIDDLE)
+        self.match_colours = Gtk.DrawingArea(content_height=18, content_width=240, halign=Gtk.Align.START)
+        self.match_colours.set_draw_func(self.draw_picture_colours)
+        words.append(self.match_title)
+        words.append(self.match_colours)
+        dark = Gtk.Box(spacing=8, valign=Gtk.Align.CENTER,
+                       tooltip_text="A dark desktop even for a light picture: its light colours become the text.")
+        dark.append(Gtk.Label(label="Keep it dark"))
+        self.keep_dark = Gtk.Switch(active=self.state.get("keep_dark", False), valign=Gtk.Align.CENTER)
+        self.keep_dark.connect("notify::active", lambda *_: self.keep_dark_changed())
+        dark.append(self.keep_dark)
+        make = Gtk.Button(label="Build one from it…", valign=Gtk.Align.CENTER,
+                          tooltip_text="Make a new theme from this picture's own colours")
+        make.connect("clicked", lambda *_: self.open_picker())
+        again = Gtk.Button(label="Another picture…", valign=Gtk.Align.CENTER)
+        again.connect("clicked", lambda *_: self.choose_picture())
+        done = Gtk.Button(label="Done", valign=Gtk.Align.CENTER, css_classes=["suggested-action"])
+        done.connect("clicked", lambda *_: self.end_match())
+        for w in (self.match_thumb, words, dark, make, again, done):
+            bar.append(w)
+        self.match_strip = Gtk.Revealer(child=bar, reveal_child=False)
+        return self.match_strip
+
+    def build_detail(self) -> Gtk.Widget:
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=18, margin_bottom=18,
+                      margin_start=18, margin_end=18)
+        self.title_label = Gtk.Label(xalign=0, wrap=True, css_classes=["theme-title"])
+        self.desc_label = Gtk.Label(xalign=0, wrap=True, css_classes=["dim-label"])
+        self.preview = Gtk.DrawingArea(content_height=262)
+        self.preview.set_draw_func(self.draw_preview)
+
+        row = Gtk.Box(spacing=10)
+        self.apply_button = Gtk.Button(label="Apply", hexpand=True, css_classes=["suggested-action", "pill"])
+        self.apply_button.connect("clicked", lambda *_: self.apply_current())
+        self.spinner = Adw.Spinner(visible=False)
+        row.append(self.apply_button)
+        row.append(self.spinner)
+
+        self.wall_label = Gtk.Label(xalign=0, wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR)
+        self.wall_picture = Gtk.Picture(content_fit=Gtk.ContentFit.COVER, height_request=200, can_shrink=True,
+                                        visible=False, css_classes=["wallpaper-frame"], overflow=Gtk.Overflow.HIDDEN)
+        walls = Gtk.Box(spacing=8)
+        choose = Gtk.Button(label="Choose wallpaper", hexpand=True)
+        choose.connect("clicked", lambda *_: self.choose_wallpaper())
+        self.clear_button = Gtk.Button(label="Remove")
+        self.clear_button.connect("clicked", lambda *_: self.set_wallpaper(None))
+        walls.append(choose)
+        walls.append(self.clear_button)
+
+        self.why = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, visible=False)
+        self.why_label = Gtk.Label(xalign=0, wrap=True, css_classes=["dim-label"])
+        self.why_area = Gtk.DrawingArea(content_height=58)
+        self.why_area.set_draw_func(self.draw_why)
+        use = Gtk.Box(spacing=10)
+        self.use_picture_label = Gtk.Label(xalign=0, wrap=True, hexpand=True)
+        self.use_picture = Gtk.Switch(active=True, valign=Gtk.Align.CENTER)
+        self.use_picture.connect("notify::active", lambda *_: self.show_apply_label())
+        use.append(self.use_picture_label)
+        use.append(self.use_picture)
+        for w in (self.why_label, self.why_area, use):
+            self.why.append(w)
+
+        self.changes_label = Gtk.Label(xalign=0, wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR, margin_top=6)
+        self.changes = Gtk.Expander(label="What this changes", child=self.changes_label)
+        self.changes.connect("notify::expanded", lambda *_: self.show_changes())
+
+        for w in (self.title_label, self.desc_label, self.preview, self.why, row, self.changes, self.build_tmux(),
+                  self.wall_label,
+                  self.wall_picture, walls):
+            box.append(w)
+
+        drop = Gtk.DropTarget.new(Gio.File, Gdk.DragAction.COPY)
+        drop.connect("drop", self.on_drop)
+        box.add_controller(drop)
+        return Gtk.ScrolledWindow(child=box, hscrollbar_policy=Gtk.PolicyType.NEVER)
+
+    def build_tmux(self) -> Gtk.Widget:
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        self.tmux_bar = Gtk.DrawingArea(content_height=46)
+        self.tmux_bar.set_draw_func(lambda _a, cr, w, h: self.current and draw_tmux_bar(cr, w, h, self.current.palette))
+        box.append(self.tmux_bar)
+
+        buttons = Gtk.Box(spacing=8, homogeneous=True)
+        self.tmux_buttons = {}
+        for name, label, action in (("shuffle", "Shuffle", self.tmux_shuffle), ("defaults", "Defaults", self.tmux_defaults),
+                                    ("save", "Save", self.tmux_save), ("undo", "Undo", self.tmux_undo)):
+            button = Gtk.Button(label=label)
+            button.connect("clicked", lambda _b, act=action: act())
+            buttons.append(button)
+            self.tmux_buttons[name] = button
+        box.append(buttons)
+
+        rows = Gtk.Grid(column_spacing=12, row_spacing=4, margin_top=6)
+        self.tmux_rows = []
+        for i, (role, label) in enumerate(TMUX_PICKS.items()):
+            rows.attach(Gtk.Label(label=label, xalign=0, hexpand=True), 0, i, 1, 1)
+            dots = Gtk.DrawingArea(content_width=DOT * len(ACCENTS), content_height=DOT)
+            dots.set_draw_func(self.draw_dots, role)
+            click = Gtk.GestureClick()
+            click.connect("released", self.dot_clicked, role)
+            dots.add_controller(click)
+            rows.attach(dots, 1, i, 1, 1)
+            self.tmux_rows.append(dots)
+        self.tmux_expander = Gtk.Expander(label="Choose each tmux colour", child=rows)
+        box.append(self.tmux_expander)
+        return box
+
+    # ---- tmux
+
+    def draw_dots(self, _area, cr, _w: int, h: int, role: str) -> None:
+        if self.current is None:
+            return
+        p = self.current.palette
+        chosen = p.role_slot(tmux.NAME, role, tmux.ROLES[role])
+        for i, slot in enumerate(ACCENTS):
+            cx = i * DOT + DOT / 2
+            cr.arc(cx, h / 2, 8, 0, 2 * math.pi)
+            set_source(cr, p.colors[slot])
+            cr.fill()
+            if slot == chosen:
+                cr.arc(cx, h / 2, 11, 0, 2 * math.pi)
+                set_source(cr, self.colors["base05"])
+                cr.set_line_width(2)
+                cr.stroke()
+
+    def dot_clicked(self, _gesture, _n, x: float, _y, role: str) -> None:
+        index = int(x // DOT)
+        if self.current is not None and 0 <= index < len(ACCENTS):
+            roles = dict(self.current.palette.overrides.get(tmux.NAME, {}))
+            roles[role] = ACCENTS[index]
+            self.tmux_edit(roles)
+
+    def tmux_edit(self, roles: dict) -> None:
+        p = self.current.palette
+        self.unsaved.setdefault(p.slug, dict(p.overrides.get(tmux.NAME, {})))
+        p.overrides[tmux.NAME] = roles
+        self.show_tmux()
+
+    def tmux_shuffle(self) -> None:
+        self.tmux_edit(tmux.shuffle_roles(self.current.palette))
+
+    def tmux_defaults(self) -> None:
+        self.tmux_edit({})
+
+    def tmux_undo(self) -> None:
+        p = self.current.palette
+        p.overrides[tmux.NAME] = self.unsaved.pop(p.slug)
+        self.show_tmux()
+
+    def tmux_store(self, p: Palette) -> None:
+        write_overrides(library.editable(p.slug), tmux.NAME, p.overrides.get(tmux.NAME, {}))
+        self.unsaved.pop(p.slug, None)
+
+    def tmux_save(self) -> None:
+        p = self.current.palette
+        self.tmux_store(p)
+        self.show_tmux()
+        if p.slug != self.active:
+            self.toasts.add_toast(Adw.Toast(title="Saved. It takes effect when you apply this theme."))
+            return
+
+        def done(ok: bool, out: str) -> None:
+            if ok:
+                self.toasts.add_toast(Adw.Toast(title="Saved and sent to tmux."))
+            else:
+                self.stuck("Saved, but tmux wasn't updated", out)
+
+        self.run_cli(["apply", p.slug, "--only", "tmux"], done)
+
+    def show_tmux(self) -> None:
+        p = self.current.palette
+        self.tmux_bar.queue_draw()
+        for dots in self.tmux_rows:
+            dots.queue_draw()
+        dirty = p.slug in self.unsaved
+        self.tmux_buttons["save"].set_sensitive(dirty)
+        self.tmux_buttons["undo"].set_sensitive(dirty)
+        self.tmux_buttons["defaults"].set_sensitive(bool(p.overrides.get(tmux.NAME)))
+
+    # ---- gallery
+
+    def card_setup(self, _factory, item: Gtk.ListItem) -> None:
+        area = Gtk.DrawingArea(content_width=250, content_height=146)
+        area.theme = None
+        area.set_draw_func(self.draw_card)
+        item.set_child(area)
+
+    def card_bind(self, _factory, item: Gtk.ListItem) -> None:
+        area = item.get_child()
+        area.theme = item.get_item()
+        self.cards.add(area)
+        area.queue_draw()
+
+    def card_unbind(self, _factory, item: Gtk.ListItem) -> None:
+        area = item.get_child()
+        area.theme = None
+        self.cards.discard(area)
+
+    def draw_card(self, area: Gtk.DrawingArea, cr, w: int, h: int) -> None:
+        if area.theme is None:
+            return
+        p = area.theme.palette
+        found = self.ranked.get(p.slug)
+        if found:
+            m = found[1]
+            draw_scheme(cr, w, h, p, CARD_ROWS, 8.5, 13, title=p.name, tags=f"{m.hits} of {m.of} colours",
+                        active=p.slug == self.active, carried=m.carried)
+            return
+        draw_scheme(cr, w, h, p, CARD_ROWS, 8.5, 13, title=p.name, tags="wallpaper" if p.wallpaper_path() else "",
+                    active=p.slug == self.active)
+
+    def draw_preview(self, _area, cr, w: int, h: int) -> None:
+        if self.current is not None:
+            draw_scheme(cr, w, h, self.current.palette, PREVIEW_ROWS, 10, 20)
+
+    def matches(self, item: ThemeItem) -> bool:
+        needle = self.search.get_text().strip().lower()
+        if any(word not in item.search for word in needle.split()):
+            return False
+        if self.picture is not None:
+            return item.palette.slug in self.ranked   # the shortlist replaces the other filters
+        if self.only_walls.get_active() and not item.palette.wallpaper_path():
+            return False
+        shade = self.shade.get_active_name()
+        return shade == "all" or (shade == "dark") == is_dark(item.palette)
+
+    def refilter(self) -> None:
+        self.filter.changed(Gtk.FilterChange.DIFFERENT)
+
+    def by_rank(self, a: ThemeItem, b: ThemeItem, _data=None) -> int:
+        if self.picture is None:
+            return 0
+        ra = self.ranked.get(a.palette.slug, (1 << 30,))[0]
+        rb = self.ranked.get(b.palette.slug, (1 << 30,))[0]
+        return (ra > rb) - (ra < rb)
+
+    def update_count(self) -> None:
+        if self.picture is not None:
+            self.heading.set_subtitle(f"The best {self.filtered.get_n_items()} for this picture")
+            return
+        shown, total = self.filtered.get_n_items(), self.store.get_n_items()
+        self.heading.set_subtitle(f"{total} schemes" if shown == total else f"{shown} of {total} schemes")
+
+    def find(self, slug: str | None) -> Palette | None:
+        for item in self.store:
+            if item.palette.slug == slug:
+                return item.palette
+        return None
+
+    def select(self, slug: str | None) -> None:
+        for i, item in enumerate(self.view):
+            if item.palette.slug == slug:
+                self.selection.set_selected(i)
+                # The grid can't scroll until it has a size.
+                GLib.idle_add(self.grid.scroll_to, i, Gtk.ListScrollFlags.FOCUS, None)
+                return
+        if self.view.get_n_items():
+            self.selection.set_selected(0)
+            GLib.idle_add(self.grid.scroll_to, 0, Gtk.ListScrollFlags.FOCUS, None)
+
+    def on_selected(self) -> None:
+        item = self.selection.get_selected_item()
+        if item is None:
+            return
+        self.current = item
+        p = item.palette
+        self.title_label.set_label(p.name)
+        self.desc_label.set_label(p.description)
+        self.desc_label.set_visible(bool(p.description))
+        self.preview.queue_draw()
+        self.show_tmux()
+        self.show_wallpaper()
+        self.show_changes()
+        self.show_why()
+        self.show_apply_label()
+
+    def show_apply_label(self) -> None:
+        p = self.current.palette
+        if self.with_picture():
+            self.apply_button.set_label(f"Apply {p.name} with this picture")
+        else:
+            self.apply_button.set_label("Applied" if p.slug == self.active else f"Apply {p.name}")
+
+    def with_picture(self) -> bool:
+        return self.picture is not None and self.use_picture.get_active()
+
+    # ---- wallpaper
+
+    def show_wallpaper(self) -> None:
+        p = self.current.palette
+        path = p.wallpaper_path()   # its own line, else a picture under its name (yours, then shipped)
+        found = path is not None
+        if found:
+            self.wall_label.set_label(path.name)
+        elif p.wallpaper:
+            self.wall_label.set_label("Wallpaper is missing, so applying leaves your desktop as it is: "
+                                      f"{Path(p.wallpaper).expanduser()}")
+        else:
+            self.wall_label.set_label("No wallpaper. Applying leaves your desktop as it is.")
+        self.wall_picture.set_visible(found)
+        self.wall_picture.set_filename(str(path) if found else None)
+        self.clear_button.set_sensitive(bool(p.wallpaper))
+
+    def set_wallpaper(self, image: str | None) -> None:
+        p = self.current.palette
+        write_wallpaper(library.editable(p.slug), image)
+        p.wallpaper = image
+        self.show_wallpaper()
+        self.show_changes()
+        self.redraw_cards()
+
+    def choose_wallpaper(self) -> None:
+        images = Gtk.FileFilter(name="Images")
+        for ext in IMAGE_EXTS:
+            images.add_suffix(ext.lstrip("."))
+        filters = Gio.ListStore(item_type=Gtk.FileFilter)
+        filters.append(images)
+        dialog = Gtk.FileDialog(title="Choose a wallpaper", filters=filters)
+        pictures = Path.home() / "Pictures"
+        if pictures.is_dir():
+            dialog.set_initial_folder(Gio.File.new_for_path(str(pictures)))
+
+        def done(_dialog, result) -> None:
+            try:
+                chosen = dialog.open_finish(result)
+            except GLib.Error:
+                return  # cancelled
+            self.set_wallpaper(chosen.get_path())
+
+        dialog.open(self, None, done)
+
+    def on_drop(self, _target, value: Gio.File, _x, _y) -> bool:
+        path = value.get_path()
+        if path is None or Path(path).suffix.lower() not in IMAGE_EXTS or self.current is None:
+            return False
+        self.set_wallpaper(path)
+        return True
+
+    # ---- match a picture
+
+    def load_state(self) -> dict:
+        try:
+            return json.loads(GUI_STATE.read_text())
+        except (OSError, ValueError):
+            return {}
+
+    def save_state(self) -> None:
+        try:
+            GUI_STATE.parent.mkdir(parents=True, exist_ok=True)
+            GUI_STATE.write_text(json.dumps(self.state) + "\n")
+        except OSError:
+            pass
+
+    def choose_picture(self) -> None:
+        images = Gtk.FileFilter(name="Images")
+        for ext in IMAGE_EXTS:
+            images.add_suffix(ext.lstrip("."))
+        filters = Gio.ListStore(item_type=Gtk.FileFilter)
+        filters.append(images)
+        dialog = Gtk.FileDialog(title="Match a picture", filters=filters)
+        start = Path(self.picture).parent if self.picture else Path.home() / "Pictures"
+        if start.is_dir():
+            dialog.set_initial_folder(Gio.File.new_for_path(str(start)))
+
+        def done(_dialog, result) -> None:
+            try:
+                chosen = dialog.open_finish(result)
+            except GLib.Error:
+                return  # cancelled
+            self.start_match(chosen.get_path())
+
+        dialog.open(self, None, done)
+
+    def on_gallery_drop(self, _target, value: Gio.File, _x, _y) -> bool:
+        path = value.get_path()
+        if path is None or Path(path).suffix.lower() not in IMAGE_EXTS:
+            return False
+        self.start_match(path)
+        return True
+
+    def keep_dark_changed(self) -> None:
+        self.state["keep_dark"] = self.keep_dark.get_active()
+        self.save_state()
+        if self.picture is not None:
+            self.start_match(self.picture)
+
+    def start_match(self, path: str) -> None:
+        """Read the picture and rank every theme, off the main thread (about half a second)."""
+        keep_dark = self.keep_dark.get_active()
+        themes = [item.palette for item in self.store]
+        self.match_button.set_sensitive(False)
+
+        def work() -> None:
+            try:
+                pic = match.read_picture(path, keep_dark=keep_dark)
+                rows = match.rank(pic, themes)[:SHORTLIST]
+                GLib.idle_add(self.match_ready, path, pic, rows, None)
+            except Exception as e:  # an unreadable file, mostly
+                GLib.idle_add(self.match_ready, path, None, [], e)
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def match_ready(self, path: str, pic, rows: list, error) -> bool:
+        self.match_button.set_sensitive(True)
+        if error is not None:
+            self.toasts.add_toast(Adw.Toast(title=f"Couldn't read {GLib.markup_escape_text(Path(path).name)}",
+                                            priority=Adw.ToastPriority.HIGH))
+            return False
+        self.picture, self.picture_read = path, pic
+        self.ranked = {m.slug: (i, m) for i, m in enumerate(rows)}
+        self.match_thumb.set_paintable(thumbnail(path, 120, 72))
+        self.match_title.set_label(f"Themes you have that match {Path(path).name}")
+        self.match_colours.set_content_width(len(pic.colours) * 22)
+        self.match_colours.queue_draw()
+        self.match_strip.set_reveal_child(True)
+        self.shade.set_sensitive(False)
+        self.only_walls.set_sensitive(False)
+        self.use_picture.set_active(True)
+        self.refilter()
+        self.sorter.changed(Gtk.SorterChange.DIFFERENT)
+        self.redraw_cards()
+        if not rows:
+            self.heading.set_subtitle("Nothing matches. Try Keep it dark.")
+        self.selection.set_selected(Gtk.INVALID_LIST_POSITION)
+        self.select(rows[0].slug if rows else None)
+        self.on_selected()
+        return False
+
+    def open_picker(self) -> None:
+        if self.picture is None:
+            return
+        from .picker import Picker
+        Picker(self, self.picture, keep_dark=self.keep_dark.get_active() or not self.picture_read.light) \
+            .present(self)
+
+    def theme_built(self, slug: str, apply: bool) -> None:
+        """A theme just saved by the dot picker: into the gallery, selected, applied if asked."""
+        try:
+            p = Palette.from_toml(library.find(slug))
+        except Exception as e:
+            self.stuck("Couldn't read the new theme", str(e))
+            return
+        self.store.append(ThemeItem(p))
+        self.store.sort(lambda a, b: (a.palette.name.lower() > b.palette.name.lower())
+                        - (a.palette.name.lower() < b.palette.name.lower()))
+        self.end_match()
+        self.select(slug)
+        self.toasts.add_toast(Adw.Toast(title=f"{GLib.markup_escape_text(p.name)} saved"))
+        if apply:
+            self.apply_current()
+
+    def end_match(self) -> None:
+        self.picture = self.picture_read = None
+        self.ranked = {}
+        self.match_strip.set_reveal_child(False)
+        self.shade.set_sensitive(True)
+        self.only_walls.set_sensitive(True)
+        self.refilter()
+        self.sorter.changed(Gtk.SorterChange.DIFFERENT)
+        self.redraw_cards()
+        self.select(self.current.palette.slug if self.current else self.active)
+        self.on_selected()
+
+    def draw_picture_colours(self, _area, cr, _w: int, h: int) -> None:
+        if self.picture_read is None:
+            return
+        for i, s in enumerate(self.picture_read.colours):
+            rounded(cr, i * 22, 0, 18, h, 4)
+            set_source(cr, s.hex)
+            cr.fill()
+
+    def show_why(self) -> None:
+        found = self.ranked.get(self.current.palette.slug) if self.current else None
+        self.why.set_visible(found is not None)
+        if not found:
+            return
+        m = found[1]
+        self.why_label.set_label(f"Has {m.hits} of the picture's {m.of} colours. "
+                                 "Top: the picture. Below: this theme's nearest.")
+        p = self.current.palette
+        name = Path(self.picture).name
+        if p.wallpaper and Path(p.wallpaper).expanduser() != Path(self.picture):
+            self.use_picture_label.set_label(f"Use {name} as its wallpaper (replaces {Path(p.wallpaper).name})")
+        else:
+            self.use_picture_label.set_label(f"Use {name} as its wallpaper")
+        self.why_area.queue_draw()
+
+    def draw_why(self, _area, cr, w: int, h: int) -> None:
+        found = self.ranked.get(self.current.palette.slug) if self.current else None
+        if not found:
+            return
+        carried = found[1].carried
+        p = self.current.palette
+        cell = min(34, (w - 4) / max(1, len(carried)))
+        half = (h - 6) / 2
+        for i, (swatch, slot, d) in enumerate(carried):
+            x = i * cell
+            rounded(cr, x, 0, cell - 4, half, 4)
+            set_source(cr, swatch.hex)
+            cr.fill()
+            rounded(cr, x, half + 6, cell - 4, half, 4)
+            set_source(cr, p.colors[slot])
+            if d < match.HIT:
+                cr.fill()
+            else:
+                # Not close enough to count: shown faint, so the gap is visible.
+                cr.save()
+                cr.clip()
+                set_source(cr, p.colors[slot], 0.35)
+                cr.paint()
+                cr.restore()
+
+    # ---- apply
+
+    def run_cli(self, args: list[str], done) -> bool:
+        """Run bin/btweakz with one job at a time; done(ok, output) gets the result."""
+        if self.spinner.get_visible():
+            return False
+        self.apply_button.set_sensitive(False)
+        self.spinner.set_visible(True)
+
+        def finished(proc, result) -> None:
+            _, out, _ = proc.communicate_utf8_finish(result)
+            self.spinner.set_visible(False)
+            self.apply_button.set_sensitive(True)
+            ok = proc.get_successful()
+            if not ok:
+                print(out, file=sys.stderr)
+            done(ok, out)
+
+        proc = Gio.Subprocess.new([str(BTWEAKZ), *args],
+                                  Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_MERGE)
+        proc.communicate_utf8_async(None, None, finished)
+        return True
+
+    def stuck(self, what: str, out: str, report: bool = False) -> None:
+        last = out.strip().splitlines()[-1] if out.strip() else "no output"
+        toast = Adw.Toast(title=f"{what}: {GLib.markup_escape_text(last)}", timeout=0,
+                          priority=Adw.ToastPriority.HIGH)
+        if report:
+            toast.set_button_label("What's wrong?")
+            toast.connect("button-clicked", lambda *_: self.show_report())
+        self.toasts.add_toast(toast)
+
+    def show_report(self) -> None:
+        """`btweakz report` in a dialog, with a Copy button: the thing to paste to a helper."""
+        text = Gtk.TextView(editable=False, monospace=True, wrap_mode=Gtk.WrapMode.NONE,
+                            top_margin=10, bottom_margin=10, left_margin=12, right_margin=12)
+        text.get_buffer().set_text("Looking…")
+        copy = Gtk.Button(label="Copy", sensitive=False, css_classes=["suggested-action"])
+        header = Adw.HeaderBar()
+        header.pack_start(copy)
+        view = Adw.ToolbarView(content=Gtk.ScrolledWindow(child=text, vexpand=True))
+        view.add_top_bar(header)
+        intro = Gtk.Label(wrap=True, xalign=0, margin_start=12, margin_end=12, margin_top=6, margin_bottom=6,
+                          label="Copy this and send it to whoever helps you with Btweakz. "
+                                "It's only text; nothing is sent from here.")
+        view.add_top_bar(intro)
+        dialog = Adw.Dialog(title="What's wrong", child=view, content_width=1000, content_height=680)
+
+        def copied(*_):
+            buf = text.get_buffer()
+            self.get_clipboard().set(buf.get_text(buf.get_start_iter(), buf.get_end_iter(), False))
+            copy.set_label("Copied")
+
+        def finished(proc, result) -> None:
+            _, out, _ = proc.communicate_utf8_finish(result)
+            text.get_buffer().set_text(out or "The report came back empty.")
+            copy.set_sensitive(bool(out))
+
+        copy.connect("clicked", copied)
+        proc = Gio.Subprocess.new([str(BTWEAKZ), "report"],
+                                  Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_MERGE)
+        proc.communicate_utf8_async(None, None, finished)
+        dialog.present(self)
+
+    def apply_current(self) -> None:
+        if self.current is None or self.spinner.get_visible():
+            return
+        p = self.current.palette
+        if p.slug in self.unsaved:
+            self.tmux_store(p)  # apply reads the file, and should deliver what's on screen
+            self.show_tmux()
+        if self.with_picture() and p.wallpaper != self.picture:
+            self.set_wallpaper(self.picture)
+
+        def done(ok: bool, out: str) -> None:
+            if not ok:
+                # A failed part no longer stops the rest; if the theme still went on, say that.
+                on = ACTIVE_FILE.exists() and ACTIVE_FILE.read_text().strip() == p.slug
+                if on:
+                    self.became_active(p)
+                failed = next((l for l in out.splitlines() if l.startswith("Done, but")), None)
+                if on and failed:   # "Done, but 2 part(s) failed: gdm, papirus. `btweakz report`…"
+                    parts = failed.split("failed: ", 1)[1].split(".", 1)[0]
+                    self.stuck(f"{p.name} is on, except", parts, report=True)
+                else:
+                    self.stuck("Apply stopped partway", out, report=True)
+                return
+            self.became_active(p)
+            self.toasts.add_toast(Adw.Toast(title=f"{GLib.markup_escape_text(p.name)} is on"))
+
+        self.run_cli(["apply", p.slug], done)
+
+    def became_active(self, p: Palette) -> None:
+        self.active = p.slug
+        self.wear(p)
+        self.redraw_cards()
+        self.on_selected()
+
+    # ---- known good
+
+    def show_known_good(self) -> None:
+        saved = backup.known_good()
+        if saved is None:
+            self.good_label.set_label("Nothing saved yet.")
+        else:
+            when = datetime.fromisoformat(saved["saved"]).strftime("%B %-d, %Y")
+            self.good_label.set_label(f"Known good: {when}, {saved['name']}")
+        self.good_restore.set_sensitive(saved is not None)
+
+    def save_known_good(self) -> None:
+        def done(ok: bool, out: str) -> None:
+            if not ok:
+                self.stuck("Couldn't save", out)
+                return
+            self.show_known_good()
+            self.toasts.add_toast(Adw.Toast(title="Known good saved"))
+
+        self.good_menu.popdown()
+        self.run_cli(["save"], done)
+
+    def confirm_restore(self) -> None:
+        saved = backup.known_good()
+        self.good_menu.popdown()
+        if saved is None:
+            return
+        dialog = Adw.AlertDialog(heading="Restore known good?",
+                                 body=f"This puts back the configs saved with {saved['name']}, re-applies that "
+                                      "theme, and replaces your current setup.")
+        dialog.add_response("cancel", "Cancel")
+        dialog.add_response("restore", "Restore")
+        dialog.set_response_appearance("restore", Adw.ResponseAppearance.DESTRUCTIVE)
+        dialog.set_default_response("cancel")
+        dialog.set_close_response("cancel")
+        dialog.connect("response", lambda _d, answer: answer == "restore" and self.restore_known_good())
+        dialog.present(self)
+
+    def restore_known_good(self) -> None:
+        def done(ok: bool, out: str) -> None:
+            if not ok:
+                self.stuck("Restore stopped partway", out)
+                return
+            p = self.find(backup.known_good()["slug"])
+            self.select(p.slug)
+            self.became_active(p)
+            self.toasts.add_toast(Adw.Toast(title=f"Back to {GLib.markup_escape_text(p.name)}"))
+
+        self.run_cli(["restore"], done)
+
+    # ---- what apply touches
+
+    def show_changes(self) -> None:
+        if self.current is None or not self.changes.get_expanded():
+            return
+        slug = self.current.palette.slug
+        proc = Gio.Subprocess.new([str(BTWEAKZ), "apply", slug, "--dry-run", "--json"],
+                                  Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_SILENCE)
+        proc.communicate_utf8_async(None, None, self.changes_ready, slug)
+
+    def changes_ready(self, proc: Gio.Subprocess, result, slug: str) -> None:
+        _, out, _ = proc.communicate_utf8_finish(result)
+        if self.current is None or self.current.palette.slug != slug:
+            return  # moved on while this was running
+        try:
+            rows = [r for r in json.loads(out) if r["name"] not in HIDDEN_ADAPTERS]
+        except ValueError:
+            self.changes_label.set_label("Couldn't work out what this theme would change.")
+            return
+        changing = [r["name"] for r in rows if r["status"] == "change"]
+        parts = []
+        if changing:
+            parts.append("<b>Will change</b>\n" + GLib.markup_escape_text(", ".join(changing)))
+        steps = [f"{name}: {MANUAL_STEPS[name]}" for name in changing if name in MANUAL_STEPS]
+        if steps:
+            parts.append("<b>Needs a step from you</b>\n" + GLib.markup_escape_text("\n".join(steps)))
+        for title, status in (("Stays as it is", "skipped"), ("Problem", "problem")):
+            lines = [f"{r['name']}: {r['detail']}" for r in rows if r["status"] == status]
+            if lines:
+                parts.append(f"<b>{title}</b>\n" + GLib.markup_escape_text("\n".join(lines)))
+        self.changes_label.set_markup("\n\n".join(parts))
+
+    def redraw_cards(self) -> None:
+        for area in self.cards:
+            area.queue_draw()
+
+    def wear(self, p: Palette | None) -> None:
+        """Dress the window in a scheme, using the same shape as the Mattermost adapter:
+        base00 ground, base01 raised, text on a fill is whichever end reads better."""
+        if p is None:
+            return
+        c = self.colors = p.colors
+        accent = pick_accent(p)
+        accent = c.get(accent, accent)
+        on_accent = c["base00"] if abs(luminance(accent) - luminance(c["base00"])) > 0.35 else c["base07"]
+        pairs = {"window": ("base00", "base05"), "view": ("base00", "base05"), "headerbar": ("base01", "base05"),
+                 "sidebar": ("base01", "base05"), "secondary-sidebar": ("base01", "base05"),
+                 "card": ("base01", "base05"), "popover": ("base01", "base05"), "dialog": ("base01", "base05")}
+        lines = []
+        for name, (bg, fg) in pairs.items():
+            lines += [f"--{name}-bg-color: {c[bg]};", f"--{name}-fg-color: {c[fg]};"]
+        lines += [f"--headerbar-backdrop-color: {c['base01']};", f"--sidebar-backdrop-color: {c['base01']};",
+                  f"--accent-bg-color: {accent};", f"--accent-fg-color: {on_accent};", f"--accent-color: {accent};"]
+        self.provider.load_from_string(":root { " + " ".join(lines) + " }")
+        Adw.StyleManager.get_default().set_color_scheme(
+            Adw.ColorScheme.FORCE_DARK if is_dark(p) else Adw.ColorScheme.FORCE_LIGHT)
+
+
+def main() -> None:
+    app = Adw.Application(application_id=APP_ID)
+    app.connect("activate", lambda a: (a.get_active_window() or Window(a)).present())
+    sys.exit(app.run([]))

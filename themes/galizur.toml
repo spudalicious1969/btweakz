@@ -1,0 +1,21 @@
+[meta]
+name = "Galizur"
+description = "Imported from Ghostty theme \"Galizur\""
+
+[colors]
+base00 = "#071317"
+base01 = "#1c292e"
+base02 = "#323f45"
+base03 = "#556677"
+base04 = "#92a1ae"
+base05 = "#ddeeff"
+base06 = "#ccddee"
+base07 = "#bbccdd"
+base08 = "#aa1122"
+base09 = "#bb5e22"
+base0A = "#ccaa22"
+base0B = "#33aa11"
+base0C = "#22bbdd"
+base0D = "#2255cc"
+base0E = "#7755aa"
+base0F = "#73401e"

@@ -1,0 +1,21 @@
+[meta]
+name = "Later This Evening"
+description = "Imported from Ghostty theme \"Later This Evening\""
+
+[colors]
+base00 = "#222222"
+base01 = "#2e2e2e"
+base02 = "#393939"
+base03 = "#515454"
+base04 = "#6d6d6d"
+base05 = "#959595"
+base06 = "#abacac"
+base07 = "#c1c2c2"
+base08 = "#d45a60"
+base09 = "#dc9674"
+base0A = "#e5d289"
+base0B = "#afba67"
+base0C = "#91bfb7"
+base0D = "#a0bad6"
+base0E = "#c092d6"
+base0F = "#926853"

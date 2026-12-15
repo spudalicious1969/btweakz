@@ -1,0 +1,59 @@
+"""Where themes live: the ones Btweakz ships, and the ones this person made.
+
+Shipped themes sit beside the code (`themes/`), which a .deb or .rpm puts in a system
+folder nobody can write to. So everything a person makes or changes goes to their own
+folder, and every reader sees both, theirs winning when two share a slug.
+
+Changing a shipped theme (its wallpaper, its tmux roles) copies it into the user's folder
+first and edits the copy: the shipped file stays as it came, and an update can't undo it.
+"""
+from __future__ import annotations
+
+import os
+import shutil
+from pathlib import Path
+
+SHIPPED_DIR = Path(__file__).resolve().parent.parent / "themes"
+USER_DIR = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share") / "btweakz" / "themes"
+
+
+def files() -> list[Path]:
+    """Every theme file, one per slug (the user's copy over a shipped one), by slug."""
+    found = {p.stem: p for p in SHIPPED_DIR.glob("*.toml")}
+    found.update({p.stem: p for p in USER_DIR.glob("*.toml")})
+    return [found[s] for s in sorted(found)]
+
+
+def find(slug: str) -> Path | None:
+    for d in (USER_DIR, SHIPPED_DIR):
+        p = d / f"{slug}.toml"
+        if p.is_file():
+            return p
+    return None
+
+
+def exists(slug: str) -> bool:
+    return find(slug) is not None
+
+
+def is_own(slug: str) -> bool:
+    """Made (or changed) by this person, so it's theirs to share."""
+    return (USER_DIR / f"{slug}.toml").is_file()
+
+
+def new_path(slug: str) -> Path:
+    """Where a newly made theme is written."""
+    USER_DIR.mkdir(parents=True, exist_ok=True)
+    return USER_DIR / f"{slug}.toml"
+
+
+def editable(slug: str) -> Path:
+    """The file to change for this theme: the user's own, copied from the shipped one if need be."""
+    own = USER_DIR / f"{slug}.toml"
+    if not own.is_file():
+        shipped = SHIPPED_DIR / f"{slug}.toml"
+        if not shipped.is_file():
+            raise FileNotFoundError(f"no theme '{slug}'")
+        USER_DIR.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(shipped, own)
+    return own

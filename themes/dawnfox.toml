@@ -1,0 +1,21 @@
+[meta]
+name = "Dawnfox"
+description = "Imported from Ghostty theme \"Dawnfox\""
+
+[colors]
+base00 = "#faf4ed"
+base01 = "#eae4e1"
+base02 = "#d9d4d6"
+base03 = "#5f5695"
+base04 = "#908ba2"
+base05 = "#575279"
+base06 = "#9e9eb6"
+base07 = "#e6ebf3"
+base08 = "#b4637a"
+base09 = "#cf8057"
+base0A = "#ea9d34"
+base0B = "#618774"
+base0C = "#56949f"
+base0D = "#286983"
+base0E = "#907aa9"
+base0F = "#e0ae93"

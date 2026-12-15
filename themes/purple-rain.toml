@@ -1,0 +1,21 @@
+[meta]
+name = "Purple Rain"
+description = "Imported from Ghostty theme \"Purple Rain\""
+
+[colors]
+base00 = "#21084a"
+base01 = "#37205b"
+base02 = "#4d396c"
+base03 = "#565656"
+base04 = "#b1a6ba"
+base05 = "#fffbf6"
+base06 = "#fffdfa"
+base07 = "#ffffff"
+base08 = "#ff260e"
+base09 = "#ff7507"
+base0A = "#ffc400"
+base0B = "#9be205"
+base0C = "#00deef"
+base0D = "#00a2fa"
+base0E = "#815bb5"
+base0F = "#a64922"

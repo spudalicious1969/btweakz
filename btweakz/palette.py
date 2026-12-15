@@ -1,0 +1,260 @@
+from __future__ import annotations
+
+import json
+import re
+import tomllib
+from dataclasses import dataclass, field
+from pathlib import Path
+
+BASE16_KEYS = ["base00", "base01", "base02", "base03",
+               "base04", "base05", "base06", "base07",
+               "base08", "base09", "base0A", "base0B",
+               "base0C", "base0D", "base0E", "base0F"]
+
+# Standard base16 → ANSI 0..15 mapping (terminal palette indices).
+ANSI_FROM_BASE16 = [
+    "base00",  # 0  black
+    "base08",  # 1  red
+    "base0B",  # 2  green
+    "base0A",  # 3  yellow
+    "base0D",  # 4  blue
+    "base0E",  # 5  magenta
+    "base0C",  # 6  cyan
+    "base05",  # 7  white
+    "base03",  # 8  bright black
+    "base08",  # 9  bright red
+    "base0B",  # 10 bright green
+    "base0A",  # 11 bright yellow
+    "base0D",  # 12 bright blue
+    "base0E",  # 13 bright magenta
+    "base0C",  # 14 bright cyan
+    "base07",  # 15 bright white
+]
+
+
+ACTIVE_FILE = Path.home() / ".config" / "btweakz" / "active"
+# The whole current palette, for any program that wants to follow the theme (a TUI,
+# a status bar, a script). Same TOML as themes/*.toml. Written by the `active` adapter.
+PALETTE_FILE = Path.home() / ".config" / "btweakz" / "palette.toml"
+# Optional, the user's own: an executable run after every apply. See hooks.py.
+POST_APPLY_FILE = Path.home() / ".config" / "btweakz" / "post-apply"
+IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".avif"}
+# A theme's picture can also simply sit here as <slug>.<ext>: for a theme whose `wallpaper`
+# path only exists on another computer, or one with no `wallpaper` line at all.
+WALLPAPERS_DIR = Path.home() / ".local" / "share" / "btweakz" / "wallpapers"
+# Pictures that ship with Btweakz for its starter themes, also as <slug>.<ext>. Looked at last.
+SHIPPED_WALLPAPERS_DIR = Path(__file__).resolve().parent.parent / "wallpapers"
+
+
+def write_wallpaper(path: Path, image: str | None) -> None:
+    """Set or clear `wallpaper` in a theme's [meta], editing only that line.
+
+    Textual on purpose: to_toml() rebuilds the file and would eat the comments
+    hand-tuned themes carry (see comfyglow.toml).
+    """
+    lines = path.read_text().splitlines()
+    start = lines.index("[meta]") + 1
+    end = next((i for i in range(start, len(lines)) if lines[i].startswith("[")), len(lines))
+    entry = f"wallpaper = {json.dumps(image, ensure_ascii=False)}" if image else None
+    for i in range(start, end):
+        if re.match(r"\s*wallpaper\s*=", lines[i]):
+            lines[i:i + 1] = [entry] if entry else []
+            break
+    else:
+        if entry:
+            keys = [i for i in range(start, end) if re.match(r"\s*[\w-]+\s*=", lines[i])]
+            lines.insert(keys[-1] + 1 if keys else start, entry)
+    path.write_text("\n".join(lines) + "\n")
+
+
+def write_overrides(path: Path, adapter: str, roles: dict) -> None:
+    """Replace one [overrides.<adapter>] table, or drop it if roles is empty.
+
+    Textual for the same reason as write_wallpaper, and scoped to one adapter so
+    a tmux reset can't take the hand-pinned papirus accents with it.
+    """
+    lines = path.read_text().rstrip("\n").splitlines()
+    header = f"[overrides.{adapter}]"
+    block = [header] + [f'{k} = "{roles[k]}"' for k in sorted(roles)] if roles else []
+    if header in lines:
+        start = lines.index(header)
+        end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("[")), len(lines))
+        if not block:
+            while start > 0 and not lines[start - 1].strip():
+                start -= 1
+            lines[start:end] = [""] if end < len(lines) else []
+        else:
+            lines[start:end] = block + ([""] if end < len(lines) else [])
+    elif block:
+        lines += [""] + block
+    path.write_text("\n".join(lines) + "\n")
+
+
+@dataclass
+class Palette:
+    name: str
+    slug: str
+    description: str = ""
+    colors: dict = field(default_factory=dict)
+    wallpaper: str | None = None  # a path, or a bare file name in wallpapers/; None = leave the desktop alone
+    # Per-adapter role overrides, e.g. {"tmux": {"session_pill": "base08"}}.
+    # Adapters consult these first; missing entries fall back to defaults.
+    overrides: dict = field(default_factory=dict)
+
+    @classmethod
+    def from_toml(cls, path: Path) -> "Palette":
+        with open(path, "rb") as f:
+            data = tomllib.load(f)
+        meta = data.get("meta", {})
+        raw = data.get("colors", {})
+        colors = {_canon_key(k): _normalize_hex(v) for k, v in raw.items()}
+        missing = [k for k in BASE16_KEYS if k not in colors]
+        if missing:
+            raise ValueError(
+                f"palette '{path.name}' missing slots: {', '.join(missing)}"
+            )
+        overrides_raw = data.get("overrides", {})
+        # Normalize to {adapter_name: {role: slot}} — slot strings only.
+        overrides: dict = {}
+        if isinstance(overrides_raw, dict):
+            for adapter_name, roles in overrides_raw.items():
+                if isinstance(roles, dict):
+                    overrides[adapter_name] = {
+                        str(k): str(v) for k, v in roles.items()
+                    }
+        return cls(
+            name=meta.get("name", path.stem),
+            slug=path.stem.lower(),
+            description=meta.get("description", ""),
+            colors={k: colors[k] for k in BASE16_KEYS},
+            wallpaper=meta.get("wallpaper"),
+            overrides=overrides,
+        )
+
+    def role_slot(self, adapter: str, role: str, default: str) -> str:
+        """Resolve a role for an adapter: override (if any) → default slot."""
+        slot = self.overrides.get(adapter, {}).get(role, default)
+        # Defensive: if override points to a slot we don't have, fall back.
+        return slot if slot in self.colors else default
+
+    def role_hex(self, adapter: str, role: str, default_slot: str) -> str:
+        return self.colors[self.role_slot(adapter, role, default_slot)]
+
+    def to_toml(self, path: Path) -> None:
+        """Write this palette to <path> in our standard TOML format."""
+        name_esc = self.name.replace('"', '\\"')
+        desc_esc = self.description.replace('"', '\\"')
+        lines = [
+            "[meta]",
+            f'name = "{name_esc}"',
+            f'description = "{desc_esc}"',
+        ]
+        if self.wallpaper:
+            lines.append(f"wallpaper = {json.dumps(self.wallpaper, ensure_ascii=False)}")
+        lines.extend(["", "[colors]"])
+        for k in BASE16_KEYS:
+            lines.append(f'{k} = "{self.colors[k]}"')
+        # Overrides: one [overrides.<adapter>] table per adapter that has any.
+        for adapter_name in sorted(self.overrides):
+            roles = self.overrides[adapter_name]
+            if not roles:
+                continue
+            lines.extend(["", f"[overrides.{adapter_name}]"])
+            for role in sorted(roles):
+                lines.append(f'{role} = "{roles[role]}"')
+        path.write_text("\n".join(lines) + "\n")
+
+    def wallpaper_path(self) -> Path | None:
+        """This theme's picture on this computer: its `wallpaper` path if that exists, else
+        WALLPAPERS_DIR/<slug>.<ext>, else the shipped wallpapers/<slug>.<ext>, else None (and
+        then apply leaves the desktop alone)."""
+        if self.wallpaper:
+            if "/" in self.wallpaper:   # a path on this computer
+                own = Path(self.wallpaper).expanduser()
+                if own.is_file():
+                    return own
+            else:                       # a bare file name: the user's pictures, then the shipped ones
+                for d in (WALLPAPERS_DIR, SHIPPED_WALLPAPERS_DIR):
+                    if (d / self.wallpaper).is_file():
+                        return d / self.wallpaper
+        for d in (WALLPAPERS_DIR, SHIPPED_WALLPAPERS_DIR):
+            if d.is_dir():
+                for f in sorted(d.glob(f"{self.slug}.*")):
+                    if f.suffix.lower() in IMAGE_EXTS:
+                        return f
+        return None
+
+    def hex(self, slot: str) -> str:
+        return self.colors[slot]
+
+    def rgb(self, slot: str) -> tuple[int, int, int]:
+        return hex_to_rgb(self.colors[slot])
+
+    def ansi(self) -> list[str]:
+        return [self.colors[k] for k in ANSI_FROM_BASE16]
+
+
+def _canon_key(k: str) -> str:
+    s = k.strip()
+    if len(s) == 6 and s[:4].lower() == "base":
+        return "base" + s[4:].upper()
+    return s
+
+
+def _normalize_hex(h) -> str:
+    if not isinstance(h, str):
+        raise ValueError(f"expected hex string, got {type(h).__name__}")
+    s = h.strip().lower()
+    if not s.startswith("#"):
+        s = "#" + s
+    if len(s) != 7:
+        raise ValueError(f"expected #rrggbb, got {h!r}")
+    int(s[1:], 16)
+    return s
+
+
+def hex_to_rgb(h: str) -> tuple[int, int, int]:
+    s = h.lstrip("#")
+    return (int(s[0:2], 16), int(s[2:4], 16), int(s[4:6], 16))
+
+
+def rgb_to_hex(r: int, g: int, b: int) -> str:
+    return f"#{r:02x}{g:02x}{b:02x}"
+
+
+# xterm 256-color palette built lazily.
+_XTERM = None
+
+
+def _xterm_palette() -> list[tuple[int, int, int]]:
+    global _XTERM
+    if _XTERM is not None:
+        return _XTERM
+    base = [
+        (0, 0, 0), (128, 0, 0), (0, 128, 0), (128, 128, 0),
+        (0, 0, 128), (128, 0, 128), (0, 128, 128), (192, 192, 192),
+        (128, 128, 128), (255, 0, 0), (0, 255, 0), (255, 255, 0),
+        (0, 0, 255), (255, 0, 255), (0, 255, 255), (255, 255, 255),
+    ]
+    levels = [0, 95, 135, 175, 215, 255]
+    for r in levels:
+        for g in levels:
+            for b in levels:
+                base.append((r, g, b))
+    for i in range(24):
+        v = 8 + i * 10
+        base.append((v, v, v))
+    _XTERM = base
+    return _XTERM
+
+
+def nearest_xterm256(hex_color: str) -> int:
+    r, g, b = hex_to_rgb(hex_color)
+    best = 0
+    best_d = 10**9
+    for i, (xr, xg, xb) in enumerate(_xterm_palette()):
+        d = (r - xr) ** 2 + (g - xg) ** 2 + (b - xb) ** 2
+        if d < best_d:
+            best_d = d
+            best = i
+    return best

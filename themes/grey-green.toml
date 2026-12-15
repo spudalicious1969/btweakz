@@ -1,0 +1,21 @@
+[meta]
+name = "Grey Green"
+description = "Imported from Ghostty theme \"Grey Green\""
+
+[colors]
+base00 = "#002a1a"
+base01 = "#1a3f31"
+base02 = "#335548"
+base03 = "#666666"
+base04 = "#a6b4af"
+base05 = "#ffffff"
+base06 = "#faf6f6"
+base07 = "#f5ecec"
+base08 = "#fe1414"
+base09 = "#f88a0a"
+base0A = "#f1ff01"
+base0B = "#74ff00"
+base0C = "#00ffbc"
+base0D = "#00deff"
+base0E = "#ff00f0"
+base0F = "#956410"

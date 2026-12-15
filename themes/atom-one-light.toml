@@ -1,0 +1,21 @@
+[meta]
+name = "Atom One Light"
+description = "Imported from Ghostty theme \"Atom One Light\""
+
+[colors]
+base00 = "#f9f9f9"
+base01 = "#e4e4e5"
+base02 = "#d0d0d1"
+base03 = "#000000"
+base04 = "#727478"
+base05 = "#2a2c33"
+base06 = "#949699"
+base07 = "#ffffff"
+base08 = "#de3e35"
+base09 = "#d87a58"
+base0A = "#d2b67c"
+base0B = "#3f953a"
+base0C = "#3f953a"
+base0D = "#2f5af3"
+base0E = "#950095"
+base0F = "#e5ad98"

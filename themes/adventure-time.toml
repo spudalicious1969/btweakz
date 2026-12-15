@@ -1,0 +1,21 @@
+[meta]
+name = "Adventure Time"
+description = "Imported from Ghostty theme \"Adventure Time\""
+
+[colors]
+base00 = "#1f1d45"
+base01 = "#353051"
+base02 = "#4a435e"
+base03 = "#4e7cbf"
+base04 = "#ac9995"
+base05 = "#f8dcc0"
+base06 = "#f7e8de"
+base07 = "#f6f5fb"
+base08 = "#bd0013"
+base09 = "#d23a18"
+base0A = "#e7741e"
+base0B = "#4ab118"
+base0C = "#70a598"
+base0D = "#0f4ac6"
+base0E = "#665993"
+base0F = "#8a2e2a"

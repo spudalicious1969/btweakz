@@ -1,0 +1,38 @@
+[meta]
+name = "Kanagawa"
+wallpaper = "kanagawa-pine.png"
+description = "dark by Tommaso Laurenzi (https://github.com/rebelot)"
+
+[colors]
+base00 = "#1f1f28"
+base01 = "#16161d"
+base02 = "#223249"
+base03 = "#54546d"
+base04 = "#727169"
+base05 = "#dcd7ba"
+base06 = "#c8c093"
+base07 = "#717c7c"
+base08 = "#c34043"
+base09 = "#ffa066"
+base0A = "#c0a36e"
+base0B = "#76946a"
+base0C = "#6a9589"
+base0D = "#7e9cd8"
+base0E = "#957fb8"
+base0F = "#d27e99"
+
+# ⚠ Pinned, not derived. The accent picker reads the palette's dominant colour
+# family, and Kanagawa's ground is a cool indigo — so it hue-matches to base0D
+# blue, exactly as everforest hue-matches to blue against Brent's green folders.
+# This scheme was chosen for red-on-cream-on-ink (the ...Little Broken Hearts
+# sleeve); base0A is the ochre in that set, and manila folders are the right
+# answer for a box full of collection apps. base08 is the bolder alternative.
+[overrides.papirus]
+accent = "base0A"
+
+# The dash reads base0D (base16's conventional UI primary) unless a scheme says
+# otherwise. Kanagawa's blue is genuinely its blue, but this scheme was picked
+# for red-on-cream-on-ink, and the old hand-written dash entry already chose
+# base08 by hand. Same override convention as [overrides.papirus] above.
+[overrides.dash]
+accent = "base08"

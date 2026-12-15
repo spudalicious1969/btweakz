@@ -1,0 +1,150 @@
+# Btweakz
+
+**One colour theme for your whole desktop.** Pick a theme and Btweakz paints it everywhere at
+once: GNOME's accent colour, the menus, the login screen, your folder icons, the wallpaper, and
+your terminal apps.
+
+![The Btweakz window: a gallery of themes, with Winter Fox selected and its wallpaper beside it](docs/screenshot.png)
+
+Nearly 700 themes come with it, and 19 of them bring their own wallpaper. You can also drop in
+a picture you love: Btweakz shows the themes that match it, or lets you build a new one by
+pointing at its colours.
+
+It runs on **Ubuntu** and **Fedora** with the **GNOME** desktop (tested on Ubuntu 26.04 and
+Fedora 45).
+
+---
+
+## Install
+
+Go to the [**Releases** page](https://github.com/spudalicious1969/btweakz/releases/latest) and
+download one file:
+
+- **Ubuntu:** `btweakz_<version>_all.deb`
+- **Fedora:** `btweakz-<version>-1.noarch.rpm`
+
+Then open your **Downloads** folder and double-click it. The Software app (App Center on Ubuntu)
+opens; click **Install**. It fetches everything else Btweakz needs by itself.
+
+If double-clicking doesn't offer to install it, use a terminal instead. In your Downloads
+folder:
+
+```bash
+sudo apt install ./btweakz_*_all.deb          # Ubuntu
+sudo dnf install ./btweakz-*.noarch.rpm       # Fedora
+```
+
+## First run
+
+1. Open **Btweakz** from your apps (press the Super key and type *btweakz*).
+2. Click a theme to see it on the right, with its wallpaper if it has one.
+3. Click **Apply** (or double-click the theme).
+
+**It may ask for your password, twice.** The login screen and the folder colours live in
+system folders, so GNOME asks for permission, once for each. Say no and everything else is
+still themed.
+
+Most things change straight away. A few need a nudge:
+
+- **The login screen** shows the theme the next time you log out or restart.
+- **Apps like Files and Settings** pick up the new accent when you reopen them.
+- **Ghostty** shows it when you reload its config (Ctrl+Shift+,) or open a new window; tmux
+  changes by itself, btop when you restart it.
+
+Changed your mind? Apply the theme you had before; that is the undo. For a safety net, open
+**Known good** in the window's top bar and choose **Save known good**: you can go back to exactly
+that setup later with **Restore known good**.
+
+## Make a theme from a picture
+
+Click **Match a picture…** and pick an image (or drag one onto the gallery).
+
+- The gallery narrows to the themes that carry its colours, best first, with how many of the
+  picture's colours each one has ("5 of 6 colours").
+- **Keep it dark** keeps the list to dark themes, for a light picture you'd like a dark desktop
+  from.
+- Applying one from here also sets that picture as its wallpaper.
+
+None quite right? **Build one from it…** opens the picture with dots on it, one for the
+background, one for the text and some for the accents. Drag the dots onto the colours you want
+and the preview repaints as you go. Click to add a dot, right-click one for its options, pinch
+or Ctrl+scroll to zoom in, and click any colour in the list to type in your own. **Save** adds
+your theme to the gallery.
+
+Themes you make are kept in `~/.local/share/btweakz/themes/`.
+
+## What it themes
+
+Btweakz themes whatever it finds and quietly skips the rest. Nothing needs setting up first,
+but each of these adds to the effect if you use it:
+
+| | |
+|---|---|
+| **GNOME** | the accent colour, the wallpaper, the login screen. The top bar's menus need the **User Themes** extension |
+| **GNOME extensions** | **Dash to Panel** and **Open Bar**, if you have them |
+| **Folder icons** | the **Papirus** icon theme with `papirus-folders` ([installing Papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme#installation)) |
+| **Terminals** | **Ghostty**; inside it **tmux**, **btop**, **yazi**, **weechat**, **aerc**, **fastfetch** |
+| **Editors** | **VS Code** (installs a theme for you), **MarkText** |
+| **Chrome / Chromium** | a theme in `~/.config/btweakz/chrome-theme/`: load it once (see below) |
+| **Websites** | a userscript, for sites that support it ([docs/websites.md](docs/websites.md)) |
+
+**Chrome, once:** open `chrome://extensions`, switch on **Developer mode**, click **Load
+unpacked** and choose the folder `~/.config/btweakz/chrome-theme`. After that each new theme
+replaces it; Chrome shows the change the next time it starts.
+
+## Something not working?
+
+Click the **?** button in the window's top bar. It shows a report of what Btweakz sees on your
+computer and what went wrong. Click **Copy** and send it to whoever helps you. Nothing is sent
+anywhere by itself.
+
+From a terminal it's `btweakz report`.
+
+## The command line and the terminal app
+
+Btweakz also has a command line and a full-screen terminal app:
+
+```bash
+btweakz                      # the terminal app: browse, preview and apply
+btweakz list                 # every theme
+btweakz apply winter-fox     # apply one
+btweakz match ~/Pictures/x.jpg
+btweakz --help               # everything else
+```
+
+## Updating
+
+Download the newer file from the Releases page and install it the same way; it replaces the
+old version. Your own themes and settings are kept.
+
+## Uninstalling
+
+```bash
+sudo apt remove btweakz      # Ubuntu
+sudo dnf remove btweakz      # Fedora
+```
+
+Your apps keep the last theme until you change it. A few things to put back by hand, if you
+want the stock look:
+
+- **Login screen (Ubuntu):**
+  `sudo update-alternatives --remove gdm-theme.gresource /usr/local/share/btweakz/gdm/btweakz-gdm.gresource`
+- **Login screen (Fedora):**
+  `sudo rm -r /etc/systemd/user/org.gnome.Shell@gdm.service.d/btweakz.conf /usr/local/share/btweakz`
+- **Folders:** `papirus-folders -D`
+- **Menus:** `dconf reset /org/gnome/shell/extensions/user-theme/name`
+
+## Credits
+
+- The wallpapers are other people's art; each theme's description names its source. The
+  online gallery will credit them properly.
+- Most themes come from the [Tinted Theming](https://github.com/tinted-theming/schemes)
+  community's base16 library.
+- Folder colours are made from the [Papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme)
+  icon theme.
+
+Want to change Btweakz itself? See [docs/DEVELOPING.md](docs/DEVELOPING.md).
+
+## License
+
+MIT. See [LICENSE](LICENSE).

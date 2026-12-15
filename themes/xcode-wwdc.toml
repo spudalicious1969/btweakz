@@ -1,0 +1,21 @@
+[meta]
+name = "Xcode WWDC"
+description = "Imported from Ghostty theme \"Xcode WWDC\""
+
+[colors]
+base00 = "#292c36"
+base01 = "#3c3f48"
+base02 = "#4f525a"
+base03 = "#7f869e"
+base04 = "#a4a6ac"
+base05 = "#e7e8eb"
+base06 = "#e7e8eb"
+base07 = "#e7e8eb"
+base08 = "#bb383a"
+base09 = "#c6634c"
+base0A = "#d28e5d"
+base0B = "#94c66e"
+base0C = "#00aba4"
+base0D = "#8884c5"
+base0E = "#b73999"
+base0F = "#874d43"

@@ -1,0 +1,57 @@
+[meta]
+name = "Winter Fox"
+wallpaper = "winter-fox.png"
+description = "dark, from Dorvan Davoudi's 'All That Belongs to the Past' (Smashing Magazine, Jan 2016) — built 2026-11-24"
+
+# Every colour is a pixel off the wallpaper, sampled as the median of a flat patch.
+# Only base02–04 are derived, as an Oklab blend from the spruce ground to the snow
+# cream (t = .12 / .38 / .62), same as zero7, dc and dear-moon.
+#
+# The Smashing logo and dorvandavoudi.com were painted out of the bottom-right first
+# (OpenCV fill, paper grain re-laid from a clean patch, footprint shadows kept).
+# Art by Dorvan Davoudi.
+#
+# ⚠ The picture is old paper — its darkest colour is only mid-dark. Two real grounds
+# were rendered side by side 2026-11-24: A, the deepest shadow on the snowbank
+# (this one), and B, the near-black brown at the fox's ear tips (#361a05, which
+# lifts every accent ~1.5x but turns the theme to chocolate). Brent and I both
+# picked A: it's the picture's winter. He finds it very readable.
+#
+# Mostly paper, so slots double up:
+#   - base0A (yellow) is the paper's golden stain.
+#   - base0C / base0D (cyan / blue) are the path grey and the birch grey — there
+#     is no blue in the picture.
+#   - base0E (magenta) is the walker's tan coat; base0F his brown trousers.
+# The fox's orange is the accent and works best as a FILL (pills, selections);
+# as small text it's 3.1:1. The red scarf carries errors at 2.0:1 — kept true.
+#
+# Contrast on the ground: cream 7.9, gold 6.7, path 6.2, birch 3.9, fox 3.1,
+# coat 3.1, sage 2.8, trousers 2.4, scarf 2.0, comments (base03) 2.4.
+[colors]
+base00 = "#343f38"  # the deepest shadow on the snowbank
+base01 = "#4a6155"  # the teal of the banks
+base02 = "#475047"
+base03 = "#727668"
+base04 = "#9d9b88"
+base05 = "#e5dabe"  # the snow
+base06 = "#ede6cc"  # the brightest snow
+base07 = "#ede6cc"
+base08 = "#ae473a"  # the walker's scarf
+base09 = "#d66a15"  # the fox
+base0A = "#dac8a5"  # the paper's golden stain
+base0B = "#768570"  # the sage of the far banks
+base0C = "#c7c3af"  # the trodden path
+base0D = "#a59a81"  # the birch trunks
+base0E = "#ab7e58"  # the walker's coat
+base0F = "#8a7056"  # the walker's trousers
+
+# The fox is the accent everywhere. Left alone, the pickers would take base0D
+# (birch grey, legible at 3.9) and the bar would go grey.
+[overrides.tmux]
+hostname_pill = "base09"
+
+[overrides.openbar]
+accent = "base09"
+
+[overrides.dash]
+accent = "base09"

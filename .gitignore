@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# uv lockfile is optional to commit; keep it for reproducibility
+# uv.lock
+dist/
+
+# Notes kept on your own computer (Claude Code reads it beside CLAUDE.md)
+CLAUDE.local.md

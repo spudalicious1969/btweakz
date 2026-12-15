@@ -1,0 +1,21 @@
+[meta]
+name = "Builtin Solarized Dark"
+description = "Imported from Ghostty theme \"Builtin Solarized Dark\""
+
+[colors]
+base00 = "#002b36"
+base01 = "#0d3640"
+base02 = "#1a4049"
+base03 = "#335e69"
+base04 = "#556f74"
+base05 = "#839496"
+base06 = "#c0c5bc"
+base07 = "#fdf6e3"
+base08 = "#dc322f"
+base09 = "#c85e18"
+base0A = "#b58900"
+base0B = "#859900"
+base0C = "#2aa198"
+base0D = "#268bd2"
+base0E = "#d33682"
+base0F = "#784a24"

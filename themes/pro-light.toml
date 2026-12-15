@@ -1,0 +1,21 @@
+[meta]
+name = "Pro Light"
+description = "Imported from Ghostty theme \"Pro Light\""
+
+[colors]
+base00 = "#ffffff"
+base01 = "#e8e8e8"
+base02 = "#d1d1d1"
+base03 = "#9f9f9f"
+base04 = "#6a6a6a"
+base05 = "#191919"
+base06 = "#868686"
+base07 = "#f2f2f2"
+base08 = "#e5492b"
+base09 = "#d68636"
+base0A = "#c6c440"
+base0B = "#50d148"
+base0C = "#4ed2de"
+base0D = "#3b75ff"
+base0E = "#ed66e8"
+base0F = "#e6b686"

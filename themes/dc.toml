@@ -1,0 +1,47 @@
+[meta]
+name = "DC"
+wallpaper = "dc.png"
+description = "dark, from a stylised OpenStreetMap wallpaper of Washington DC (the Mall, the Tidal Basin, the Potomac) — built 2026-11-07"
+
+# Every colour is a pixel off the map, sampled as the median of a flat patch —
+# no hand-picked or synthesised hex. Only base02–04 are derived, as an Oklab blend
+# from the charcoal ground to the cream (t = .12 / .38 / .62), same as zero7.
+#
+# The map is flat-colour: charcoal roads, brown and orange building blocks, a
+# minty cream ground, sage parkland, one teal island, the pale-blue river, a near-
+# white frame. That's four hues for base16's eight accent slots, so they double up:
+# every warm slot is the orange (the map has exactly one warm colour), and the
+# river carries both blue and magenta. Red-vs-yellow distinctions are lost on
+# purpose — "exact match" was the brief.
+#
+# The brown measures 1.0:1 on the charcoal, so it can't be text; on the map it's a
+# SURFACE (the dark blocks), so it's base01 — panels, status lines.
+#
+# Tried and reverted 2026-11-07: the brown as the ground (charcoal as panels,
+# base02–04 re-blended from brown). Brent looked at it and came back to the
+# charcoal. Contrast barely differs either way; it's a look call, already made.
+#
+# Contrast on the ground: cream 10.3, river 8.0, sage 4.8, teal 4.8, orange 4.2,
+# comments (base03) 2.7.
+#
+# Named "dc" by Brent.
+[colors]
+base00 = "#343a39"  # charcoal — the roads
+base01 = "#433836"  # brown — the dark building blocks
+base02 = "#474e4a"
+base03 = "#727c72"
+base04 = "#9daa98"
+base05 = "#e5f7d9"  # the minty cream ground
+base06 = "#e5f7d9"
+base07 = "#f3f4f3"  # the near-white frame
+base08 = "#eb7f41"  # orange — the building blocks (no red on the map)
+base09 = "#eb7f41"  # orange
+base0A = "#eb7f41"  # orange (no yellow on the map)
+base0B = "#7db392"  # sage — the parkland
+base0C = "#53b997"  # teal — the island off the Potomac
+base0D = "#b7dcec"  # the river
+base0E = "#b7dcec"  # the river again (no magenta on the map)
+base0F = "#eb7f41"  # orange (brown can't be read on the ground; it's base01)
+
+[overrides.tmux]
+hostname_pill = "base0D"

@@ -1,0 +1,21 @@
+[meta]
+name = "Thayer Bright"
+description = "Imported from Ghostty theme \"Thayer Bright\""
+
+[colors]
+base00 = "#1b1d1e"
+base01 = "#313334"
+base02 = "#47494a"
+base03 = "#505354"
+base04 = "#ababac"
+base05 = "#f8f8f8"
+base06 = "#f8f8f5"
+base07 = "#f8f8f2"
+base08 = "#f92672"
+base09 = "#f6924a"
+base0A = "#f4fd22"
+base0B = "#4df840"
+base0C = "#38c8b5"
+base0D = "#2757d6"
+base0E = "#8c54fe"
+base0F = "#9e6338"

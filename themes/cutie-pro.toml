@@ -1,0 +1,21 @@
+[meta]
+name = "Cutie Pro"
+description = "Imported from Ghostty theme \"Cutie Pro\""
+
+[colors]
+base00 = "#181818"
+base01 = "#2b2a2a"
+base02 = "#3e3d3b"
+base03 = "#88847f"
+base04 = "#93908b"
+base05 = "#d5d0c9"
+base06 = "#eae8e4"
+base07 = "#ffffff"
+base08 = "#f56e7f"
+base09 = "#f57a74"
+base0A = "#f58669"
+base0B = "#bec975"
+base0C = "#37cb8a"
+base0D = "#42d9c5"
+base0E = "#d286b7"
+base0F = "#9d534f"

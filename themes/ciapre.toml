@@ -1,0 +1,21 @@
+[meta]
+name = "Ciapre"
+description = "Imported from Ghostty theme \"Ciapre\""
+
+[colors]
+base00 = "#191c27"
+base01 = "#282a2f"
+base02 = "#373738"
+base03 = "#555555"
+base04 = "#7a745d"
+base05 = "#aea47a"
+base06 = "#d1ccb7"
+base07 = "#f4f4f4"
+base08 = "#8e0d16"
+base09 = "#ad4c2a"
+base0A = "#cc8b3f"
+base0B = "#48513b"
+base0C = "#5c4f4b"
+base0D = "#576d8c"
+base0E = "#724d7c"
+base0F = "#723929"

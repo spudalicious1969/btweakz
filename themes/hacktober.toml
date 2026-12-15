@@ -1,0 +1,21 @@
+[meta]
+name = "Hacktober"
+description = "Imported from Ghostty theme \"Hacktober\""
+
+[colors]
+base00 = "#141414"
+base01 = "#262626"
+base02 = "#383838"
+base03 = "#464444"
+base04 = "#8a8a8a"
+base05 = "#c9c9c9"
+base06 = "#e4e4e4"
+base07 = "#ffffff"
+base08 = "#b34538"
+base09 = "#c26740"
+base0A = "#d08949"
+base0B = "#587744"
+base0C = "#ac9166"
+base0D = "#206ec5"
+base0E = "#864651"
+base0F = "#7c462e"

@@ -1,0 +1,21 @@
+[meta]
+name = "Terminal Basic"
+description = "Imported from Ghostty theme \"Terminal Basic\""
+
+[colors]
+base00 = "#ffffff"
+base01 = "#e6e6e6"
+base02 = "#cccccc"
+base03 = "#666666"
+base04 = "#595959"
+base05 = "#000000"
+base06 = "#727272"
+base07 = "#e5e5e5"
+base08 = "#990000"
+base09 = "#994c00"
+base0A = "#999900"
+base0B = "#00a600"
+base0C = "#00a6b2"
+base0D = "#0000b2"
+base0E = "#b200b2"
+base0F = "#c29466"

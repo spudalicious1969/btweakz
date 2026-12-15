@@ -1,0 +1,21 @@
+[meta]
+name = "TokyoNight Moon"
+description = "Imported from Ghostty theme \"TokyoNight Moon\""
+
+[colors]
+base00 = "#222436"
+base01 = "#333649"
+base02 = "#43475c"
+base03 = "#444a73"
+base04 = "#8e96b2"
+base05 = "#c8d3f5"
+base06 = "#c8d3f5"
+base07 = "#c8d3f5"
+base08 = "#ff757f"
+base09 = "#ff9e7b"
+base0A = "#ffc777"
+base0B = "#c3e88d"
+base0C = "#86e1fc"
+base0D = "#82aaff"
+base0E = "#c099ff"
+base0F = "#a76d5f"

@@ -1,0 +1,21 @@
+[meta]
+name = "Cyberpunk Scarlet Protocol"
+description = "Imported from Ghostty theme \"Cyberpunk Scarlet Protocol\""
+
+[colors]
+base00 = "#101116"
+base01 = "#25121c"
+base02 = "#3a1322"
+base03 = "#686868"
+base04 = "#9a163c"
+base05 = "#e41951"
+base06 = "#f28ca8"
+base07 = "#ffffff"
+base08 = "#ff0051"
+base09 = "#fc7c4b"
+base0A = "#faf945"
+base0B = "#01dc84"
+base0C = "#00c5c7"
+base0D = "#0271b6"
+base0E = "#c930c7"
+base0F = "#9e5136"

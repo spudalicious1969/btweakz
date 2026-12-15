@@ -1,0 +1,21 @@
+[meta]
+name = "Oxocarbon"
+description = "Imported from Ghostty theme \"Oxocarbon\""
+
+[colors]
+base00 = "#161616"
+base01 = "#2c2c2d"
+base02 = "#424243"
+base03 = "#585858"
+base04 = "#a5a6a9"
+base05 = "#f2f4f8"
+base06 = "#f2f4f8"
+base07 = "#f2f4f8"
+base08 = "#00dfdb"
+base09 = "#8090b9"
+base0A = "#ff4297"
+base0B = "#00b4ff"
+base0C = "#ff74b8"
+base0D = "#00c15a"
+base0E = "#c693ff"
+base0F = "#565f78"

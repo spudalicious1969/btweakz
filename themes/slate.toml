@@ -1,0 +1,21 @@
+[meta]
+name = "Slate"
+description = "Imported from Ghostty theme \"Slate\""
+
+[colors]
+base00 = "#222222"
+base01 = "#243034"
+base02 = "#263f45"
+base03 = "#ffffff"
+base04 = "#2e7f94"
+base05 = "#35b1d2"
+base06 = "#8ac8d9"
+base07 = "#e0e0e0"
+base08 = "#e2a8bf"
+base09 = "#d3b8c0"
+base0A = "#c4c9c0"
+base0B = "#81d778"
+base0C = "#15ab9c"
+base0D = "#325856"
+base0E = "#a481d3"
+base0F = "#8c7c81"

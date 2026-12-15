@@ -1,0 +1,22 @@
+# Nexterm terminal-colorscheme library — curation manifest.
+# One btweakz theme slug per line. Blank lines and #-comments ignored.
+# Edit this list (or use `btweakz export-nexterm --add/--remove`), then
+# run `btweakz export-nexterm` and hard-refresh Nexterm. No rebuild needed.
+#
+# `btweakz list` shows every available slug (~689). Keep this list SHORT —
+# Nexterm's picker renders one live-preview card per theme, so `--all` gives
+# you a wall of several hundred cards and a useless picker.
+
+gruvbox-dark-hard
+gruvbox-material-dark-hard
+tokyonight
+nord
+everforest-dark-hard
+catppuccin-mocha
+kanagawa-wave
+rose-pine-moon
+dracula
+onedark
+solarized-dark
+ayu-mirage
+nightfox

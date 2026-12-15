@@ -1,0 +1,21 @@
+[meta]
+name = "Mellifluous"
+description = "Imported from Ghostty theme \"Mellifluous\""
+
+[colors]
+base00 = "#1a1a1a"
+base01 = "#2d2d2d"
+base02 = "#404040"
+base03 = "#5b5b5b"
+base04 = "#979797"
+base05 = "#dadada"
+base06 = "#ececec"
+base07 = "#ffffff"
+base08 = "#d29393"
+base09 = "#ce9e8e"
+base0A = "#cbaa89"
+base0B = "#b3b393"
+base0C = "#c0af8c"
+base0D = "#a8a1be"
+base0E = "#b39fb0"
+base0F = "#866960"

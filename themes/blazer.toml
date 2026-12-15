@@ -1,0 +1,21 @@
+[meta]
+name = "Blazer"
+description = "Imported from Ghostty theme \"Blazer\""
+
+[colors]
+base00 = "#0d1926"
+base01 = "#212e3a"
+base02 = "#36424f"
+base03 = "#4c4c4c"
+base04 = "#929eab"
+base05 = "#d9e6f2"
+base06 = "#ecf2f8"
+base07 = "#ffffff"
+base08 = "#b87a7a"
+base09 = "#b8997a"
+base0A = "#b8b87a"
+base0B = "#7ab87a"
+base0C = "#7ab8b8"
+base0D = "#7a7ab8"
+base0E = "#b87ab8"
+base0F = "#746658"

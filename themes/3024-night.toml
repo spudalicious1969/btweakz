@@ -1,0 +1,21 @@
+[meta]
+name = "3024 Night"
+description = "Imported from Ghostty theme \"3024 Night\""
+
+[colors]
+base00 = "#090300"
+base01 = "#191310"
+base02 = "#282320"
+base03 = "#5c5855"
+base04 = "#6e6a69"
+base05 = "#a5a2a2"
+base06 = "#cecccc"
+base07 = "#f7f7f7"
+base08 = "#db2d20"
+base09 = "#ec8d11"
+base0A = "#fded02"
+base0B = "#01a252"
+base0C = "#b5e4f4"
+base0D = "#01a0e4"
+base0E = "#a16a94"
+base0F = "#91560a"

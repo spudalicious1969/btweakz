@@ -1,0 +1,21 @@
+[meta]
+name = "iTerm2 Tango Dark"
+description = "Imported from Ghostty theme \"iTerm2 Tango Dark\""
+
+[colors]
+base00 = "#000000"
+base01 = "#1a1a1a"
+base02 = "#333333"
+base03 = "#686a66"
+base04 = "#a6a6a6"
+base05 = "#ffffff"
+base06 = "#f8f8f8"
+base07 = "#f1f1f0"
+base08 = "#d81e00"
+base09 = "#d46600"
+base0A = "#cfae00"
+base0B = "#5ea702"
+base0C = "#00a7aa"
+base0D = "#427ab3"
+base0E = "#89658e"
+base0F = "#7f3d00"

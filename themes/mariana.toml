@@ -1,0 +1,21 @@
+[meta]
+name = "Mariana"
+description = "Imported from Ghostty theme \"Mariana\""
+
+[colors]
+base00 = "#343d46"
+base01 = "#444d56"
+base02 = "#555d67"
+base03 = "#666666"
+base04 = "#9fa6b0"
+base05 = "#d8dee9"
+base06 = "#eceef4"
+base07 = "#ffffff"
+base08 = "#ec5f66"
+base09 = "#f2865f"
+base0A = "#f9ae58"
+base0B = "#99c794"
+base0C = "#5fb4b4"
+base0D = "#6699cc"
+base0E = "#c695c6"
+base0F = "#a66955"

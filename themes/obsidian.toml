@@ -1,0 +1,21 @@
+[meta]
+name = "Obsidian"
+description = "Imported from Ghostty theme \"Obsidian\""
+
+[colors]
+base00 = "#283033"
+base01 = "#384042"
+base02 = "#494f52"
+base03 = "#555555"
+base04 = "#939697"
+base05 = "#cdcdcd"
+base06 = "#e6e6e6"
+base07 = "#ffffff"
+base08 = "#b30d0e"
+base09 = "#d86d18"
+base0A = "#fecd22"
+base0B = "#00bb00"
+base0C = "#00bbbb"
+base0D = "#3a9bdb"
+base0E = "#bb00bb"
+base0F = "#925523"

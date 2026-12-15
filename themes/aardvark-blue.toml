@@ -1,0 +1,21 @@
+[meta]
+name = "Aardvark Blue"
+description = "Imported from Ghostty theme \"Aardvark Blue\""
+
+[colors]
+base00 = "#102040"
+base01 = "#243350"
+base02 = "#39465f"
+base03 = "#525252"
+base04 = "#959ba6"
+base05 = "#dddddd"
+base06 = "#eaeaea"
+base07 = "#f7f7f7"
+base08 = "#aa342e"
+base09 = "#c27717"
+base0A = "#dbba00"
+base0B = "#4b8c0f"
+base0C = "#008eb0"
+base0D = "#1370d3"
+base0E = "#c43ac3"
+base0F = "#7b5427"

@@ -1,0 +1,21 @@
+[meta]
+name = "Forest Blue"
+description = "Imported from Ghostty theme \"Forest Blue\""
+
+[colors]
+base00 = "#051519"
+base01 = "#1b282b"
+base02 = "#313c3d"
+base03 = "#4a4a4a"
+base04 = "#95948e"
+base05 = "#e2d8cd"
+base06 = "#e2d8cd"
+base07 = "#e2d8cd"
+base08 = "#f8818e"
+base09 = "#898878"
+base0A = "#1a8e63"
+base0B = "#92d3a2"
+base0C = "#31658c"
+base0D = "#8ed0ce"
+base0E = "#5e468c"
+base0F = "#545a52"

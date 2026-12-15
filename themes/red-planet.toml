@@ -1,0 +1,21 @@
+[meta]
+name = "Red Planet"
+description = "Imported from Ghostty theme \"Red Planet\""
+
+[colors]
+base00 = "#222222"
+base01 = "#32312d"
+base02 = "#424038"
+base03 = "#676767"
+base04 = "#8a836a"
+base05 = "#c2b790"
+base06 = "#ccbba4"
+base07 = "#d6bfb8"
+base08 = "#8c3432"
+base09 = "#ba7a4e"
+base0A = "#e8bf6a"
+base0B = "#728271"
+base0C = "#5b8390"
+base0D = "#69819e"
+base0E = "#896492"
+base0F = "#7d573c"

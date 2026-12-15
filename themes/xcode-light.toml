@@ -1,0 +1,21 @@
+[meta]
+name = "Xcode Light"
+description = "Imported from Ghostty theme \"Xcode Light\""
+
+[colors]
+base00 = "#ffffff"
+base01 = "#e9e9e9"
+base02 = "#d4d4d4"
+base03 = "#8a99a6"
+base04 = "#727272"
+base05 = "#262626"
+base06 = "#262626"
+base07 = "#262626"
+base08 = "#d12f1b"
+base09 = "#a43c22"
+base0A = "#78492a"
+base0B = "#3e8087"
+base0C = "#804fb8"
+base0D = "#0f68a0"
+base0E = "#ad3da4"
+base0F = "#c88a7a"

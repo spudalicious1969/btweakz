@@ -1,0 +1,21 @@
+[meta]
+name = "Dark Modern"
+description = "Imported from Ghostty theme \"Dark Modern\""
+
+[colors]
+base00 = "#1f1f1f"
+base01 = "#303030"
+base02 = "#424242"
+base03 = "#5d5d5d"
+base04 = "#8f8f8f"
+base05 = "#cccccc"
+base06 = "#d8d8d8"
+base07 = "#e5e5e5"
+base08 = "#f74949"
+base09 = "#ca5a26"
+base0A = "#9e6a03"
+base0B = "#2ea043"
+base0C = "#1db4d6"
+base0D = "#0078d4"
+base0E = "#d01273"
+base0F = "#864223"

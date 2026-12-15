@@ -1,0 +1,21 @@
+[meta]
+name = "Material Design Colors"
+description = "Imported from Ghostty theme \"Material Design Colors\""
+
+[colors]
+base00 = "#1d262a"
+base01 = "#313a3e"
+base02 = "#454d51"
+base03 = "#a1b0b8"
+base04 = "#a0a6a9"
+base05 = "#e7ebed"
+base06 = "#f3f5f6"
+base07 = "#ffffff"
+base08 = "#fc3841"
+base09 = "#fd843a"
+base0A = "#fed032"
+base0B = "#5cf19e"
+base0C = "#59ffd1"
+base0D = "#37b6ff"
+base0E = "#fc226e"
+base0F = "#a35e34"

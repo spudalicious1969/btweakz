@@ -1,0 +1,21 @@
+[meta]
+name = "Nightfox"
+description = "Imported from Ghostty theme \"Nightfox\""
+
+[colors]
+base00 = "#192330"
+base01 = "#2b3440"
+base02 = "#3d4550"
+base03 = "#575860"
+base04 = "#8e9297"
+base05 = "#cdcecf"
+base06 = "#d8d9da"
+base07 = "#e4e4e5"
+base08 = "#c94f6d"
+base09 = "#d28870"
+base0A = "#dbc074"
+base0B = "#81b29a"
+base0C = "#63cdcf"
+base0D = "#719cd6"
+base0E = "#9d79d6"
+base0F = "#886056"

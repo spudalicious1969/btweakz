@@ -1,0 +1,21 @@
+[meta]
+name = "Ultra Violent"
+description = "Imported from Ghostty theme \"Ultra Violent\""
+
+[colors]
+base00 = "#1a1a1a"
+base01 = "#2b2b2b"
+base02 = "#3b3b3b"
+base03 = "#636667"
+base04 = "#878787"
+base05 = "#c1c1c1"
+base06 = "#dddddb"
+base07 = "#f9f9f5"
+base08 = "#ff0090"
+base09 = "#ff7c5c"
+base0A = "#fff727"
+base0B = "#b6ff00"
+base0C = "#0effbb"
+base0D = "#47e0fb"
+base0E = "#d731ff"
+base0F = "#a35542"

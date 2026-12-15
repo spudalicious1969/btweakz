@@ -1,0 +1,21 @@
+[meta]
+name = "Wez"
+description = "Imported from Ghostty theme \"Wez\""
+
+[colors]
+base00 = "#000000"
+base01 = "#121212"
+base02 = "#242424"
+base03 = "#555555"
+base04 = "#747474"
+base05 = "#b3b3b3"
+base06 = "#d9d9d9"
+base07 = "#ffffff"
+base08 = "#cc5555"
+base09 = "#cc9155"
+base0A = "#cdcd55"
+base0B = "#55cc55"
+base0C = "#7acaca"
+base0D = "#5555cc"
+base0E = "#cc55cc"
+base0F = "#7a5733"

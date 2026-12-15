@@ -1,0 +1,21 @@
+[meta]
+name = "Floraverse"
+description = "Imported from Ghostty theme \"Floraverse\""
+
+[colors]
+base00 = "#0e0d15"
+base01 = "#222125"
+base02 = "#373436"
+base03 = "#4c3866"
+base04 = "#938c80"
+base05 = "#dbd1b9"
+base06 = "#ede3ca"
+base07 = "#fff5db"
+base08 = "#7e1a46"
+base09 = "#a64831"
+base0A = "#cd751c"
+base0B = "#5d731a"
+base0C = "#42a38c"
+base0D = "#1d6da1"
+base0E = "#b7077e"
+base0F = "#693026"

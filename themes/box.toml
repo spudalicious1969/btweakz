@@ -1,0 +1,21 @@
+[meta]
+name = "Box"
+description = "Imported from Ghostty theme \"Box\""
+
+[colors]
+base00 = "#141d2b"
+base01 = "#223227"
+base02 = "#304722"
+base03 = "#767676"
+base04 = "#6ea60f"
+base05 = "#9fef00"
+base06 = "#cff780"
+base07 = "#ffffff"
+base08 = "#cc0403"
+base09 = "#cd6802"
+base0A = "#cecb00"
+base0B = "#19cb00"
+base0C = "#0dcdcd"
+base0D = "#0d73cc"
+base0E = "#cb1ed1"
+base0F = "#834a12"

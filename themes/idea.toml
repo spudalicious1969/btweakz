@@ -1,0 +1,21 @@
+[meta]
+name = "Idea"
+description = "Imported from Ghostty theme \"Idea\""
+
+[colors]
+base00 = "#202020"
+base01 = "#2e2e2e"
+base02 = "#3c3c3c"
+base03 = "#ffffff"
+base04 = "#7c7c7c"
+base05 = "#adadad"
+base06 = "#626262"
+base07 = "#181818"
+base08 = "#fc5256"
+base09 = "#e4834d"
+base0A = "#ccb444"
+base0B = "#98b61c"
+base0C = "#248887"
+base0D = "#437ee7"
+base0E = "#9d74b0"
+base0F = "#965b3b"

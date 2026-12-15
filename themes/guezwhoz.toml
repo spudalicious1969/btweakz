@@ -1,0 +1,21 @@
+[meta]
+name = "Guezwhoz"
+description = "Imported from Ghostty theme \"Guezwhoz\""
+
+[colors]
+base00 = "#1d1d1d"
+base01 = "#303030"
+base02 = "#434343"
+base03 = "#808080"
+base04 = "#979797"
+base05 = "#d9d9d9"
+base06 = "#e3e3e3"
+base07 = "#ededed"
+base08 = "#e85181"
+base09 = "#d0907a"
+base0A = "#b7d074"
+base0B = "#7ad694"
+base0C = "#58d6ce"
+base0D = "#5aa0d6"
+base0E = "#9a90e0"
+base0F = "#886255"

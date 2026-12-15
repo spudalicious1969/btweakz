@@ -1,0 +1,21 @@
+[meta]
+name = "Elegant"
+description = "Imported from Ghostty theme \"Elegant\""
+
+[colors]
+base00 = "#292b31"
+base01 = "#3a3c42"
+base02 = "#4a4c52"
+base03 = "#575656"
+base04 = "#94989c"
+base05 = "#ced2d6"
+base06 = "#e6e8ea"
+base07 = "#ffffff"
+base08 = "#ff0257"
+base09 = "#ff6671"
+base0A = "#ffcb8b"
+base0B = "#85cc95"
+base0C = "#78ccf0"
+base0D = "#8dabe1"
+base0E = "#c792eb"
+base0F = "#a94e57"

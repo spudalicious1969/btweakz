@@ -1,0 +1,21 @@
+[meta]
+name = "Neon"
+description = "Imported from Ghostty theme \"Neon\""
+
+[colors]
+base00 = "#14161a"
+base01 = "#122d31"
+base02 = "#104547"
+base03 = "#686868"
+base04 = "#07adad"
+base05 = "#00fffc"
+base06 = "#80fffe"
+base07 = "#ffffff"
+base08 = "#ff3045"
+base09 = "#ff9662"
+base0A = "#fffc7e"
+base0B = "#5ffa74"
+base0C = "#00fffc"
+base0D = "#0f15d8"
+base0E = "#f924e7"
+base0F = "#a16345"

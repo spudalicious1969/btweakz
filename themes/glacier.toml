@@ -1,0 +1,21 @@
+[meta]
+name = "Glacier"
+description = "Imported from Ghostty theme \"Glacier\""
+
+[colors]
+base00 = "#0c1115"
+base01 = "#24292c"
+base02 = "#3d4144"
+base03 = "#404a55"
+base04 = "#aaacad"
+base05 = "#ffffff"
+base06 = "#ffffff"
+base07 = "#ffffff"
+base08 = "#bd0f2f"
+base09 = "#dc5232"
+base0A = "#fb9435"
+base0B = "#35a770"
+base0C = "#778397"
+base0D = "#1f5872"
+base0E = "#bd2523"
+base0F = "#893826"

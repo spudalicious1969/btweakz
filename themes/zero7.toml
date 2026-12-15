@@ -1,0 +1,44 @@
+[meta]
+name = "Zero7"
+wallpaper = "zero7.jpg"
+description = "dark, from a scan of the printed booklet of Zero 7's When It Falls (2-disc special edition, purple cover) — built 2026-10-22"
+
+# Every colour is a pixel off the cover, sampled as the median of a flat patch —
+# no hand-picked or synthesised hex. Only base02–04 are derived, as an Oklab blend
+# from the purple ground to the cream (t = .12 / .38 / .62).
+#
+# ⚠ The source is the PRINT, not the digital master. Pressmark's cover (the one
+# Headliner shows) is a 600x593 Discogs scan of a real booklet (master 46490). A
+# first version sampled the rip's cover.jpg instead; Brent saw both side by side
+# in Nexterm and preferred the paper, and the bright one was deleted. On paper the
+# GROUND and CREAM go muted (#3f3256 vs the master's #371c50, a warm #f6eee0 vs
+# near-white) while the drips stay vivid or get punchier.
+#
+# The cover's hues don't fit base16's eight slots one-for-one: it has no cyan and
+# three golds. Amber #ee9b32 is DROPPED (0.044 Oklab from the gold) and the PINK
+# sits in the cyan slot, which was my call and his to change.
+#
+# Named "zero7" by Brent (short and memorable), over my pitch for the album
+# name. If another Zero 7 sleeve ever gets a scheme, the two will need sorting.
+# base01 is the darkest thing on the scan, the shadow behind the head, which print
+# has nearly lost (ΔL -0.028 from the ground).
+#
+# ⚠ The lighter ground costs contrast: red 2.6:1, magenta 2.3:1, green 2.9:1,
+# comments (base03) 2.7:1. Kept true to the print rather than lifted.
+[colors]
+base00 = "#3f3256"  # the purple ground, on paper
+base01 = "#3b294e"  # the shadow behind the head
+base02 = "#524666"
+base03 = "#7f7589"
+base04 = "#aba2aa"
+base05 = "#f6eee0"  # the inner head's cream, on paper
+base06 = "#f6eee0"
+base07 = "#f6eee0"
+base08 = "#e02e43"  # red
+base09 = "#ed7b42"  # orange
+base0A = "#f3ab1e"  # the halo gold
+base0B = "#468d68"  # green
+base0C = "#d47fb0"  # pink — in the cyan slot
+base0D = "#299cc3"  # sky blue
+base0E = "#bd3990"  # magenta
+base0F = "#fbeb50"  # lemon

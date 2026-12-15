@@ -1,0 +1,21 @@
+[meta]
+name = "Doom Peacock"
+description = "Imported from Ghostty theme \"Doom Peacock\""
+
+[colors]
+base00 = "#2b2a27"
+base01 = "#3e3c38"
+base02 = "#524e48"
+base03 = "#51504d"
+base04 = "#a9a094"
+base05 = "#ede0ce"
+base06 = "#e6e0d6"
+base07 = "#dfdfdf"
+base08 = "#cb4b16"
+base09 = "#c49020"
+base0A = "#bcd42a"
+base0B = "#26a6a6"
+base0C = "#5699af"
+base0D = "#2a6cc6"
+base0E = "#a9a1e1"
+base0F = "#876723"

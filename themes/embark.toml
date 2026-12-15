@@ -1,0 +1,21 @@
+[meta]
+name = "Embark"
+description = "Imported from Ghostty theme \"Embark\""
+
+[colors]
+base00 = "#1e1c31"
+base01 = "#333346"
+base02 = "#48495a"
+base03 = "#585273"
+base04 = "#a5b0b7"
+base05 = "#eeffff"
+base06 = "#cad9e6"
+base07 = "#a6b3cc"
+base08 = "#f0719b"
+base09 = "#f8ada2"
+base0A = "#ffe9aa"
+base0B = "#a1efd3"
+base0C = "#87dfeb"
+base0D = "#57c7ff"
+base0E = "#c792ea"
+base0F = "#a17375"

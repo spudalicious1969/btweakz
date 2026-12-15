@@ -1,0 +1,21 @@
+[meta]
+name = "One Double Light"
+description = "Imported from Ghostty theme \"One Double Light\""
+
+[colors]
+base00 = "#fafafa"
+base01 = "#e7e7e8"
+base02 = "#d3d4d5"
+base03 = "#0e131f"
+base04 = "#7c7d83"
+base05 = "#383a43"
+base06 = "#9c9ca1"
+base07 = "#ffffff"
+base08 = "#f74840"
+base09 = "#e26420"
+base0A = "#cc8100"
+base0B = "#25a343"
+base0C = "#009ab7"
+base0D = "#0087c1"
+base0E = "#b50da9"
+base0F = "#eca077"

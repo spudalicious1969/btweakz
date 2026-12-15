@@ -1,0 +1,21 @@
+[meta]
+name = "Hot Dog Stand (Mustard)"
+description = "Imported from Ghostty theme \"Hot Dog Stand (Mustard)\""
+
+[colors]
+base00 = "#ffff54"
+base01 = "#e6e64c"
+base02 = "#cccc43"
+base03 = "#000000"
+base04 = "#59591d"
+base05 = "#000000"
+base06 = "#636363"
+base07 = "#c6c6c6"
+base08 = "#ea3323"
+base09 = "#ea3323"
+base0A = "#ea3323"
+base0B = "#ea3323"
+base0C = "#000000"
+base0D = "#000000"
+base0E = "#ea3323"
+base0F = "#f28537"

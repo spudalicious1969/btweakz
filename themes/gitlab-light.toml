@@ -1,0 +1,21 @@
+[meta]
+name = "GitLab Light"
+description = "Imported from Ghostty theme \"GitLab Light\""
+
+[colors]
+base00 = "#fafaff"
+base01 = "#e6e6ea"
+base02 = "#d2d2d6"
+base03 = "#303030"
+base04 = "#777778"
+base05 = "#303030"
+base06 = "#303030"
+base07 = "#303030"
+base08 = "#a31700"
+base09 = "#a9360e"
+base0A = "#af551d"
+base0B = "#0a7f3d"
+base0C = "#00798a"
+base0D = "#006cd8"
+base0E = "#583cac"
+base0F = "#c9846e"

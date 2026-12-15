@@ -1,0 +1,21 @@
+[meta]
+name = "Pnevma"
+description = "Imported from Ghostty theme \"Pnevma\""
+
+[colors]
+base00 = "#1c1c1c"
+base01 = "#2e2e2e"
+base02 = "#404040"
+base03 = "#4a4845"
+base04 = "#919191"
+base05 = "#d0d0d0"
+base06 = "#e0e0e0"
+base07 = "#efefef"
+base08 = "#a36666"
+base09 = "#bd8a76"
+base0A = "#d7af87"
+base0B = "#90a57d"
+base0C = "#8adbb4"
+base0D = "#7fa5bd"
+base0E = "#c79ec4"
+base0F = "#7d5e52"

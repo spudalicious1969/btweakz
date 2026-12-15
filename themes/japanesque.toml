@@ -1,0 +1,21 @@
+[meta]
+name = "Japanesque"
+description = "Imported from Ghostty theme \"Japanesque\""
+
+[colors]
+base00 = "#1e1e1e"
+base01 = "#343433"
+base02 = "#494947"
+base03 = "#595b59"
+base04 = "#abaaa4"
+base05 = "#f7f6ec"
+base06 = "#d4d6cd"
+base07 = "#b2b5ae"
+base08 = "#cf3f61"
+base09 = "#dc7946"
+base0A = "#e9b32a"
+base0B = "#7bb75b"
+base0C = "#389aad"
+base0D = "#4c9ad4"
+base0E = "#a57fc4"
+base0F = "#905536"

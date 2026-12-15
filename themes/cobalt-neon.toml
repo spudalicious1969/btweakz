@@ -1,0 +1,21 @@
+[meta]
+name = "Cobalt Neon"
+description = "Imported from Ghostty theme \"Cobalt Neon\""
+
+[colors]
+base00 = "#142838"
+base01 = "#203c40"
+base02 = "#2d5148"
+base03 = "#fff688"
+base04 = "#64ad6b"
+base05 = "#8ff586"
+base06 = "#8ff586"
+base07 = "#8ff586"
+base08 = "#ff2320"
+base09 = "#f4853e"
+base0A = "#e9e75c"
+base0B = "#3ba5ff"
+base0C = "#8ff586"
+base0D = "#8ff586"
+base0E = "#781aa0"
+base0F = "#9a603c"

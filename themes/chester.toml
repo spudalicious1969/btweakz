@@ -1,0 +1,21 @@
+[meta]
+name = "Chester"
+description = "Imported from Ghostty theme \"Chester\""
+
+[colors]
+base00 = "#2c3643"
+base01 = "#414a56"
+base02 = "#565e69"
+base03 = "#6f6b68"
+base04 = "#b5b9bd"
+base05 = "#ffffff"
+base06 = "#ffffff"
+base07 = "#ffffff"
+base08 = "#fa5e5b"
+base09 = "#fc934d"
+base0A = "#ffc83f"
+base0B = "#16c98d"
+base0C = "#28ddde"
+base0D = "#288ad6"
+base0E = "#d34590"
+base0F = "#a96e49"

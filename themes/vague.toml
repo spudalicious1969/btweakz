@@ -1,0 +1,21 @@
+[meta]
+name = "Vague"
+description = "Imported from Ghostty theme \"Vague\""
+
+[colors]
+base00 = "#141415"
+base01 = "#262627"
+base02 = "#39393a"
+base03 = "#878787"
+base04 = "#8c8c8d"
+base05 = "#cdcdcd"
+base06 = "#cdcdcd"
+base07 = "#cdcdcd"
+base08 = "#df6882"
+base09 = "#e9937f"
+base0A = "#f3be7c"
+base0B = "#8cb66d"
+base0C = "#9bb4bc"
+base0D = "#7e98e8"
+base0E = "#c3c3d5"
+base0F = "#946055"
