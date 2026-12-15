@@ -41,7 +41,7 @@ sys.path.insert(0, str(ROOT))
 
 from PIL import Image  # noqa: E402
 
-from btweakz import bundle  # noqa: E402
+from btweakz import bundle, webapps  # noqa: E402
 from btweakz.adapters import chrome, ghostty, websites  # noqa: E402
 from btweakz.adapters import windows_terminal as wt  # noqa: E402
 from btweakz.exporters import mattermost, vscode  # noqa: E402
@@ -234,6 +234,7 @@ HEAD = """<!doctype html>
 <link rel="stylesheet" href="{up}fonts.css">
 <link rel="stylesheet" href="{up}gallery.css">
 <script src="{up}copy.js" defer></script>
+<script src="{up}webapp.js" defer></script>
 <style>:root{{{vars}}}</style>
 </head>
 """
@@ -330,6 +331,20 @@ def theme_page(p: Palette, toml_text: str, files: dict, wall_name: str | None, b
     if files["userscripts"]:
         links = "".join(dl(href, label) for label, href in files["userscripts"])
         cards.append(("Websites", "Userscripts with these colours built in. Install Tampermonkey first, then open one.", "", links))
+    if files.get("webapps"):
+        opts = "".join(f'<option value="{e(s.id)}" data-src="{e(src)}">{e(s.name)}</option>'
+                       for s, src in files["webapps"])
+        names = " or ".join(s.name for s, _ in files["webapps"])
+        form = (f'<div class="webapp" data-slug="{e(p.slug)}">'
+                f'<label>App <select class="field" data-webapp-app>{opts}</select></label>'
+                f'<label>Its address <input class="field" data-webapp-address type="text" inputmode="url" '
+                f'autocomplete="off" spellcheck="false" placeholder="mail.example.com"></label>'
+                f'<p class="webapp-msg" data-webapp-msg role="status"></p></div>')
+        acts = ('<button type="button" class="button" data-webapp="download">Download</button>'
+                '<button type="button" class="button ghost" data-webapp="copy">Copy</button>')
+        cards.append(("Web apps", f"Run {names} yourself? Type its address for a userscript in these colours. "
+                      "The address stays in your browser. Install Tampermonkey, then Create a new script, "
+                      "paste, and Save; or open the downloaded file.", form, acts))
     cards_html = "".join(
         f'<div class="panel"><h3>{e(t)}</h3><p>{e(how)}</p>{block}<div class="actions">{acts}</div></div>'
         for t, how, block, acts in cards)
@@ -404,6 +419,15 @@ def build(out: Path, sites: list[str], shared_dir: Path | None = None) -> list[s
         (d / "windows-terminal.json").write_text(wt_text)
         gh = ghostty._render_theme(p)
         (d / p.slug).write_text(gh)
+        # Web apps keep their @match blank: the page's own script fills in the reader's address
+        # in their browser (webapp.js), so no address is ever sent anywhere. Not .user.js, or
+        # Tampermonkey would offer to install the unfilled one.
+        web = []
+        for s in webapps.shipped():
+            if s.addressed:
+                name = f"webapp-{s.id}.txt"
+                (d / name).write_text(baked_userscript(s.path.read_text(), p))
+                web.append((s, name))
         scripts = [("Reddit", f"btweakz-{p.slug}-reddit.user.js")]
         (d / scripts[0][1]).write_text(baked_userscript(reddit, p))
         if sites:
@@ -420,6 +444,7 @@ def build(out: Path, sites: list[str], shared_dir: Path | None = None) -> list[s
             "ghostty": gh, "ghostty_file": p.slug,
             "mattermost": mattermost.block(p),
             "userscripts": [(f"{label} userscript", href) for label, href in scripts],
+            "webapps": web,
         }
         (d / "index.html").write_text(theme_page(p, toml_text, files, wall_name, by))
         (friends.append((p, by)) if by else themes.append(p))

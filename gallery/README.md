@@ -21,7 +21,14 @@ writes a static site into OUT (emptying it first). Not part of the packages.
   but small text takes the first of the theme's light colours that reaches 4.5:1 on its ground,
   and an accent that can't carry a solid button becomes an outline. Measured on every page
   (2026-12-14): 1,209 text elements, none below WCAG AA.
-- **No inline script**: the copy buttons are `static/copy.js`, so a strict
+- **No inline script**: the copy buttons are `static/copy.js`, the Web apps card `static/webapp.js`, so a strict
   Content-Security-Policy (`script-src 'self'`) works. Fonts are served from the site itself.
+- **Web apps card**: each shipped web app script (a `@match` of `__BTWEAKZ_MATCH__`, see
+  `btweakz/webapps.py`) is baked per theme as `t/<slug>/webapp-<id>.txt` with the blank kept
+  (`.txt`, so Tampermonkey doesn't offer the unfilled one). `static/webapp.js` fetches it, fills in
+  the reader's address in their browser (the same rules as `webapps.normalise()`), and gives it
+  as a download or on the clipboard. No address leaves the page. Measured 2026-12-15 on all 17
+  pages: the card's text ≥ 4.8:1, the field's border ≥ 4.4:1 (a dimmed placeholder fell to 3.4,
+  so it's full colour, italic).
 - **Userscripts share one `@name` per site across themes**, so installing another theme's script
   replaces the last one instead of adding a second.

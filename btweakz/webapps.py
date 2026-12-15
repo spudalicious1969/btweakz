@@ -84,6 +84,11 @@ def scripts() -> list[Script]:
     return list(found.values())
 
 
+def shipped() -> list[Script]:
+    """Only the scripts Btweakz ships (the gallery's: it must not see the builder's own)."""
+    return [_read(f, False) for f in sorted(SHIPPED.glob("*.user.js"))] if SHIPPED.is_dir() else []
+
+
 def find(script_id: str) -> Script | None:
     return next((s for s in scripts() if s.id == script_id), None)
 

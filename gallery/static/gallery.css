@@ -76,3 +76,14 @@ main > .hero.wrap { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex
   border-radius: 10px; padding: 12px 14px; font-size: 12px; line-height: 1.5; white-space: pre-wrap; word-break: break-all;
 }
 @media (prefers-reduced-motion: reduce) { .card { transition: none; } .card:hover { transform: none; } }
+
+/* the Web apps card: pick an app, type its address */
+.webapp { display: grid; gap: 10px; }
+.webapp label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(--panel-strong); }
+.field {
+  min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1.5px solid var(--code-text);
+  background: var(--code-bg); color: var(--code-text); font: 400 14px Inter, sans-serif;
+}
+.field::placeholder { color: var(--code-text); opacity: 1; font-style: italic; }  /* dimming it fell below AA on 3 themes */
+.field:focus-visible { outline: 2px solid var(--panel-accent, var(--accent-text)); outline-offset: 2px; }
+.webapp-msg { min-height: 1.5em; margin: 0; font-size: 13px; }
