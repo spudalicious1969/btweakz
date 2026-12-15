@@ -35,7 +35,7 @@ import subprocess
 from pathlib import Path
 
 from ..exporters.dash import contrast, pick_accent
-from ..palette import Palette, hex_to_rgb
+from ..palette import Palette, hex_to_rgb, css_comment
 
 NAME = "gnome-accent"
 
@@ -100,7 +100,7 @@ def render_css(p: Palette) -> str:
     acc = accent(p)
     ink = ink_on(p, acc)
     return (
-        f"{MARKER} ({NAME}) for {p.name}. Regenerated on every apply; remove this line to keep\n"
+        f"{MARKER} ({NAME}) for {css_comment(p.name)}. Regenerated on every apply; remove this line to keep\n"
         f"   hand edits and btweakz will leave the file alone. */\n"
         f":root {{\n"
         f"  --accent-bg-color: {acc};\n"

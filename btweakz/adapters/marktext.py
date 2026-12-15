@@ -33,7 +33,7 @@ import os
 from pathlib import Path
 
 from ..exporters.dash import pick_accent
-from ..palette import Palette, hex_to_rgb
+from ..palette import Palette, hex_to_rgb, css_comment
 
 NAME = "marktext"
 
@@ -123,7 +123,7 @@ def css(p: Palette) -> str:
     }
     root = "\n".join(f"  --{k}: {val};" for k, val in v.items())
     line = _rgba(fg, 0.12)
-    return f"""{MARK} {p.name} ({p.slug}), written by `btweakz apply`. Re-applied on every apply. */
+    return f"""{MARK} {css_comment(p.name)} ({p.slug}), written by `btweakz apply`. Re-applied on every apply. */
 :root {{
 {root}
 }}

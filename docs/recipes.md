@@ -51,7 +51,7 @@ set color_statusline_bg={{base01|ansi}}
 | `packages` | no | `{ apt = "...", dnf = "..." }`: the package that installs the app, so the Apps page can offer **Install**. Name only packages that really exist in that distro's own archive. |
 | `link` | no | The app's own install page, offered where there's no package. |
 | `path` | terminal | Where the filled-in text is written, starting `~/`. |
-| `hook` | no, terminal | `{ file = "~/...", line = "..." }`: one line Btweakz adds to the app's own config, once, if it isn't there, so the app loads the file at `path`. Never changed or removed afterwards. |
+| `hook` | no, terminal | `{ file = "~/...", line = "..." }`: one line Btweakz adds to the app's own config, once, if it isn't there, so the app loads the file at `path`. It may only load that file (see the rules below). Never changed or removed afterwards. |
 | `reload` | no, terminal | A name from Btweakz's reload list (below) that tells a running app to pick up the new colours. |
 | `filename` | copy | The name the text is downloaded as. |
 | `sites` | no, web | Where a web recipe applies: up to 8 addresses, like `["*.reddit.com", "example.com"]` (a leading `*.` covers every subdomain). Leave it out for a web app people run at their own address (a Jellyfin, a Nextcloud): each person says where theirs lives in **Apps… → Web apps**. |
@@ -140,6 +140,14 @@ commands, and cmus can run shell commands. So Btweakz is strict about where a re
   be a program file (`.sh`, `.py`, `.desktop`, `.lua`, `.vim`, …).
 - Btweakz never overwrites a file it didn't write. If something is already at `path`, the
   recipe is skipped with a note saying so.
+- `hook.line` may only **load your own file**: one load word (`source`, `source-file`, `include`,
+  `import`, `@import`, `%include`, `colorscheme`, `theme`, `config-file`, `include-file`; written
+  `word name` or `word = name`, tmux's `-q` allowed), then the file at `path`, given as that
+  path, its file name, or its bare name (`colorscheme btweakz` for `btweakz.theme`), optionally
+  in quotes. Nothing else on the line: no `$`, backticks, `;`, `|` or second command (`@import
+  "…";` may end in `;`). The hook goes into the app's own config, and many of those run what they
+  read (tmux `run-shell`, vim `!`, sway `exec`). A load word your app needs that isn't on the list
+  means a change to Btweakz itself (`LOAD_WORDS` in `btweakz/recipes.py`).
 - `reload` is a name, never a command. The list today: `cmus`. A new one means a change to
   Btweakz itself (`RELOADS` in `btweakz/recipes.py`).
 - **Write your OWN file**, then use `hook` to make the app load it. Don't point `path` at the

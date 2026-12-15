@@ -25,6 +25,7 @@ Papirus package upgrades may clobber installed variants — re-apply after.
 """
 from __future__ import annotations
 
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -55,7 +56,7 @@ def _resolve_hex(palette: Palette, role: str, default_hex: str) -> str:
     value = palette.overrides.get(NAME, {}).get(role)
     if value is None:
         return default_hex
-    if value.startswith("#"):
+    if re.fullmatch(r"#[0-9a-fA-F]{6}", value):   # a raw colour; anything else falls back
         return value.lower()
     if value in palette.colors:
         return palette.colors[value]

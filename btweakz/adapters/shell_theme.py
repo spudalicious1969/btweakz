@@ -44,7 +44,7 @@ import subprocess
 from pathlib import Path
 
 from ..exporters.dash import contrast, pick_accent
-from ..palette import Palette, hex_to_rgb
+from ..palette import Palette, hex_to_rgb, css_comment
 
 NAME = "shell-theme"
 THEME = "btweakz"
@@ -190,7 +190,7 @@ def recolour(css: str, p: Palette) -> str:
     css = HEX.sub(hex_sub, css)
     css = RGBA.sub(rgba_sub, css)
     css = WHITE.sub("#%02x%02x%02x" % _ramp(p, 255), css)
-    return f"{MARKER} for {p.name}; rebuilt from the stock theme every apply */\n" + css
+    return f"{MARKER} for {css_comment(p.name)}; rebuilt from the stock theme every apply */\n" + css
 
 
 # ── extensions that paint with GNOME's accent ──────────────────────────────
@@ -305,7 +305,7 @@ def extension_accents(p: Palette) -> str:
             break  # the user copy shadows the system one
     if not blocks:
         return ""
-    return (f"{MARKER}: enabled extensions' accent rules, accent filled in, for {p.name} */\n"
+    return (f"{MARKER}: enabled extensions' accent rules, accent filled in, for {css_comment(p.name)} */\n"
             + "\n".join(blocks) + "\n")
 
 

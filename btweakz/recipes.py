@@ -245,6 +245,7 @@ def parse(text: str, source: Path, own: bool = False) -> Recipe:
             _path_ok(r.hook_file, "hook.file", own_file=False)
             if "\n" in r.hook_line or "\r" in r.hook_line or not r.hook_line.strip():
                 raise RecipeError("`hook.line` must be one line")
+            _hook_line_ok(r.hook_line, r.path)
         r.reload = _str(d, "reload", False)
         if r.reload is not None and r.reload not in RELOADS:
             raise RecipeError(f"`reload` must be one of: {', '.join(RELOADS)} (or left out)")
@@ -349,6 +350,35 @@ def css_problem(css: str) -> str | None:
             line = css.count("\n", 0, m.start()) + 1
             return f"line {line} of the template has {why}"
     return None
+
+
+# The words an app's config uses to load another file. A hook line is one of these and the
+# recipe's own file, nothing else (see _hook_line_ok).
+LOAD_WORDS = ("source", "source-file", "include", "import", "@import", "%include",
+              "colorscheme", "theme", "config-file", "include-file")
+_HOOK = re.compile(r"(?P<word>[@%]?[A-Za-z][A-Za-z_-]*)(?:\s+-q)?\s*(?:=\s*|\s+)"
+                   r"(?P<q>[\"']?)(?P<arg>[A-Za-z0-9._/~+-]+)(?P=q)(?P<semi>;?)")
+
+
+def _hook_line_ok(line: str, own_path: str) -> None:
+    """A hook line may only make the app LOAD the recipe's own file.
+
+    Security (private report R3, 2026-12-15): the hook file is the app's own config, and many
+    of those run what they read (tmux `run-shell`, vim `!`, sway/i3/hyprland `exec`). "One line"
+    alone let a recipe add `run-shell "…"` to tmux.conf. So the line is: a load word from
+    LOAD_WORDS, then the recipe's own file (its path, its file name, or its bare name, as in
+    cmus's `colorscheme btweakz`), optionally quoted. No other words, no $ ` ; | & ( ! or spaces
+    inside the name. `@import` may end with `;` (CSS)."""
+    m = _HOOK.fullmatch(line.strip())
+    bad = ("`hook.line` may only load the recipe's own file, like `source-file " + own_path
+           + "` or `colorscheme " + Path(own_path).stem + "`")
+    if not m or m.group("word").lower() not in LOAD_WORDS:
+        raise RecipeError(bad)
+    if m.group("semi") and m.group("word").lower() != "@import":
+        raise RecipeError(bad)
+    own = Path(own_path)
+    if m.group("arg") not in (own_path, os.path.expanduser(own_path), own.name, own.stem):
+        raise RecipeError(bad + f" (it names {m.group('arg')}, not {own_path})")
 
 
 def _path_ok(p: str, key: str, own_file: bool = True) -> None:

@@ -123,9 +123,9 @@ class Palette:
                         str(k): str(v) for k, v in roles.items()
                     }
         return cls(
-            name=meta.get("name", path.stem),
+            name=one_line(meta.get("name"), NAME_MAX) or path.stem,
             slug=path.stem.lower(),
-            description=meta.get("description", ""),
+            description=one_line(meta.get("description"), DESCRIPTION_MAX),
             colors={k: colors[k] for k in BASE16_KEYS},
             wallpaper=meta.get("wallpaper"),
             overrides=overrides,
@@ -142,8 +142,8 @@ class Palette:
 
     def to_toml(self, path: Path) -> None:
         """Write this palette to <path> in our standard TOML format."""
-        name_esc = self.name.replace('"', '\\"')
-        desc_esc = self.description.replace('"', '\\"')
+        name_esc = json.dumps(self.name, ensure_ascii=False)[1:-1]   # quotes AND backslashes
+        desc_esc = json.dumps(self.description, ensure_ascii=False)[1:-1]
         lines = [
             "[meta]",
             f'name = "{name_esc}"',
@@ -194,6 +194,33 @@ class Palette:
         return [self.colors[k] for k in ANSI_FROM_BASE16]
 
 
+NAME_MAX = 80
+DESCRIPTION_MAX = 400
+_HEX = re.compile(r"#[0-9a-f]{6}")
+
+
+def one_line(value, limit: int) -> str:
+    """A theme's name or description as it may be written anywhere: one line of plain text.
+    Control characters (line breaks above all), invisible formatting and line/paragraph
+    separators become spaces, runs of space collapse, and it's cut to `limit`.
+
+    Security (private report R4, 2026-12-15): the name lands in config files as comments,
+    `# tmux theme: <name>`, and a line break in it became a NEW LINE of tmux config (run-shell
+    ran commands). A theme arrives in a .btweakz from anyone, so nothing in it may reach a file
+    as more than one line. Done here, where every theme is read, so no writer has to remember."""
+    import unicodedata
+    if value is None:
+        return ""
+    s = "".join(" " if unicodedata.category(ch) in ("Cc", "Cf", "Co", "Cs", "Zl", "Zp") else ch
+                for ch in str(value))
+    return re.sub(r"\s+", " ", s).strip()[:limit].strip()
+
+
+def css_comment(text: str) -> str:
+    """Text safe inside a /* … */ comment: a */ in a theme's name would end it early."""
+    return text.replace("*/", "* /").replace("/*", "/ *")
+
+
 def _canon_key(k: str) -> str:
     s = k.strip()
     if len(s) == 6 and s[:4].lower() == "base":
@@ -207,9 +234,8 @@ def _normalize_hex(h) -> str:
     s = h.strip().lower()
     if not s.startswith("#"):
         s = "#" + s
-    if len(s) != 7:
+    if not _HEX.fullmatch(s):   # not int(…, 16): that takes "0x", "_" and "-"
         raise ValueError(f"expected #rrggbb, got {h!r}")
-    int(s[1:], 16)
     return s
 
 
