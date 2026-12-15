@@ -1,0 +1,388 @@
+"""Recipes: an app's colours as text with blanks, plus where that text goes.
+
+A recipe is a small TOML file (docs/recipes.md is the full description, written for whoever, or
+whichever AI, is making one). Btweakz fills the blanks from the theme and writes the result:
+
+    {{base0D}}          #7aa2f7     (any of base00..base0F, or `accent`)
+    {{base0D|bare}}     7aa2f7
+    {{base0D|rgb}}      122,162,247
+    {{base0D|ansi}}     4           (the terminal's own colour number: see ansi() below)
+    {{base0D|mix(base00, 0.3)}}     30% of the way from base0D to base00, as #rrggbb
+    {{name}}            the theme's name, on one line
+
+Kinds: `terminal` (a file on this computer) and `copy` (text to copy or download, for an app
+somewhere else). `web` is the next step (plan section 13).
+
+It's data, but where it lands is not always inert: a cmus theme is a list of cmus commands, and
+cmus has `shell`. So a terminal recipe may only write its OWN file under ~/.config or
+~/.local/share, never one Btweakz didn't write, never somewhere that runs things on login; it may
+add ONE line to the app's own config so the app loads that file; and it reloads only through a
+name on Btweakz's own list (RELOADS), never a command of its own.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import tomllib
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from .palette import Palette, nearest_xterm256, hex_to_rgb, rgb_to_hex
+
+SHIPPED_DIR = Path(__file__).resolve().parent / "recipes"
+USER_DIR = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share") / "btweakz" / "recipes"
+STATE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local" / "state") / "btweakz" / "recipes.json"
+
+FORMAT = 1
+KINDS = ("terminal", "copy")
+SLOTS = tuple(f"base0{c}" for c in "0123456789ABCDEF")
+NAMES = SLOTS + ("accent", "name")
+ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,40}$")
+BLANK_RE = re.compile(r"\{\{(.*?)\}\}")
+MIX_RE = re.compile(r"^mix\(\s*(\w+)\s*,\s*([0-9]*\.?[0-9]+)\s*\)$")
+
+# Where a terminal recipe may write: inside these, and nowhere under the ones after.
+ALLOWED_ROOTS = (".config", ".local/share")
+FORBIDDEN = (".config/autostart", ".config/systemd", ".config/environment.d", ".config/btweakz",
+             ".config/fish", ".config/plasma-workspace", ".config/gtk-3.0", ".config/gtk-4.0",
+             ".local/share/applications", ".local/share/btweakz", ".local/share/gnome-shell",
+             ".local/share/dbus-1", ".local/share/nautilus", ".local/share/systemd",
+             ".local/share/kservices5", ".local/share/flatpak")
+FORBIDDEN_SUFFIXES = (".desktop", ".service", ".timer", ".sh", ".bash", ".zsh", ".fish", ".py",
+                      ".so", ".js", ".lua", ".vim", ".el", ".conf.d")
+
+
+# ---- reloads: names a recipe may ask for, and what Btweakz does for each
+
+def _reload_cmus(path: Path) -> str:
+    if not shutil.which("cmus-remote"):
+        return ""
+    r = subprocess.run(["cmus-remote", "-C", f"colorscheme {path.stem}"],
+                       capture_output=True, text=True, timeout=5)
+    return "cmus reloaded" if r.returncode == 0 else ""     # not running: it loads at next start
+
+
+RELOADS = {"cmus": _reload_cmus}
+
+
+class RecipeError(ValueError):
+    pass
+
+
+@dataclass
+class Recipe:
+    id: str
+    name: str
+    what: str
+    kind: str
+    template: str
+    source: Path
+    own: bool = False                 # in the person's own folder (added), not shipped
+    by: str = ""
+    commands: tuple[str, ...] = ()
+    packages: dict = field(default_factory=dict)
+    link: str | None = None
+    path: str | None = None           # terminal: where the text goes ("~/...")
+    hook_file: str | None = None      # terminal: the app's own config ...
+    hook_line: str | None = None      # ... and the one line that makes it load our file
+    reload: str | None = None         # a name from RELOADS
+    filename: str | None = None       # copy: the download's name
+
+    # ---- as an adapter: the apply chain treats a terminal recipe like any built-in part
+    @property
+    def NAME(self) -> str:
+        return self.id
+
+    def target(self) -> Path:
+        return Path(os.path.expanduser(self.path))
+
+    def targets(self, palette_name: str | None = None) -> list[Path]:
+        return [self.target()] if self.kind == "terminal" else []
+
+    def here(self) -> bool:
+        return not self.commands or any(shutil.which(c) for c in self.commands)
+
+    def apply(self, palette: Palette, dry_run: bool = False) -> dict:
+        if self.kind != "terminal":
+            return {"name": self.id, "skipped": "a copy recipe: nothing goes on this computer"}
+        if not self.here():
+            return {"name": self.id, "skipped": f"{self.name} isn't installed"}
+        text = render(self, palette)
+        dest = self.target()
+        hook = Path(os.path.expanduser(self.hook_file)) if self.hook_file else None
+        if dry_run:
+            out = {"name": self.id, "would_write": [str(dest)], "preview": text}
+            if hook and not _has_line(hook, self.hook_line):
+                out["would_add"] = f"{hook}: {self.hook_line}"
+            return out
+        owned = _owned()
+        if dest.exists() and str(dest) not in owned and dest.read_text(errors="replace") != text:
+            return {"name": self.id, "skipped": f"{dest} is already there and Btweakz didn't write it; "
+                                                "move it aside to let Btweakz theme " + self.name}
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(text)
+        owned[str(dest)] = self.id
+        result = {"name": self.id, "wrote": [str(dest)]}
+        if hook and not _has_line(hook, self.hook_line):
+            hook.parent.mkdir(parents=True, exist_ok=True)
+            before = hook.read_text() if hook.exists() else ""
+            sep = "" if not before or before.endswith("\n") else "\n"
+            hook.write_text(before + sep + self.hook_line + "\n")
+            result["config_set"] = f"{hook}: {self.hook_line}"
+        _save_owned(owned)
+        if self.reload:
+            said = RELOADS[self.reload](dest)
+            if said:
+                result["note"] = said
+        return result
+
+
+# ---- reading
+
+def _str(d: dict, key: str, required: bool = True) -> str | None:
+    v = d.get(key)
+    if v is None:
+        if required:
+            raise RecipeError(f"missing `{key}`")
+        return None
+    if not isinstance(v, str):
+        raise RecipeError(f"`{key}` must be text")
+    return v
+
+
+def parse(text: str, source: Path, own: bool = False) -> Recipe:
+    """A recipe from its TOML, or RecipeError saying plainly what's wrong."""
+    try:
+        d = tomllib.loads(text)
+    except tomllib.TOMLDecodeError as e:
+        raise RecipeError(f"not valid TOML: {e}") from None
+    if d.get("recipe") != FORMAT:
+        raise RecipeError(f"the first line must be `recipe = {FORMAT}`")
+    rid = _str(d, "id")
+    if not ID_RE.match(rid):
+        raise RecipeError("`id` must be lowercase letters, digits and dashes (like `cmus`)")
+    kind = _str(d, "kind")
+    if kind not in KINDS:
+        raise RecipeError(f"`kind` must be one of: {', '.join(KINDS)}")
+    known = {"recipe", "id", "name", "what", "kind", "by", "template", "commands", "packages", "link",
+             "path", "hook", "reload", "filename"}
+    extra = sorted(set(d) - known)
+    if extra:
+        raise RecipeError(f"unknown key(s): {', '.join(extra)}")
+    commands = d.get("commands", [])
+    if not (isinstance(commands, list) and all(isinstance(c, str) for c in commands)):
+        raise RecipeError("`commands` must be a list of program names, like [\"cmus\"]")
+    packages = d.get("packages", {})
+    if not (isinstance(packages, dict) and set(packages) <= {"apt", "dnf"}
+            and all(isinstance(v, str) and re.match(r"^[a-z0-9][a-z0-9+.-]*$", v) for v in packages.values())):
+        raise RecipeError("`packages` may name an `apt` and/or `dnf` package, nothing else")
+    r = Recipe(id=rid, name=_str(d, "name"), what=_str(d, "what"), kind=kind, template=_str(d, "template"),
+               source=source, own=own, by=_str(d, "by", False) or "", commands=tuple(commands),
+               packages=packages, link=_str(d, "link", False))
+    for b in BLANK_RE.findall(r.template):
+        _blank_ok(b)
+    if kind == "terminal":
+        r.path = _str(d, "path")
+        _path_ok(r.path, "path")
+        hook = d.get("hook")
+        if hook is not None:
+            if not (isinstance(hook, dict) and set(hook) == {"file", "line"}):
+                raise RecipeError("`hook` must be { file = \"~/...\", line = \"...\" }")
+            r.hook_file, r.hook_line = _str(hook, "file"), _str(hook, "line")
+            _path_ok(r.hook_file, "hook.file", own_file=False)
+            if "\n" in r.hook_line or "\r" in r.hook_line or not r.hook_line.strip():
+                raise RecipeError("`hook.line` must be one line")
+        r.reload = _str(d, "reload", False)
+        if r.reload is not None and r.reload not in RELOADS:
+            raise RecipeError(f"`reload` must be one of: {', '.join(RELOADS)} (or left out)")
+        for k in ("filename",):
+            if k in d:
+                raise RecipeError(f"`{k}` is for copy recipes")
+    else:
+        r.filename = _str(d, "filename")
+        if "/" in r.filename or r.filename.startswith("."):
+            raise RecipeError("`filename` is a plain file name, like `btweakz.theme`")
+        for k in ("path", "hook", "reload"):
+            if k in d:
+                raise RecipeError(f"`{k}` is for terminal recipes")
+    return r
+
+
+def _blank_ok(blank: str) -> None:
+    name, _, flt = (s.strip() for s in blank.partition("|"))
+    if name not in NAMES:
+        raise RecipeError(f"unknown blank {{{{{blank}}}}}: use base00..base0F, accent or name")
+    if not flt:
+        return
+    if name == "name":
+        raise RecipeError("{{name}} takes no filter")
+    m = MIX_RE.match(flt)
+    if m:
+        if m.group(1) not in SLOTS + ("accent",) or not 0 <= float(m.group(2)) <= 1:
+            raise RecipeError(f"in {{{{{blank}}}}}: mix(<base00..base0F or accent>, <0 to 1>)")
+    elif flt not in ("hex", "bare", "rgb", "ansi"):
+        raise RecipeError(f"unknown filter in {{{{{blank}}}}}: hex, bare, rgb, ansi or mix(slot, 0.3)")
+
+
+def _path_ok(p: str, key: str, own_file: bool = True) -> None:
+    if not p.startswith("~/") or ".." in Path(p).parts or "\\" in p:
+        raise RecipeError(f"`{key}` must start with ~/ (and contain no ..)")
+    rel = p[2:]
+    if not any(rel.startswith(root + "/") for root in ALLOWED_ROOTS):
+        raise RecipeError(f"`{key}` must be under ~/.config/ or ~/.local/share/")
+    if any(rel == f or rel.startswith(f + "/") for f in FORBIDDEN):
+        raise RecipeError(f"`{key}`: Btweakz won't write there (things in it run, or it's Btweakz's own)")
+    if own_file and Path(rel).suffix.lower() in FORBIDDEN_SUFFIXES:
+        raise RecipeError(f"`{key}`: a {Path(rel).suffix} file is a program, not colours")
+
+
+def _load(path: Path, own: bool) -> Recipe | None:
+    try:
+        return parse(path.read_text(), path, own)
+    except (OSError, RecipeError):
+        return None        # `btweakz recipe check` says why; the chain just leaves it out
+
+
+def all_recipes() -> list[Recipe]:
+    """Shipped and added, the person's winning on a shared id."""
+    found = {}
+    for d, own in ((SHIPPED_DIR, False), (USER_DIR, True)):
+        for p in sorted(d.glob("*.toml")):
+            r = _load(p, own)
+            if r:
+                found[r.id] = r
+    return [found[k] for k in sorted(found)]
+
+
+def find(rid: str) -> Recipe | None:
+    return next((r for r in all_recipes() if r.id == rid), None)
+
+
+# ---- filling the blanks
+
+def ansi(p: Palette, hex_color: str) -> int:
+    """The terminal's own number for a colour: 0..15 where the theme painted it there (Btweakz
+    sets those in Ghostty), else the nearest of the terminal's fixed 256."""
+    h = hex_color.lower()
+    for i, c in enumerate(p.ansi()):
+        if c.lower() == h:
+            return i
+    return nearest_xterm256(h)
+
+
+def _colour(p: Palette, name: str) -> str:
+    if name == "accent":
+        from .exporters.dash import pick_accent
+        return pick_accent(p)
+    return p.hex(name)
+
+
+def _fill(p: Palette, blank: str) -> str:
+    name, _, flt = (s.strip() for s in blank.partition("|"))
+    if name == "name":
+        return re.sub(r"[\x00-\x1f\x7f]", " ", p.name).strip()   # one line, always
+    h = _colour(p, name)
+    m = MIX_RE.match(flt)
+    if m:
+        a, b, t = hex_to_rgb(h), hex_to_rgb(_colour(p, m.group(1))), float(m.group(2))
+        return rgb_to_hex(*(round(x + (y - x) * t) for x, y in zip(a, b)))
+    if flt == "bare":
+        return h.lstrip("#")
+    if flt == "rgb":
+        return ",".join(str(v) for v in hex_to_rgb(h))
+    if flt == "ansi":
+        return str(ansi(p, h))
+    return h
+
+
+def render(r: Recipe, p: Palette) -> str:
+    text = BLANK_RE.sub(lambda m: _fill(p, m.group(1)), r.template)
+    return text if text.endswith("\n") else text + "\n"
+
+
+# ---- what Btweakz wrote, so it never overwrites anything it didn't
+
+def _owned() -> dict:
+    try:
+        return json.loads(STATE.read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def _save_owned(d: dict) -> None:
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    STATE.write_text(json.dumps(d, indent=1, sort_keys=True))
+
+
+def _has_line(path: Path, line: str) -> bool:
+    try:
+        return any(l.strip() == line.strip() for l in path.read_text(errors="replace").splitlines())
+    except OSError:
+        return False
+
+
+# ---- adding and removing the person's own
+
+def check(path: Path) -> Recipe:
+    """Parse a recipe file, or raise RecipeError saying what's wrong."""
+    try:
+        text = path.read_text()
+    except OSError as e:
+        raise RecipeError(f"can't read it: {e}") from None
+    return parse(text, path)
+
+
+def builtin_clash(rid: str) -> bool:
+    from . import adapters
+    return rid in adapters.REGISTRY
+
+
+def preview(r: Recipe, p: Palette) -> str:
+    """What adding this recipe does, in words, for the ask before it's added."""
+    lines = [f"{r.name}: {r.what}" + (f"  (by {r.by})" if r.by else "")]
+    if r.kind == "terminal":
+        lines.append(f"Writes {r.path} on every apply:")
+    else:
+        lines.append(f"Offers {r.filename} to copy or download:")
+    lines += ["    " + l for l in render(r, p).splitlines()]
+    if r.hook_file:
+        lines.append(f"Adds this one line to {r.hook_file}, once:")
+        lines.append(f"    {r.hook_line}")
+    if r.reload:
+        lines.append(f"Then reloads {r.reload} if it's running.")
+    return "\n".join(lines)
+
+
+def add(path: Path) -> Path:
+    r = check(path)
+    if builtin_clash(r.id):
+        raise RecipeError(f"Btweakz already has a built-in `{r.id}`; give the recipe another id")
+    USER_DIR.mkdir(parents=True, exist_ok=True)
+    dest = USER_DIR / f"{r.id}.toml"
+    shutil.copyfile(path, dest)
+    return dest
+
+
+def remove(rid: str) -> list[str]:
+    """Take away an added recipe and the file it wrote (never the hook line: that file is the app's)."""
+    r = find(rid)
+    if r is None or not r.own:
+        raise RecipeError(f"no added recipe called `{rid}`" + (" (that one ships with Btweakz)" if r else ""))
+    gone = [str(r.source)]
+    r.source.unlink()
+    owned = _owned()
+    for f, who in list(owned.items()):
+        if who == rid:
+            Path(f).unlink(missing_ok=True)
+            del owned[f]
+            gone.append(f)
+    _save_owned(owned)
+    return gone
+
+
+def digest(text: str) -> str:
+    return hashlib.sha256(text.encode()).hexdigest()[:12]

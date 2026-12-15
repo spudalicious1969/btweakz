@@ -47,9 +47,17 @@ REGISTRY = {
 }
 
 
+def _recipes() -> dict:
+    """Terminal recipes (btweakz/recipes.py) join the chain as parts of their own, before
+    `active`. A built-in of the same name wins."""
+    from .. import recipes
+    return {r.id: r for r in recipes.all_recipes() if r.kind == "terminal" and r.id not in REGISTRY}
+
+
 def available():
-    return list(REGISTRY.keys())
+    names = [n for n in REGISTRY if n != "active"]
+    return names + list(_recipes()) + ["active"]
 
 
 def get(name):
-    return REGISTRY.get(name)
+    return REGISTRY.get(name) or _recipes().get(name)

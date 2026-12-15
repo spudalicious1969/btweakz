@@ -28,8 +28,10 @@ distro: `python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 python3-gi-cairo python3-pil` on
   both, the person's copy winning. Editing a shipped theme copies it there first.
 - **Adapters** (`btweakz/adapters/`) apply **one active palette** to one app. Each exposes
   exactly `NAME`, `targets(slug)`, `apply(palette, dry_run)`, and is listed in
-  `adapters/__init__.py`. **To support a new app, write an adapter**; don't special-case it
-  upstream. An adapter that finds nothing to theme returns a skip note, never an error, so the
+  `adapters/__init__.py`. **To support a new app, write an adapter**, or a **recipe** if text with
+  blanks covers it ([recipes.md](recipes.md); `btweakz/recipes.py`: terminal recipes join the
+  chain through `adapters.available()`/`get()`, and the Apps page through `apps.all_apps()`);
+  don't special-case it upstream. An adapter that finds nothing to theme returns a skip note, never an error, so the
   same command is safe on any machine. `--only` limits a run.
 - **Exporters** (`btweakz/exporters/`) render a palette, or the whole library, into something
   for elsewhere: a VS Code theme, a Mattermost paste block, a JSON library for a web page.

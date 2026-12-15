@@ -122,11 +122,12 @@ but each of these adds to the effect if you use it:
 | **GNOME** | the accent colour, the wallpaper, the login screen. The top bar's menus need the **User Themes** extension |
 | **GNOME extensions** | **Dash to Panel** and **Open Bar**, if you have them |
 | **Folder icons** | the **Papirus** icon theme with `papirus-folders` ([installing Papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme#installation)) |
-| **Terminals** | **Ghostty**; inside it **tmux**, **btop**, **yazi**, **weechat**, **aerc**, **fastfetch** |
+| **Terminals** | **Ghostty**; inside it **tmux**, **btop**, **yazi**, **weechat**, **aerc**, **fastfetch**, **cmus** |
 | **Editors** | **VS Code** (installs and picks a theme called *Btweakz*), **MarkText** |
 | **Chrome / Chromium** | a theme in `~/.config/btweakz/chrome-theme/`: load it once (see below) |
 | **Reddit** | through a userscript (see below) |
 | **Web apps** | **Element**, **Nexterm** and **Cypht**, at your own address (Element on app.element.io too), through userscripts (see below) |
+| **Anything else** | a **recipe** teaches Btweakz a new app: one small file, the app's colour settings with blanks. Your AI assistant can write one from [docs/recipes.md](docs/recipes.md) |
 | **Your own websites** | if you run sites of your own, they can follow your theme too: **Sites built for Btweakz** under Web apps ([docs/websites.md](docs/websites.md)) |
 
 ### Getting the apps

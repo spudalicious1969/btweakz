@@ -37,7 +37,7 @@ class Apps(Adw.Dialog):
             g = Adw.PreferencesGroup(title=name)
             self.page.add(g)
             self.groups[name] = g
-        for a in apps.APPS:
+        for a in apps.all_apps():
             row = Adw.ActionRow(title=a.name, subtitle=a.what, subtitle_lines=3)
             self.groups[a.group].add(row)
             self.rows[a.id] = row
@@ -63,7 +63,7 @@ class Apps(Adw.Dialog):
     # ---- reading
 
     def load(self) -> None:
-        for a in apps.APPS:
+        for a in apps.all_apps():
             if not self.busy == a.id:
                 self.set_suffix(a.id, Adw.Spinner(width_request=16, height_request=16, valign=Gtk.Align.CENTER))
 

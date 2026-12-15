@@ -84,8 +84,19 @@ APPS = [
 ]
 
 
+def all_apps() -> list[App]:
+    """The built-in list, then each terminal recipe as an ordinary row (Brent, 2026-12-15: nobody
+    needs to know which is which)."""
+    from . import recipes
+    known = {a.id for a in APPS}
+    extra = [App(r.id, r.name, r.what, "The terminal", r.id, commands=r.commands,
+                 packages=dict(r.packages), link=r.link)
+             for r in recipes.all_recipes() if r.kind == "terminal" and r.id not in known]
+    return APPS + extra
+
+
 def find(app_id: str) -> App | None:
-    return next((a for a in APPS if a.id == app_id), None)
+    return next((a for a in all_apps() if a.id == app_id), None)
 
 
 # ---- this computer
@@ -172,7 +183,7 @@ def survey() -> list[dict]:
     pm = system()
     enabled = enabled_extensions()
     return [{"id": a.id, "name": a.name, "what": a.what, "group": a.group, "state": state(a, enabled),
-             "how": how(a, pm), "link": a.link, "package": a.packages.get(pm or "")} for a in APPS]
+             "how": how(a, pm), "link": a.link, "package": a.packages.get(pm or "")} for a in all_apps()]
 
 
 # ---- changes

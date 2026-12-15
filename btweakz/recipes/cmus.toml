@@ -1,0 +1,51 @@
+recipe = 1
+id = "cmus"
+name = "cmus"
+what = "A music player in the terminal, for a library of your own files."
+kind = "terminal"
+by = "Btweakz"
+commands = ["cmus"]
+packages = { apt = "cmus" }
+link = "https://cmus.github.io/#download"
+
+# cmus knows only the terminal's numbered colours, so every colour is |ansi: the theme's own
+# 0..15 where it has one (Btweakz paints those in Ghostty), else the nearest of the fixed 256.
+path = "~/.config/cmus/btweakz.theme"
+# cmus keeps colours in its autosave; rc is read after it, so this makes every start current.
+hook = { file = "~/.config/cmus/rc", line = "colorscheme btweakz" }
+reload = "cmus"
+
+template = """
+# cmus in {{name}}. Written by Btweakz on every apply; edits here are lost.
+set color_win_bg=default
+set color_win_fg=default
+set color_cmdline_bg=default
+set color_cmdline_fg=default
+set color_error={{base08|ansi}}
+set color_info={{base0A|ansi}}
+set color_separator={{base03|ansi}}
+
+set color_win_title_bg={{base01|ansi}}
+set color_win_title_fg={{accent|ansi}}
+set color_win_title_attr=bold
+set color_win_dir={{base0D|ansi}}
+set color_trackwin_album_fg={{base0E|ansi}}
+set color_trackwin_album_attr=bold
+
+set color_win_cur={{accent|ansi}}
+set color_win_sel_bg={{base02|ansi}}
+set color_win_sel_fg={{base05|ansi}}
+set color_win_cur_sel_bg={{base02|ansi}}
+set color_win_cur_sel_fg={{accent|ansi}}
+set color_win_inactive_sel_bg={{base01|ansi}}
+set color_win_inactive_sel_fg={{base04|ansi}}
+set color_win_inactive_cur_sel_bg={{base01|ansi}}
+set color_win_inactive_cur_sel_fg={{accent|ansi}}
+
+set color_titleline_bg={{base01|ansi}}
+set color_titleline_fg={{base05|ansi}}
+set color_statusline_bg={{base01|ansi}}
+set color_statusline_fg={{base04|ansi}}
+set color_statusline_progress_bg={{accent|ansi}}
+set color_statusline_progress_fg={{base00|ansi}}
+"""

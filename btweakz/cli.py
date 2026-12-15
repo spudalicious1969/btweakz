@@ -295,6 +295,72 @@ def cmd_get(args):
     print(f"{p.name} is yours{', with its picture' if pic else ''}. Apply it with: btweakz apply {p.slug}")
 
 
+def _preview_palette(theme: str | None) -> Palette:
+    if theme:
+        return _load_palette(theme)
+    if ACTIVE_FILE.exists():
+        return _load_palette(ACTIVE_FILE.read_text().strip())
+    return Palette.from_toml(library.files()[0])
+
+
+def cmd_recipe(args):
+    from . import recipes
+    if args.action == "list":
+        for r in recipes.all_recipes():
+            where = r.path if r.kind == "terminal" else f"copy: {r.filename}"
+            print(f"  {r.id:<16} {('added' if r.own else 'ships'):<6} {r.kind:<9} {where}")
+        print(f"\nAdded recipes live in {recipes.USER_DIR}. docs/recipes.md says how to write one.")
+        return
+    if not args.target:
+        sys.exit(f"`btweakz recipe {args.action}` needs a {'file' if args.action in ('check', 'add') else 'recipe id'}")
+    if args.action == "check":
+        try:
+            r = recipes.check(Path(args.target))
+        except recipes.RecipeError as e:
+            print(f"Not a usable recipe: {e}", file=sys.stderr)
+            sys.exit(1)
+        if recipes.builtin_clash(r.id):
+            print(f"Readable, but Btweakz has a built-in `{r.id}`: give the recipe another id.", file=sys.stderr)
+            sys.exit(1)
+        print(f"OK: {r.name} ({r.kind}). Here is what it does with {(_preview_palette(args.theme)).name}:\n")
+        print(recipes.preview(r, _preview_palette(args.theme)))
+        return
+    if args.action == "add":
+        try:
+            r = recipes.check(Path(args.target))
+        except recipes.RecipeError as e:
+            print(f"Not a usable recipe: {e}", file=sys.stderr)
+            sys.exit(1)
+        print(recipes.preview(r, _preview_palette(args.theme)))
+        if not args.yes:
+            if not sys.stdin.isatty():
+                sys.exit("\nNot added: say --yes to add it without being asked.")
+            if input("\nAdd it? [y/N] ").strip().lower() not in ("y", "yes"):
+                print("Not added.")
+                return
+        try:
+            dest = recipes.add(Path(args.target))
+        except recipes.RecipeError as e:
+            sys.exit(str(e))
+        print(f"Added: {dest}")
+        if ACTIVE_FILE.exists() and r.kind == "terminal":
+            args2 = argparse.Namespace(theme=ACTIVE_FILE.read_text().strip(), only=r.id, dry_run=False, json=False)
+            cmd_apply(args2)
+        return
+    if args.action == "show":
+        r = recipes.find(args.target)
+        if r is None:
+            sys.exit(f"no recipe called '{args.target}' (see `btweakz recipe list`)")
+        print(recipes.render(r, _preview_palette(args.theme)), end="")
+        return
+    if args.action == "remove":
+        try:
+            for f in recipes.remove(args.target):
+                print(f"removed {f}")
+        except recipes.RecipeError as e:
+            sys.exit(str(e))
+
+
 def cmd_webapps(args):
     from . import webapps
     if args.action == "list":
@@ -954,6 +1020,15 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("address", nargs="*", help="for set: where yours lives, e.g. mail.example.com")
     sp.add_argument("--json", action="store_true")
     sp.set_defaults(func=cmd_webapps)
+
+    sp = sub.add_parser("recipe", help="recipes: an app's colours as text with blanks (docs/recipes.md)")
+    sp.add_argument("action", nargs="?", default="list", choices=["list", "check", "add", "show", "remove"],
+                    help="list (default); check a recipe file; add one (shows what it does, asks first); "
+                         "show what one writes; remove one you added")
+    sp.add_argument("target", nargs="?", help="a recipe file (check, add) or a recipe's id (show, remove)")
+    sp.add_argument("--theme", help="fill the blanks from this theme (default: the active one)")
+    sp.add_argument("--yes", action="store_true", help="add: don't ask")
+    sp.set_defaults(func=cmd_recipe)
 
     sp = sub.add_parser("pack", help="save a theme as a .btweakz file (with its picture) to give someone")
     sp.add_argument("theme")
