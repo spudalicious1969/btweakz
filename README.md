@@ -86,6 +86,15 @@ your theme to the list of themes.
 
 Themes you make are kept in `~/.local/share/btweakz/themes/`.
 
+## Start from a theme you like
+
+Nearly right? Select it and click **Edit colours…**. Its sixteen colours are listed by job
+(Ground, Text, the accents). Pick one, then type a colour, choose one, or use the eyedropper:
+click anywhere on the theme's picture, or on one of the picture's main colours under it. The
+preview follows, and the text's contrast on the ground is shown as you go. **Save as new theme**
+keeps the original exactly as it was: your version gets its own name, says what it's based on,
+and keeps the picture.
+
 ## Share a theme
 
 Made one you're proud of? Select it and click **Share this theme…** (it shows on themes you made,

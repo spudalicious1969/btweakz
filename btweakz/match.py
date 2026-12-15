@@ -171,6 +171,26 @@ def read_picture(path: Path | str, keep_dark: bool = False) -> Picture:
     return Picture(ground, colours, keep_dark=keep_dark)
 
 
+def eyedropper_colours(path: Path | str, most: int = 16) -> list[Swatch]:
+    """The picture's colours for the editor's eyedropper strip: read_picture's way (neutral and
+    vivid counted apart), but finer, since here every shade the eye can pick out is useful, not
+    just the ones that vote. Dark to light."""
+    im = open_rgb(Path(path).expanduser())
+    im.thumbnail((300, 300))
+    px = list(im.getdata())
+    total = len(px)
+    neutral, vivid = [], []
+    for p in px:
+        (vivid if chroma(oklab(p)) > VIVID else neutral).append(p)
+    found = []
+    if neutral:
+        found += [Swatch(c, n / total) for n, c, _ in _clusters(neutral, 24, 0.035) if n / total > 0.004]
+    if vivid:
+        found += [Swatch(c, n / total) for n, c, _ in _clusters(vivid, 24, 0.04) if n / total > 0.001]
+    found = sorted(found, key=lambda s: -s.share)[:most]
+    return sorted(found, key=lambda s: lightness(s.lab))
+
+
 # ── the themes ───────────────────────────────────────────────────────────────
 
 @dataclass

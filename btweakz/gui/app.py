@@ -453,7 +453,12 @@ class Window(Adw.ApplicationWindow):
         save_file = Gtk.Button(label="Save as file…", halign=Gtk.Align.START, css_classes=["flat"],
                                tooltip_text="Save this theme and its picture as a .btweakz file to give someone")
         save_file.connect("clicked", lambda *_: self.save_as_file())
+        # Any theme is a starting point: the edit is always saved as a NEW theme (nothing overwritten).
+        edit = Gtk.Button(label="Edit colours…", halign=Gtk.Align.START, css_classes=["flat"],
+                          tooltip_text="Change some of its colours and save them as a new theme of your own")
+        edit.connect("clicked", lambda *_: self.open_editor())
         give = Gtk.Box(spacing=6)
+        give.append(edit)
         give.append(self.share_button)
         give.append(save_file)
 
@@ -843,6 +848,12 @@ class Window(Adw.ApplicationWindow):
         self.toasts.add_toast(Adw.Toast(title=f"{GLib.markup_escape_text(p.name)} saved"))
         if apply:
             self.apply_current()
+
+    def open_editor(self) -> None:
+        if self.current is None:
+            return
+        from .edit import Editor
+        Editor(self, self.current.palette).present(self)
 
     def open_browse(self) -> None:
         from .browse import Browse
