@@ -295,6 +295,55 @@ def cmd_get(args):
     print(f"{p.name} is yours{', with its picture' if pic else ''}. Apply it with: btweakz apply {p.slug}")
 
 
+def cmd_apps(args):
+    from . import apps
+    if args.action == "list":
+        rows = apps.survey()
+        if args.json:
+            print(json.dumps(rows, indent=1))
+            return
+        label = {"here": "have it", "off": "installed, off", "next-login": "on at next login", "missing": "-"}
+        for group in apps.GROUPS:
+            print(f"{group}:")
+            for r in (r for r in rows if r["group"] == group):
+                get = ""
+                if r["state"] == "missing":
+                    get = (f"btweakz apps install {r['id']}" if r["how"] == "install"
+                           else r["link"] or "")
+                elif r["state"] == "off":
+                    get = f"btweakz apps on {r['id']}"
+                print(f"  {r['name']:<20} {label[r['state']]:<17} {get}")
+        return
+
+    app = apps.find(args.app or "")
+    if app is None:
+        sys.exit(f"no app called '{args.app}' (see `btweakz apps`)")
+    try:
+        if args.action == "install":
+            print(apps.install(app)[-2000:], end="")
+            print(f"{app.name} is installed.")
+    except apps.AppsError as err:
+        print(err, file=sys.stderr)
+        sys.exit(1)
+    if app.extension:
+        try:
+            now = apps.turn_on(app)
+        except apps.AppsError as err:
+            print(err, file=sys.stderr)
+            sys.exit(1)
+        # A just-installed extension is only seen by GNOME Shell after logging back in (Wayland).
+        print(f"{app.name} is on." if now else f"{app.name} turns on at your next login.")
+    # The new app wears the current theme now, rather than at the next apply.
+    if app.adapter and ACTIVE_FILE.exists():
+        active = ACTIVE_FILE.read_text().strip()
+        print(f"Putting {active} on it:")
+        try:
+            cmd_apply(argparse.Namespace(theme=active, only=app.adapter, dry_run=False, json=False))
+        except SystemExit as e:
+            if e.code:
+                print("Installed, but theming it failed; `btweakz report` has the details.")
+
+
 def cmd_gui(args):
     root = Path(__file__).resolve().parent.parent
     if args.install:
@@ -805,6 +854,13 @@ def build_parser() -> argparse.ArgumentParser:
     sp = sub.add_parser("get", help="get a theme (and its picture) from the online gallery")
     sp.add_argument("theme")
     sp.set_defaults(func=cmd_get)
+
+    sp = sub.add_parser("apps", help="the apps Btweakz can theme: which you have, and getting the rest")
+    sp.add_argument("action", nargs="?", default="list", choices=["list", "install", "on"],
+                    help="list (default), install an app, or turn on an installed GNOME extension")
+    sp.add_argument("app", nargs="?", help="the app's id, as `btweakz apps` lists it")
+    sp.add_argument("--json", action="store_true")
+    sp.set_defaults(func=cmd_apps)
 
     sp = sub.add_parser("gui", help="open the GTK gallery of schemes")
     sp.add_argument("--install", action="store_true", help="add btweakz to the GNOME app grid")

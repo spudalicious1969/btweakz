@@ -119,7 +119,11 @@ but each of these adds to the effect if you use it:
 
 ### Getting the apps
 
-Already have some of these? Btweakz themes them as they are. To get the rest in one go:
+Already have some of these? Btweakz themes them as they are. For the rest, click **Apps…** in the
+window: it lists everything here, ticks off what you have, and has an **Install** button for each
+one your system's software carries (it asks for your password, and the new app gets your current
+theme straight away). The others link to their own install pages. From a terminal,
+`btweakz apps` shows the same list. Or get them all in one go:
 
 ```bash
 # Ubuntu

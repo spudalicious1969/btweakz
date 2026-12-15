@@ -341,6 +341,11 @@ class Window(Adw.ApplicationWindow):
         self.good_menu.get_popover().connect("show", lambda *_: self.show_known_good())
         header.pack_end(self.good_menu)
 
+        apps_button = Gtk.Button(label="Apps…",
+                                 tooltip_text="The apps Btweakz can theme: which you have, and getting the rest")
+        apps_button.connect("clicked", lambda *_: self.open_apps())
+        header.pack_end(apps_button)
+
         browse = Gtk.Button(label="Browse online…",
                             tooltip_text="Themes other people have shared, from the Btweakz gallery")
         browse.connect("clicked", lambda *_: self.open_browse())
@@ -835,6 +840,10 @@ class Window(Adw.ApplicationWindow):
     def open_browse(self) -> None:
         from .browse import Browse
         Browse(self).present(self)
+
+    def open_apps(self) -> None:
+        from .apps import Apps
+        Apps(self).present(self)
 
     def theme_got(self, slug: str) -> None:
         """A theme just fetched from the online gallery: into the list and selected."""
