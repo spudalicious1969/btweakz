@@ -130,6 +130,9 @@ file, then `packaging/release.sh NOTES.md`. It builds both packages, signs the .
 index, rebuilds `gh-pages` as one fresh commit (only the latest packages), tags, and makes the
 GitHub release. `--dry-run DIR` does everything but publish. It needs the maintainer's signing key
 (`~/.config/btweakz-release/`), so releases happen on the maintainer's computer.
+After a release it runs `~/.config/btweakz-release/post-release <version>` if that file exists
+and is executable: the place for anything else a release should do on that computer, such as
+rebuilding the gallery (`gallery/README.md`). A failing hook is reported, never fatal.
 
 Choices worth knowing before changing them:
 - **The apt key is a conffile** (`/etc/apt/keyrings/btweakz.gpg`), like the sources file: a

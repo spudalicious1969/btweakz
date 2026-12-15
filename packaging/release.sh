@@ -6,6 +6,8 @@
 #   packaging/release.sh NOTES.md            the real thing
 #   packaging/release.sh --dry-run DIR       build + sign + write the Pages tree into DIR, publish nothing
 #
+# After a real release it runs ~/.config/btweakz-release/post-release VERSION, if that exists.
+#
 # Needs the signing key in ~/.config/btweakz-release (gnupg/ + fingerprint), which only the
 # maintainer's computer has; it never goes to GitHub. Needs dpkg-deb, rpmbuild, rpmsign,
 # apt-ftparchive (apt-utils), createrepo_c, gh.
@@ -123,3 +125,12 @@ git tag -a "v$VERSION" -m "Btweakz $VERSION"
 git push -q origin "v$VERSION"
 gh release create "v$VERSION" "$DEB" "$RPM" --repo "$REPO" --title "Btweakz $VERSION" --notes-file "$NOTES"
 echo "released v$VERSION; Pages updates in a minute or two: $PAGES_URL"
+
+# Anything else this maintainer's computer does per release (e.g. rebuilding a gallery site):
+# an executable post-release in the key folder, given the version. Its failure is reported,
+# not fatal: the release itself is already out.
+HOOK="$KEYDIR/post-release"
+if [[ -x "$HOOK" ]]; then
+    echo "running $HOOK"
+    "$HOOK" "$VERSION" || echo "release: post-release failed (exit $?); the release itself is out" >&2
+fi
