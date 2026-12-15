@@ -16,7 +16,7 @@
 // that uses it falls back to its own colours wherever the script isn't installed. Guide for
 // site owners: docs/websites.md.
 //
-//   --btz-base00 … --btz-base0F, --btz-font-ui, --btz-font-mono,
+//   --btz-base00 … --btz-base0F, --btz-accent, --btz-font-ui, --btz-font-mono,
 //   data-btz-scheme="<slug>", data-btz-name="<display name>", data-btz-mode="dark|light".
 
 (function () {
@@ -24,6 +24,7 @@
   var P = BTWEAKZ_PALETTE;
   function paint(root) {
     for (var k in P.colors) root.style.setProperty("--btz-" + k, P.colors[k]);
+    if (P.accent) root.style.setProperty("--btz-accent", P.accent);
     root.setAttribute("data-btz-scheme", P.slug);
     root.setAttribute("data-btz-name", P.name);
     root.setAttribute("data-btz-mode", P.mode);

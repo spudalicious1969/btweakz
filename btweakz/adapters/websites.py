@@ -23,7 +23,7 @@ says when one needs reinstalling.
 
 On a matching page "Sites built for Btweakz" (`userscripts/sites.user.js`) sets, on <html>:
 
-- the 16 custom properties `--btz-base00` … `--btz-base0F`,
+- the 16 custom properties `--btz-base00` … `--btz-base0F`, and `--btz-accent` (the one it leads with),
 - `--btz-font-ui` and `--btz-font-mono`: the desktop's fonts, by name (GNOME only),
 - `data-btz-scheme="<slug>"`, `data-btz-name="<display name>"`, `data-btz-mode="dark|light"`.
 

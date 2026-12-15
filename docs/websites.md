@@ -32,6 +32,7 @@ On every listed site the script adds these to the page's `<html>` element:
 | What | Example | Meaning |
 |---|---|---|
 | `--btz-base00` … `--btz-base0F` | `#1d2021` | The theme's 16 colours ([base16](https://github.com/tinted-theming/home/blob/main/styling.md)) |
+| `--btz-accent` | `#7e9cd8` | The one colour the theme leads with: base0D when it reads well on the ground, else its most legible hue, or the theme's own pick. Use it for the thing that matters most |
 | `--btz-font-ui` | `"Ubuntu Sans", system-ui, sans-serif` | The desktop's interface font (when Btweakz can read it from GNOME) |
 | `--btz-font-mono` | `"Adwaita Mono", ui-monospace, monospace` | The desktop's monospace font |
 | `data-btz-scheme` | `gruvbox-dark-hard` | Which theme is on. Present only when Btweakz is. |
