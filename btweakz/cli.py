@@ -344,6 +344,36 @@ def cmd_apps(args):
                 print("Installed, but theming it failed; `btweakz report` has the details.")
 
 
+def cmd_pack(args):
+    from . import bundle
+    p = _load_palette(args.theme)
+    out = Path(args.out).expanduser() if args.out else Path.cwd() / f"{p.slug}{bundle.EXT}"
+    if out.is_dir():
+        out = out / f"{p.slug}{bundle.EXT}"
+    out.write_bytes(bundle.pack(p, by=args.by or ""))
+    print(f"Wrote {out}. Anyone with Btweakz can open it to add {p.name}.")
+
+
+def cmd_add(args):
+    from . import bundle
+    try:
+        b = bundle.load(args.file)
+        same = bundle.have(b)
+        slug = same or bundle.add(b)
+    except bundle.BundleError as err:
+        print(err, file=sys.stderr)
+        sys.exit(1)
+    p = Palette.from_toml(library.find(slug))
+    if same:
+        print(f"You already have {p.name} ({slug}).")
+    else:
+        print(f"Added {p.name} ({slug}){', with its picture' if b.picture else ''}.")
+    if args.apply:
+        cmd_apply(argparse.Namespace(theme=slug, only=None, dry_run=False, json=False))
+    elif not same:
+        print(f"Apply it with: btweakz apply {slug}")
+
+
 def cmd_gui(args):
     root = Path(__file__).resolve().parent.parent
     if args.install:
@@ -357,9 +387,20 @@ def cmd_gui(args):
         shutil.copy(root / "btweakz/gui/icon.svg", icons / "us.spudalicio.btweakz.svg")
         (apps / "us.spudalicio.btweakz.desktop").write_text(
             "[Desktop Entry]\nType=Application\nName=btweakz\nComment=Browse and apply colour schemes\n"
-            f"Exec={root}/bin/btweakz gui\nIcon=us.spudalicio.btweakz\n"
+            f"Exec={root}/bin/btweakz gui %U\nIcon=us.spudalicio.btweakz\n"
+            "MimeType=application/x-btweakz;x-scheme-handler/btweakz;\n"
             "Terminal=false\nCategories=Settings;DesktopSettings;\nStartupWMClass=us.spudalicio.btweakz\n")
-        print("Installed btweakz in your app grid.")
+        # .btweakz files and btweakz:// links open here, as the packages arrange system-wide.
+        mime = Path.home() / ".local/share/mime"
+        (mime / "packages").mkdir(parents=True, exist_ok=True)
+        shutil.copy(root / "packaging/us.spudalicio.btweakz.mime.xml", mime / "packages/us.spudalicio.btweakz.xml")
+        for cmd in (["update-mime-database", str(mime)], ["update-desktop-database", str(apps)]):
+            if shutil.which(cmd[0]):
+                subprocess.run(cmd, capture_output=True)
+        if shutil.which("xdg-mime"):
+            subprocess.run(["xdg-mime", "default", "us.spudalicio.btweakz.desktop", "x-scheme-handler/btweakz"],
+                           capture_output=True)
+        print("Installed btweakz in your app grid; .btweakz files and btweakz:// links open in it.")
         return
     # PyGObject comes from apt, so the GUI runs on the system python, not the venv.
     python = shutil.which("python3", path="/usr/bin:/bin")
@@ -368,7 +409,7 @@ def cmd_gui(args):
         print("The GUI needs GTK4 and libadwaita for the system python:\n"
               "  sudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1")
         sys.exit(1)
-    os.execve(python, [python, "-P", "-m", "btweakz.gui"], {**os.environ, "PYTHONPATH": str(root)})
+    os.execve(python, [python, "-P", "-m", "btweakz.gui", *args.open], {**os.environ, "PYTHONPATH": str(root)})
 
 
 def cmd_match(args):
@@ -862,8 +903,20 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--json", action="store_true")
     sp.set_defaults(func=cmd_apps)
 
+    sp = sub.add_parser("pack", help="save a theme as a .btweakz file (with its picture) to give someone")
+    sp.add_argument("theme")
+    sp.add_argument("-o", "--out", help="the file or folder to write (default: <theme>.btweakz here)")
+    sp.add_argument("--by", help="the name to show as who shared it")
+    sp.set_defaults(func=cmd_pack)
+
+    sp = sub.add_parser("add", help="add a theme from a .btweakz file or a btweakz:// link")
+    sp.add_argument("file", help="a .btweakz file, or a btweakz://get/<theme> link")
+    sp.add_argument("--apply", action="store_true", help="apply it straight away")
+    sp.set_defaults(func=cmd_add)
+
     sp = sub.add_parser("gui", help="open the GTK gallery of schemes")
     sp.add_argument("--install", action="store_true", help="add btweakz to the GNOME app grid")
+    sp.add_argument("open", nargs="*", help="a .btweakz file or btweakz:// link to offer")
     sp.set_defaults(func=cmd_gui)
 
     sp = sub.add_parser("find-wallpaper", help="search Wallhaven for wallpapers matching a theme's dominant accent")

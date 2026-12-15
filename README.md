@@ -101,6 +101,17 @@ doesn't have yet). **Get** adds one to your themes, picture and all, ready to ap
 already have is never overwritten. From the command line: `btweakz browse`, then
 `btweakz get <theme>`.
 
+On the gallery's own pages, **Get in Btweakz** does the same from your browser: it opens Btweakz,
+which shows the theme and asks before adding it. (The first time, the browser asks whether to open
+Btweakz.)
+
+## Give a theme to a friend
+
+Select a theme and click **Save as file…**: you get one `.btweakz` file with the theme and its
+picture. Send it however you like. When they open it (double-click it, or click it in the browser's
+downloads), Btweakz shows them the theme and asks before adding it. The gallery has a `.btweakz`
+for every theme too. From the command line: `btweakz pack <theme>` and `btweakz add <file>`.
+
 ## What it themes
 
 Btweakz themes whatever it finds and quietly skips the rest. Nothing needs setting up first,

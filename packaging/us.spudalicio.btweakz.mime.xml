@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A .btweakz file: one Btweakz theme with its picture. A zip whose first entry is an
+     uncompressed "mimetype" holding the type, the way an .epub is. -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-btweakz">
+    <comment>Btweakz theme</comment>
+    <sub-class-of type="application/zip"/>
+    <icon name="us.spudalicio.btweakz"/>
+    <glob pattern="*.btweakz"/>
+    <magic priority="70">
+      <match type="string" offset="30" value="mimetypeapplication/x-btweakz"/>
+    </magic>
+  </mime-type>
+</mime-info>

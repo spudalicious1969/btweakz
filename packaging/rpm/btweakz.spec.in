@@ -68,6 +68,7 @@ fi
 /usr/share/btweakz
 /usr/share/applications/us.spudalicio.btweakz.desktop
 /usr/share/metainfo/us.spudalicio.btweakz.metainfo.xml
+/usr/share/mime/packages/us.spudalicio.btweakz.xml
 /usr/share/icons/hicolor/scalable/apps/us.spudalicio.btweakz.svg
 /usr/share/icons/hicolor/128x128/apps/us.spudalicio.btweakz.png
 %config(noreplace) /etc/yum.repos.d/btweakz.repo

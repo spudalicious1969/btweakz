@@ -41,6 +41,7 @@ sys.path.insert(0, str(ROOT))
 
 from PIL import Image  # noqa: E402
 
+from btweakz import bundle  # noqa: E402
 from btweakz.adapters import chrome, ghostty, websites  # noqa: E402
 from btweakz.adapters import windows_terminal as wt  # noqa: E402
 from btweakz.exporters import mattermost, vscode  # noqa: E402
@@ -346,10 +347,11 @@ def theme_page(p: Palette, toml_text: str, files: dict, wall_name: str | None, b
     <h1>{e(p.name)}</h1>
     {f'<p class="lede">{d}</p>' if d else ''}
     <div class="actions">
-      {dl(wall_name, "Download wallpaper") if wall_name else ""}
-      {dl(f"{p.slug}.toml", "Theme file")}
+      <a class="button" href="{bundle.SCHEME}://get/{p.slug}">{"Get in Btweakz" if by else "Open in Btweakz"}</a>
+      <a class="button ghost" href="{p.slug}{bundle.EXT}" download>Download .btweakz</a>
+      {f'<a class="button ghost" href="{wall_name}" download>Download wallpaper</a>' if wall_name else ""}
     </div>
-    <p class="small">{"Got Btweakz? Find it under <strong>Browse online…</strong> and click Get." if by else "Comes with Btweakz: it's already in your themes."}</p>
+    <p class="small">{"<strong>Get in Btweakz</strong> opens Btweakz on this computer and asks before adding it." if by else "Comes with Btweakz, so it's already in your themes: <strong>Open in Btweakz</strong> takes you to it."} The first time, your browser asks to open Btweakz. The <strong>.btweakz</strong> file is the same theme, picture and all, to keep or send to a friend: open it and Btweakz adds it.</p>
   </div>
 </section>
 <section class="wrap">
@@ -394,7 +396,8 @@ def build(out: Path, sites: list[str], shared_dir: Path | None = None) -> list[s
             shutil.copy2(wall, d / wall_name)
         else:
             (d / "stand-in.jpg").unlink()
-        (d / f"{p.slug}.toml").write_text(toml_text)
+        (d / f"{p.slug}.toml").write_text(toml_text)   # what Browse online's Get reads
+        (d / f"{p.slug}{bundle.EXT}").write_bytes(bundle.pack(p, toml_text, by=by, picture=wall))
         (d / f"btweakz-{p.slug}.vsix").write_bytes(vscode.vsix(p))
         (d / f"btweakz-{p.slug}-chrome.zip").write_bytes(chrome_zip(p))
         wt_text = json.dumps({k: v for k, v in wt.scheme_entry(p).items() if not k.startswith("_")}, indent=2) + "\n"

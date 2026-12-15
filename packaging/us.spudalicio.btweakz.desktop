@@ -2,7 +2,8 @@
 Type=Application
 Name=Btweakz
 Comment=One colour theme for your whole desktop
-Exec=btweakz gui
+Exec=btweakz gui %U
+MimeType=application/x-btweakz;x-scheme-handler/btweakz;
 Icon=us.spudalicio.btweakz
 Terminal=false
 Categories=Settings;DesktopSettings;GTK;

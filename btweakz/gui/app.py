@@ -449,8 +449,15 @@ class Window(Adw.ApplicationWindow):
         self.share_button = Gtk.Button(label="Share this theme…", visible=False, halign=Gtk.Align.START,
                                        css_classes=["flat"])
         self.share_button.connect("clicked", lambda *_: self.ask_share())
+        # Any theme can go out as a .btweakz, picture and all: to email to a friend.
+        save_file = Gtk.Button(label="Save as file…", halign=Gtk.Align.START, css_classes=["flat"],
+                               tooltip_text="Save this theme and its picture as a .btweakz file to give someone")
+        save_file.connect("clicked", lambda *_: self.save_as_file())
+        give = Gtk.Box(spacing=6)
+        give.append(self.share_button)
+        give.append(save_file)
 
-        for w in (self.title_label, self.desc_label, self.preview, self.why, row, self.share_button, self.changes,
+        for w in (self.title_label, self.desc_label, self.preview, self.why, row, give, self.changes,
                   self.build_tmux(),
                   self.wall_label,
                   self.wall_picture, walls):
@@ -841,6 +848,32 @@ class Window(Adw.ApplicationWindow):
         from .browse import Browse
         Browse(self).present(self)
 
+    def save_as_file(self) -> None:
+        if self.current is None:
+            return
+        p = self.current.palette
+        dialog = Gtk.FileDialog(title=f"Save {p.name} as a file", initial_name=f"{p.slug}.btweakz")
+
+        def chosen(_d, result) -> None:
+            try:
+                f = dialog.save_finish(result)
+            except GLib.Error:
+                return   # cancelled
+            if f is None or f.get_path() is None:
+                return
+
+            def done(ok: bool, out: str) -> None:
+                if not ok:
+                    self.stuck("Couldn't save the file", out)
+                    return
+                self.toasts.add_toast(Adw.Toast(
+                    title=f"Saved {GLib.markup_escape_text(Path(f.get_path()).name)}: "
+                          "anyone with Btweakz can open it to add the theme"))
+
+            self.run_cli(["pack", p.slug, "-o", f.get_path()], done)
+
+        dialog.save(self, None, chosen)
+
     def open_apps(self) -> None:
         from .apps import Apps
         Apps(self).present(self)
@@ -1190,6 +1223,17 @@ class Window(Adw.ApplicationWindow):
 
 
 def main() -> None:
-    app = Adw.Application(application_id=APP_ID)
+    # HANDLES_OPEN: a .btweakz file or a btweakz:// link opens here (or in the window already open).
+    app = Adw.Application(application_id=APP_ID, flags=Gio.ApplicationFlags.HANDLES_OPEN)
     app.connect("activate", lambda a: (a.get_active_window() or Window(a)).present())
-    sys.exit(app.run([]))
+
+    def opened(a, files, _n, _hint) -> None:
+        w = a.get_active_window() or Window(a)
+        w.present()
+        from .offer import offer
+        for f in files:
+            uri = f.get_uri()
+            offer(w, uri if uri.startswith("btweakz:") else (f.get_path() or uri))
+
+    app.connect("open", opened)
+    sys.exit(app.run(sys.argv[:1] + sys.argv[1:]))

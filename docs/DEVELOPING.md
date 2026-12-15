@@ -33,6 +33,15 @@ distro: `python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 python3-gi-cairo python3-pil` on
   same command is safe on any machine. `--only` limits a run.
 - **Exporters** (`btweakz/exporters/`) render a palette, or the whole library, into something
   for elsewhere: a VS Code theme, a Mattermost paste block, a JSON library for a web page.
+- **`.btweakz` files** (`btweakz/bundle.py`): one theme + its picture in a zip whose first entry
+  is an uncompressed `mimetype`, like an .epub. The packages register `application/x-btweakz`
+  (`packaging/us.spudalicio.btweakz.mime.xml`) and the `btweakz://get/<slug>` link in the desktop
+  entry; the window (`HANDLES_OPEN`, `gui/offer.py`) asks before adding. A link only ever fetches
+  `t/<slug>/<slug>.btweakz` from the gallery. Adding never overwrites: the same colours = "you
+  already have it"; a different theme with the same slug lands beside it as `<slug>-2`.
+- **Apps** (`btweakz/apps.py`): what each themable app is, whether it's here, and its package on
+  apt/dnf (else a link). The window's Apps page installs through `admin.run()`, then applies the
+  current theme to that one app.
 - **Sources** (`btweakz/sources/`) make palettes: the Tinted Theming library and
   `from-wallpaper`.
 - **Frontends**: the GTK window (`btweakz/gui/`), the Textual app (`btweakz/tui/`) and the CLI

@@ -37,6 +37,7 @@ chmod 755 "$APP/bin/"*
 ln -s ../share/btweakz/bin/btweakz "$STAGE/usr/bin/btweakz"
 ln -s ../share/btweakz/bin/btweakz-nowplaying "$STAGE/usr/bin/btweakz-nowplaying"
 install -Dm644 "$HERE/us.spudalicio.btweakz.desktop" "$STAGE/usr/share/applications/us.spudalicio.btweakz.desktop"
+install -Dm644 "$HERE/us.spudalicio.btweakz.mime.xml" "$STAGE/usr/share/mime/packages/us.spudalicio.btweakz.xml"
 install -Dm644 "$HERE/us.spudalicio.btweakz.metainfo.xml" "$STAGE/usr/share/metainfo/us.spudalicio.btweakz.metainfo.xml"
 install -Dm644 "$ROOT/btweakz/gui/icon.svg" "$STAGE/usr/share/icons/hicolor/scalable/apps/us.spudalicio.btweakz.svg"
 install -Dm644 "$HERE/us.spudalicio.btweakz-128.png" "$STAGE/usr/share/icons/hicolor/128x128/apps/us.spudalicio.btweakz.png"
