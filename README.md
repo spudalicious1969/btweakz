@@ -170,7 +170,7 @@ but each of these adds to the effect if you use it:
 | **Folder icons** | the **Papirus** icon theme with `papirus-folders` ([installing Papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme#installation)) |
 | **Terminals** | **Ghostty**; inside it **tmux**, **btop**, **yazi**, **weechat**, **aerc**, **fastfetch**, **cmus** |
 | **Editors** | **VS Code** (installs and picks a theme called *Btweakz*), **MarkText** |
-| **Chrome / Chromium** | a theme in `~/.config/btweakz/chrome-theme/`: load it once (see below) |
+| **Chrome / Chromium** | a theme in `~/.config/btweakz/chrome-theme/`, and **Dash**, a new-tab page in your colours, in `~/.config/btweakz/start-page/`: load each once (see below) |
 | **Reddit** | through a userscript (see below) |
 | **Web apps** | **Element**, **Nexterm** and **Cypht**, at your own address (Element on app.element.io too), through userscripts (see below) |
 | **Anything else** | a **recipe** (above) teaches Btweakz a new app or website |
@@ -206,6 +206,22 @@ the tabs show little boxes.
 Open `chrome://extensions`, switch on **Developer mode**, click **Load unpacked** and choose the
 folder `~/.config/btweakz/chrome-theme`. After that each new theme replaces it; Chrome shows the
 change the next time it starts.
+
+### Dash, your start page
+
+Dash is a new-tab page: circles for the places you go, a clock and a search box, in your theme.
+Load it like the theme: `chrome://extensions` → **Developer mode** → **Load unpacked** →
+`~/.config/btweakz/start-page`. Chrome asks once whether to keep the new tab page: keep it. To have
+it as your start page and home page too, in Chrome's settings set **On startup** to *Open the New
+Tab page*, and under **Appearance** turn on **Show home button** with *New Tab page*. (Chrome on
+Linux doesn't let an extension set those itself.)
+
+It follows your theme: each apply rewrites it, and the next new tab wears the new colours. Make it
+yours from the cog in the corner (or press **d**): change the circles and links, drag a circle to
+move it, scroll over one to resize it. Everything you change stays in that browser. Press **t**
+for the palette: it lists every theme on this computer, so you can pin one to Dash alone, or
+*Follow this computer* again. **Export** and **Import** (under the cog) carry your whole setup,
+links and layout, to another browser.
 
 ### VS Code on another computer
 

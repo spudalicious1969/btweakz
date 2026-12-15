@@ -1,6 +1,6 @@
 from . import (active, aerc, background, btop, chrome, dash_to_panel, fastfetch, gdm, ghostty, gnome_accent,
                marktext, openbar, papirus, shell_theme, tmux, weechat,
-               vscode, websites, windows_terminal, yazi)
+               startpage, vscode, websites, windows_terminal, yazi)
 
 REGISTRY = {
     "ghostty": ghostty,
@@ -42,6 +42,9 @@ REGISTRY = {
     # palette.js + site userscripts (btweakz/userscripts/, ~/.config/btweakz/userscripts/; web
     # apps get their addresses from webapps.py). The browser does the theming, per computer.
     "websites": websites,
+    # Dash as Chrome's new-tab page, in this palette (an unpacked extension, loaded once).
+    # Skips without Chrome or Chromium.
+    "start-page": startpage,
     # Last on purpose: only a theme that got through the chain counts as active.
     "active": active,
 }

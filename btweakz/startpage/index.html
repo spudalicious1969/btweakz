@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>New tab</title>
+<script src="defaults.js"></script>
+<script src="palette.js"></script>
+<script src="btz.js"></script>
+<script src="early.js"></script>
+<link rel="stylesheet" href="fonts.css">
+<style>
+  /* Palette arrives from themes.json (btweakz base16). These are Kanagawa,
+     inlined so the page is correct before the fetch resolves — this loads on
+     every new tab and must never flash an unstyled ground. */
+  :root {
+    --bg:#1f1f28; --surface:#16161d; --line:#223249;
+    --dim:#54546d; --mid:#727169; --fg:#dcd7ba; --soft:#c8c093;
+    --accent:#c34043;
+    --rail: 19rem;
+  }
+
+  *,*::before,*::after { box-sizing:border-box; }
+
+  html,body { height:100%; }
+  body {
+    margin:0;
+    background:var(--bg);
+    color:var(--fg);
+    font-family:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    transition:background .45s ease, color .45s ease;
+  }
+  html.first body { transition:none; }
+
+  .mono { font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,monospace; }
+
+  /* No shell, no rail. The canvas IS the page — the rail was 19rem of mostly
+     empty space carrying four small things, and the clock belongs in the
+     composition rather than beside it. A clock face is already a circle. */
+  .shell { min-height:100vh; display:flex; flex-direction:column; }
+
+  /* The only chrome left. Bottom-left, clear of the composition, big enough to
+     hit and quiet enough to forget about. */
+  .cog {
+    position:fixed; left:1.4rem; bottom:1.4rem; z-index:60;
+    width:2.5rem; height:2.5rem; border-radius:50%;
+    background:var(--bg); border:1px solid var(--rule); color:var(--dim);
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+    transition:color .2s, border-color .2s, transform .35s cubic-bezier(.2,1,.2,1);
+  }
+  .cog:hover, .cog:focus-visible {
+    color:var(--accent); border-color:var(--accent); transform:rotate(60deg); outline:none;
+  }
+  .cog svg { width:1.1rem; height:1.1rem; display:block; }
+
+  /* The clock is a full member of the composition — draggable and resizable
+     like everything else — but it is not a door, so it is a div and never
+     navigates. */
+  .orb.clockface .name { font-variant-numeric:tabular-nums; letter-spacing:-.03em; }
+  .orb.clockface .what { opacity:1; }
+
+  /* The search circle. Its label IS the input: the placeholder is set in the
+     same Righteous as every other door name, so at rest it reads as one more
+     circle called "search", and typing into it just replaces the word. */
+  .orb.searchface { cursor:grab; }
+  .orb.searchface form { position:relative; z-index:2; margin:0; display:flex; justify-content:center; }
+  .orb.searchface input.name {
+    pointer-events:auto; cursor:text;
+    background:none; border:none; outline:none; padding:0; margin:0;
+    color:var(--fg); text-align:center; caret-color:var(--accent);
+    -webkit-appearance:none; appearance:none;
+  }
+  .orb.searchface input.name::placeholder { color:inherit; opacity:1; transition:opacity .2s ease; }
+  .orb.searchface input.name:focus::placeholder { opacity:.3; }
+  .orb.searchface input.name::-webkit-search-cancel-button { display:none; }
+  .orb.searchface.filled input.name { color:var(--bg); }
+  .orb.searchface:focus-within .what { opacity:1; }
+  .orb.searchface:focus-within { filter:brightness(1.12); z-index:20; outline:2px solid var(--accent); outline-offset:4px; }
+
+
+  /* ---------- the constellation ---------- */
+
+  main { padding:1.5rem 2rem 1.25rem; min-width:0; flex:1; display:flex; flex-direction:column; }
+
+  :root { --rule:rgba(128,128,128,.22); }
+  @supports (color:color-mix(in srgb, red 50%, transparent)) {
+    :root { --rule:color-mix(in srgb, var(--fg) 18%, transparent); }
+  }
+
+  /* The field is a fixed aspect box; circles carry NORMALISED coordinates from
+     the packer and are scaled into it. Resizing therefore never re-packs —
+     the constellation keeps the same shape, so muscle memory survives a window
+     drag. That matters more here than on a list: you aim at these. */
+  .field { position:relative; flex:1; min-height:22rem; margin:0 0 .5rem; }
+
+  /* A Noland / Panton target: flat hard-edged annuli, no gradients. Rings are
+     painted from base16's EIGHT HUE SLOTS, so every one of the 688 schemes
+     yields a different poster and no colour here is hand-picked. */
+
+  /* The paint is a CHILD, not the orb's own background, because the overprint
+     blend must not touch the label. Screen-printed posters overlap inks and the
+     crossing area becomes a third colour — that is what mix-blend-mode does
+     here, and it is the whole reason overlapping is worth allowing. */
+  .orb .paint {
+    position:absolute; inset:0; border-radius:50%;
+    mix-blend-mode:var(--overprint, screen);
+    pointer-events:none;
+  }
+
+  .orb {
+    position:absolute; border-radius:50%;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; text-decoration:none; color:var(--fg);
+    transform:translate(-50%,-50%);
+    transition:filter .25s ease;
+    outline:none; cursor:grab;
+    touch-action:none;
+  }
+  .orb.dragging { cursor:grabbing; transition:none; }
+  /* While a circle is held, a second finger anywhere pinches IT, not the page. */
+  html.held, html.held * { touch-action:none; }
+  .orb .name {
+    font-family:"Righteous","Bricolage Grotesque",system-ui,sans-serif;
+    font-weight:400; letter-spacing:.005em; line-height:1;
+    position:relative; z-index:2; pointer-events:none;
+  }
+  /* A filled orb has no flat core, so its label is knocked out in the ground
+     colour instead — the poster convention, and the only readable option. */
+  .orb.filled .name { color:var(--bg); }
+  .orb .what {
+    font-size:.55rem; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--mid); margin-top:.6em; padding:0 1em;
+    opacity:0; transition:opacity .2s ease;
+    position:relative; z-index:2; pointer-events:none;
+  }
+  .orb.filled .what { color:var(--bg); }
+  .orb:hover .what, .orb:focus-visible .what { opacity:1; }
+  .orb:hover, .orb:focus-visible { filter:brightness(1.12); z-index:20; }
+  .orb:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
+
+  /* Circles may run off the edge. Album sleeves crop their circles constantly
+     and it is the difference between a diagram and a composition. */
+  .field { position:relative; flex:1; min-height:22rem; margin:0 0 .5rem; overflow:hidden; }
+
+  /* ⚠ These were --dim when the drawer held two lines of hint. It now carries
+     three paragraphs and eight buttons, and --dim is the one role a base16
+     scheme makes no contrast promise about — the same trap that made the old
+     grid invisible in Gruvbox hard. Prose and controls sit on --mid; only the
+     tiny field captions stay --dim. */
+  .drawer .hint {
+    font-size:.55rem; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--mid); line-height:1.7;
+  }
+  .drawer .hint b { color:var(--fg); font-weight:400; }
+  .drawer .reset {
+    background:none; border:1px solid var(--rule); color:var(--mid); cursor:pointer;
+    padding:.4rem .7rem; font-size:.55rem; letter-spacing:.18em; text-transform:uppercase;
+    font-family:"JetBrains Mono",monospace; margin:.5rem .4rem 0 0;
+  }
+  .drawer .reset:hover { color:var(--accent); border-color:var(--accent); }
+
+  .band {
+    display:flex; align-items:center; gap:1.1rem;
+    margin:1.5rem 0 .9rem; padding-left:3.6rem;
+  }
+  .band h2 {
+    font-size:.62rem; letter-spacing:.34em; text-transform:uppercase;
+    color:var(--accent); font-weight:500; margin:0; white-space:nowrap;
+  }
+  .band .rule { height:1px; background:var(--rule); flex:1; }
+
+  /* ---------- out there ---------- */
+
+  .out { display:flex; flex-wrap:wrap; gap:.4rem 0; padding-left:3.6rem; }
+  .out a {
+    color:var(--mid); text-decoration:none;
+    font-size:.78rem; letter-spacing:.02em;
+    padding:.3rem .95rem .3rem 0; margin-right:.95rem;
+    border-right:1px solid var(--rule);
+    transition:color .18s ease;
+  }
+  .out a:last-child { border-right:none; }
+  .out a:hover, .out a:focus-visible { color:var(--accent); outline:none; }
+
+  /* ---------- theme drawer ---------- */
+
+  .drawer {
+    position:fixed; top:0; right:0; height:100vh; width:25rem; max-width:90vw;
+    background:var(--surface); border-left:1px solid var(--line);
+    transform:translateX(101%); transition:transform .42s cubic-bezier(.16,1,.3,1);
+    z-index:50; display:flex; flex-direction:column; padding:2rem 1.5rem 1.25rem;
+  }
+  .drawer.open { transform:translateX(0); }
+  .drawer h2 {
+    font-size:.62rem; letter-spacing:.3em; text-transform:uppercase;
+    color:var(--accent); margin:0 0 1.25rem; font-weight:500;
+  }
+  .drawer input {
+    width:100%; padding:.7rem .8rem; background:var(--bg); color:var(--fg);
+    border:1px solid var(--line); outline:none; margin-bottom:1rem;
+    font-family:"JetBrains Mono",monospace; font-size:.75rem;
+  }
+  .drawer input:focus { border-color:var(--accent); }
+  .theme-list { overflow-y:auto; flex:1; margin:0 -.35rem; }
+  .theme-row {
+    display:flex; align-items:center; gap:.6rem; width:100%;
+    background:none; border:none; color:var(--fg); cursor:pointer;
+    padding:.42rem .35rem; text-align:left; font:inherit; font-size:.78rem;
+  }
+  .theme-row:hover, .theme-row:focus-visible { background:var(--bg); color:var(--accent); outline:none; }
+  .theme-row[aria-current="true"] { color:var(--accent); }
+  .swatch { width:2.4rem; height:.85rem; flex:none; display:flex; border:1px solid var(--line); }
+  .swatch i { flex:1; }
+  .drawer-close {
+    background:none; border:1px solid var(--line); color:var(--mid); cursor:pointer;
+    padding:.5rem; margin-top:.9rem; font-size:.6rem; letter-spacing:.2em; text-transform:uppercase;
+  }
+  .drawer-close:hover { color:var(--accent); border-color:var(--accent); }
+
+  .scrim {
+    position:fixed; inset:0; background:#000; opacity:0; pointer-events:none;
+    transition:opacity .35s ease; z-index:40;
+  }
+  .scrim.on { opacity:.45; pointer-events:auto; }
+
+  ::-webkit-scrollbar { width:5px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  ::-webkit-scrollbar-thumb { background:var(--line); }
+  ::-webkit-scrollbar-thumb:hover { background:var(--accent); }
+
+  /* ---------- drawer tabs ---------- */
+
+  /* The drawer stopped being a palette picker the moment the doors became
+     editable, so it is a tabbed dialog now. Palette stays the default panel —
+     it is the one he opens most, and `t` still lands on it. */
+  .tabs { display:flex; margin:0 0 1.15rem; border-bottom:1px solid var(--line); flex:none; }
+  .tab {
+    flex:1; background:none; border:none; border-bottom:2px solid transparent;
+    color:var(--dim); cursor:pointer; padding:.55rem .2rem .5rem;
+    font-family:"JetBrains Mono",monospace; font-size:.55rem;
+    letter-spacing:.2em; text-transform:uppercase;
+  }
+  .tab:hover { color:var(--mid); }
+  .tab[aria-selected="true"] { color:var(--accent); border-bottom-color:var(--accent); }
+  .panel { display:none; flex:1; min-height:0; flex-direction:column; }
+  .panel.on { display:flex; }
+
+  /* Small section labels are the page's established home for the accent —
+     "OUT THERE" and the drawer's own title already sit there. (Law 2 is about
+     accenting a glyph inside large bright TEXT, which is a different thing.) */
+  .drawer h3 {
+    font-size:.55rem; letter-spacing:.24em; text-transform:uppercase;
+    color:var(--accent); font-weight:400; margin:1.4rem 0 .5rem;
+    font-family:"JetBrains Mono",monospace;
+  }
+  .drawer h3:first-child { margin-top:0; }
+  .drawer textarea {
+    width:100%; height:10rem; margin-top:.7rem; padding:.6rem;
+    background:var(--bg); color:var(--fg); border:1px solid var(--line);
+    outline:none; resize:vertical;
+    font-family:"JetBrains Mono",monospace; font-size:.62rem; line-height:1.55;
+  }
+  .drawer textarea:focus { border-color:var(--accent); }
+  .setup { overflow-y:auto; flex:1; min-height:0; padding-right:.2rem; }
+
+  /* ---------- the doors editor ---------- */
+
+  .doors { overflow-y:auto; flex:1; min-height:0; margin:0 -.35rem; padding:0 .35rem; }
+
+  .door { border:1px solid var(--rule); margin-bottom:.35rem; }
+  .door.open { border-color:var(--accent); }
+  .door-head {
+    display:flex; align-items:center; gap:.55rem; width:100%;
+    background:none; border:none; color:var(--fg); cursor:pointer;
+    padding:.45rem .55rem; text-align:left; font:inherit; font-size:.78rem;
+  }
+  .door-head:hover, .door-head:focus-visible { color:var(--accent); outline:none; }
+  /* The dot repeats the poster's own vocabulary — an outline orb reads as an
+     outline dot, a filled one as a filled dot — so the list and the field are
+     obviously the same eight objects. */
+  .door-head .dot { width:.62rem; height:.62rem; border-radius:50%; flex:none; border:1px solid currentColor; }
+  .door-head .dot.filled { background:currentColor; }
+  .door-head .label { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .door-head .sub {
+    margin-left:auto; padding-left:.5rem; color:var(--dim); flex:none;
+    font-size:.55rem; letter-spacing:.08em;
+    font-family:"JetBrains Mono",monospace;
+    max-width:9rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+
+  .door-body { padding:.1rem .55rem .7rem; display:none; }
+  .door.open .door-body { display:block; }
+  .door-body label {
+    display:block; font-size:.5rem; letter-spacing:.2em; text-transform:uppercase;
+    color:var(--dim); margin:.6rem 0 .2rem; font-family:"JetBrains Mono",monospace;
+  }
+  .door-body input {
+    width:100%; padding:.4rem .5rem; background:var(--bg); color:var(--fg);
+    border:1px solid var(--line); outline:none; margin:0;
+    font-family:"JetBrains Mono",monospace; font-size:.7rem;
+  }
+  .door-body input:focus { border-color:var(--accent); }
+
+  .chips { display:flex; gap:.35rem; align-items:center; margin-top:.75rem; flex-wrap:wrap; }
+  .chip {
+    background:none; border:1px solid var(--rule); color:var(--mid); cursor:pointer;
+    padding:.3rem .55rem; font-size:.5rem; letter-spacing:.16em; text-transform:uppercase;
+    font-family:"JetBrains Mono",monospace; white-space:nowrap;
+  }
+  .chip:hover, .chip:focus-visible { color:var(--accent); border-color:var(--accent); outline:none; }
+  .chip[aria-pressed="true"] { color:var(--accent); border-color:var(--accent); }
+  .chip.end { margin-left:auto; }
+  .chip[disabled] { opacity:.35; cursor:default; }
+  .chip[disabled]:hover { color:var(--mid); border-color:var(--rule); }
+
+  /* A door with no link yet is dimmed rather than hidden, in the field AND in
+     the rail — you can see at a glance which ones you started and never
+     finished, without the page looking broken to anyone else. */
+  .orb.blank { opacity:.45; }
+  .out a.blank { opacity:.45; }
+
+  /* ---------- first run ---------- */
+
+  /* This page is meant to be handed to people now, so it says so once, quietly,
+     and never again. It appears only when nothing has been edited here yet. */
+  .hello {
+    position:fixed; left:1.4rem; bottom:4.7rem; z-index:60; max-width:min(22rem,82vw);
+    background:var(--surface); border:1px solid var(--rule);
+    padding:.75rem .85rem; display:flex; gap:.5rem; align-items:flex-start;
+    font-size:.63rem; line-height:1.75; letter-spacing:.05em; color:var(--mid);
+    opacity:0; transform:translateY(.4rem); pointer-events:none;
+    transition:opacity .55s ease, transform .55s ease;
+  }
+  .hello.on { opacity:1; transform:none; pointer-events:auto; }
+  .hello b { color:var(--fg); font-weight:500; }
+  .hello button { background:none; border:none; cursor:pointer; font:inherit; color:var(--dim); padding:0; }
+  .hello button:hover { color:var(--accent); }
+  .hello .go { color:var(--accent); text-decoration:underline; text-underline-offset:3px; }
+  .hello .x { margin-left:.3rem; font-size:1rem; line-height:1; flex:none; }
+
+  /* ---------- narrow ---------- */
+
+  @media (max-width:640px) {
+    main { padding:1rem 1rem .75rem; }
+    .cog { left:.9rem; bottom:.9rem; }
+    .band, .out { padding-left:3rem; }
+  }
+
+  @media (prefers-reduced-motion:reduce) {
+    *,*::before,*::after { transition:none !important; animation:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <main>
+    <div class="field" id="field"></div>
+
+    <div class="band" id="band">
+      <h2>Out there</h2><span class="rule"></span>
+    </div>
+    <section class="out" id="out"></section>
+  </main>
+
+</div>
+
+<button class="cog" id="cog" aria-label="Settings" aria-haspopup="dialog">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+       stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="3.2"/>
+    <path d="M12 2.4v2.6M12 19v2.6M21.6 12H19M5 12H2.4M18.8 5.2l-1.9 1.9M7.1 16.9l-1.9 1.9M18.8 18.8l-1.9-1.9M7.1 7.1 5.2 5.2"/>
+  </svg>
+</button>
+
+<div class="scrim" id="scrim"></div>
+
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Dash settings">
+  <h2>Dash</h2>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" type="button" id="tab-doors"   role="tab" aria-selected="false" aria-controls="panel-doors">Doors</button>
+    <button class="tab" type="button" id="tab-palette" role="tab" aria-selected="true"  aria-controls="panel-palette">Palette</button>
+    <button class="tab" type="button" id="tab-setup"   role="tab" aria-selected="false" aria-controls="panel-setup">Setup</button>
+  </div>
+
+  <section class="panel" id="panel-doors" role="tabpanel" aria-labelledby="tab-doors">
+    <div class="doors" id="doors-list"></div>
+    <div class="chips" id="add-row">
+      <button class="chip" type="button" id="add-circle">+ Circle</button>
+      <button class="chip" type="button" id="add-rail">+ Rail link</button>
+      <button class="chip" type="button" id="add-clock">+ Clock</button>
+      <button class="chip" type="button" id="add-search">+ Search</button>
+    </div>
+  </section>
+
+  <section class="panel on" id="panel-palette" role="tabpanel" aria-labelledby="tab-palette">
+    <span class="theme-now mono" id="theme-now" hidden></span>
+    <input id="theme-search" type="search" placeholder="search 688 schemes…" autocomplete="off">
+    <div class="theme-list" id="theme-list"></div>
+  </section>
+
+  <section class="panel" id="panel-setup" role="tabpanel" aria-labelledby="tab-setup">
+    <div class="setup">
+      <h3>The composition</h3>
+      <p class="hint mono">
+        <b>drag</b> a circle to move it<br>
+        <b>scroll</b> over one to resize it &middot; <b>pinch</b> on a phone<br>
+        <b>t</b> opens the palette &middot; <b>d</b> opens the doors<br>
+        <b>/</b> jumps to the search circle
+      </p>
+      <button class="reset mono" type="button" id="reset">Reset layout</button>
+
+      <h3>Make it yours</h3>
+      <p class="hint mono">
+        every change here lives in <b>this browser only</b>.<br>
+        nothing you do reaches anyone else&rsquo;s dash &mdash;<br>
+        which is why there is no password on this drawer.
+      </p>
+      <button class="reset mono" type="button" id="start-fresh">Start fresh</button>
+      <button class="reset mono" type="button" id="restore-shipped">Restore shipped set</button>
+
+      <h3>Carry it somewhere</h3>
+      <p class="hint mono">
+        one blob of json: your doors, your rail,<br>
+        and the composition you dragged them into.
+      </p>
+      <button class="reset mono" type="button" id="do-export">Export</button>
+      <button class="reset mono" type="button" id="do-import">Import</button>
+      <textarea id="io" spellcheck="false" hidden aria-label="Configuration"></textarea>
+      <div class="chips" id="io-actions" hidden>
+        <button class="chip" type="button" id="io-apply">Apply</button>
+        <button class="chip" type="button" id="io-copy">Copy</button>
+        <button class="chip end" type="button" id="io-hide">Done</button>
+      </div>
+      <p class="hint mono" id="io-msg"></p>
+    </div>
+  </section>
+
+  <button class="drawer-close mono" id="drawer-close">Close</button>
+</div>
+
+<script src="dash.js"></script>
+</body>
+</html>

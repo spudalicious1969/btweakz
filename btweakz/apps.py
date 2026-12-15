@@ -77,6 +77,11 @@ APPS = [
         "Other apps", "chrome",
         commands=("google-chrome", "google-chrome-stable", "chromium", "chromium-browser"),
         packages={"dnf": "chromium"}, link="https://www.google.com/chrome/"),
+    App("start-page", "Dash, the start page", "Your new tab in Chrome or Chromium: circles for your "
+        "links, a clock and search, in your theme. Load ~/.config/btweakz/start-page once (see README).",
+        "Other apps", "start-page",
+        commands=("google-chrome", "google-chrome-stable", "chromium", "chromium-browser"),
+        packages={"dnf": "chromium"}, link="https://www.google.com/chrome/"),
     App("vscode", "VS Code", "A code editor; Btweakz installs a theme called Btweakz into it.",
         "Other apps", "vscode", commands=("code",), link="https://code.visualstudio.com/download"),
     App("marktext", "MarkText", "A writing app for Markdown.", "Other apps", "marktext",

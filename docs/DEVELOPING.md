@@ -88,6 +88,7 @@ Conventions worth knowing before you extend it:
 | `gdm` | The login screen, wallpaper blurred and dimmed: Ubuntu through update-alternatives, Fedora through a resource overlay. Admin rights. |
 | `papirus` | Folder colours baked into Papirus (`btweakz/papirus_tint.py`). Needs `papirus-folders`. Admin rights. |
 | `chrome` | An unpacked Chrome theme in `~/.config/btweakz/chrome-theme/`. |
+| `start-page` | Dash (`btweakz/startpage/`) as an unpacked new-tab extension in `~/.config/btweakz/start-page/`, with this computer's `palette.js` (painted by `btz.js` as `--btz-*`) and a `themes.json` of the whole library for its drawer (rebuilt only when a theme file changed). No inline script (extension pages forbid it); fonts are local. A website copy (dash.spudalicio.us) replaces `defaults.js` with its own doors. |
 | `vscode`, `marktext` | A VS Code theme (`btweakz-theme.vsix`, kept in `~/.config/btweakz/vscode/` and installed when VS Code is here); MarkText's custom CSS. |
 | `websites` | Userscripts that paint sites from the palette; see [websites.md](websites.md). Web apps at the user's own address (Nexterm, Cypht) get theirs once `webapps.py` has an address. |
 | `active` | Records the theme in use and writes `palette.toml`. Always last. |
