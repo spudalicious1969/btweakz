@@ -248,6 +248,7 @@
       cache.map[href] = { css, seen: now };
       save();
       for (const l of document.querySelectorAll('link[rel~="stylesheet"]')) if (l.href === href) place(l, css);
+      frame();
     }).catch(e => console.warn('btweakz: could not translate', href, e))
       .finally(() => pending.delete(href));
   }
@@ -264,15 +265,69 @@
     (document.head || document.documentElement).appendChild(el);
   }
 
+  // ---- inline greens --------------------------------------------------------
+  // Promo cards ("Try the Miniplayer") get their colours from script, written
+  // into style="…", where no stylesheet reaches. Only Spotify's brand greens are
+  // swapped there: every other inline colour is the cover art's, and stays.
+
+  const brandGreen = rgb => { const l = toLab(rgb); return chroma(l) >= 0.05 && angle(hue(l), SPOTIFY_GREEN) < 0.5; };
+  const written = new WeakMap();
+  function fixInline(el) {
+    const s = el.getAttribute('style');
+    if (!s || written.get(el) === s || !HAS.test(s)) return;
+    const out = s
+      .replace(HEX, m => { const c = parseHex(m); return brandGreen(c.rgb) ? colour(c) : m; })
+      .replace(RGB, (m, r, g, b, a) => brandGreen([+r, +g, +b]) ? colour({
+        rgb: [+r, +g, +b], a: a === undefined ? 1 : a.endsWith('%') ? parseFloat(a) / 100 : +a }) : m);
+    written.set(el, out);
+    if (out !== s) el.setAttribute('style', out);
+  }
+
+  // ---- the title bar ---------------------------------------------------------
+  // An installed Spotify app window takes its title bar from <meta theme-color>,
+  // which Spotify doesn't set. Give it the colour the page REALLY paints along its
+  // top edge (read off the screen, not assumed), so bar and page are one surface.
+
+  let frameSoon = 0;
+  function frame() {
+    clearTimeout(frameSoon);
+    frameSoon = setTimeout(() => {
+      let el = document.elementFromPoint(innerWidth - 20, 2), bg = '';
+      while (el) {
+        bg = getComputedStyle(el).backgroundColor;
+        if (bg && !/^rgba\(.*,\s*0\)$|transparent/.test(bg)) break;
+        el = el.parentElement; bg = '';
+      }
+      if (!bg) bg = C.base00;
+      // rasterise one pixel: whatever syntax the browser reported, a canvas must resolve it
+      const cv = document.createElement('canvas'); cv.width = cv.height = 1;
+      const ctx = cv.getContext('2d'); ctx.fillStyle = bg; ctx.fillRect(0, 0, 1, 1);
+      const hex = fmt([...ctx.getImageData(0, 0, 1, 1).data.slice(0, 3)], 1);
+      let meta = document.querySelector('meta[name="theme-color"]');
+      if (!meta) { meta = document.createElement('meta'); meta.name = 'theme-color'; document.head.appendChild(meta); }
+      if (meta.content !== hex) meta.content = hex;
+    }, 250);
+  }
+
   function start() {
     scan();
     new MutationObserver(muts => {
-      for (const m of muts) for (const n of m.addedNodes) {
-        if (n.nodeName === 'LINK') handle(n);
-        else if (n.nodeName === 'HEAD') { scan(); extras(); }
+      for (const m of muts) {
+        if (m.type === 'attributes') { fixInline(m.target); continue; }
+        for (const n of m.addedNodes) {
+          if (n.nodeName === 'LINK') handle(n);
+          else if (n.nodeName === 'HEAD') { scan(); extras(); }
+          if (n.nodeType === 1) {
+            if (n.hasAttribute('style')) fixInline(n);
+            for (const e of n.querySelectorAll('[style]')) fixInline(e);
+          }
+        }
       }
-    }).observe(document.documentElement, { childList: true, subtree: true });
+    }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
   }
+  addEventListener('load', frame);
+  addEventListener('resize', frame);
+  setTimeout(frame, 3000);   // after Spotify's late sheets have landed
   if (document.documentElement) start();
   else new MutationObserver((_, obs) => {
     if (document.documentElement) { obs.disconnect(); start(); }

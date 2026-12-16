@@ -95,6 +95,13 @@ Puts this computer's Btweakz theme on the Spotify web player (open.spotify.com).
   content-hashed, so a translation never goes stale. The next visit places it the instant
   the `<link>` appears: no flash of Spotify grey. Entries unseen for 21 days are dropped;
   bump `REV` when the translation changes.
+- **Inline greens.** Promo cards ("Try the Miniplayer") get colour from script, in
+  `style="…"`, where no stylesheet reaches. A MutationObserver swaps **only Spotify's brand
+  greens** there for the accent; every other inline colour is the cover art's and stays.
+- **The title bar.** Spotify sets no `<meta name="theme-color">`, so an installed app window
+  gets Chrome's default bar. The script reads what the page really paints at its top edge
+  (`elementFromPoint` near the top, up to the first opaque background, rasterised through a
+  1-px canvas, Headliner's lesson) and sets theme-color to that, so bar and page are one surface.
 - **Left alone on purpose:** cover art and the gradient Spotify computes from it (written
   inline by script), and inline `<style>` tags (the cookie banner, toasts).
 
