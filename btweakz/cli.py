@@ -1140,7 +1140,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--json", action="store_true")
     sp.set_defaults(func=cmd_apps)
 
-    sp = sub.add_parser("webapps", help="site scripts for web apps at your own address (Nexterm, Cypht…)")
+    sp = sub.add_parser("webapps", help="site scripts for web apps at your own address (Nexterm, Cypht, Mattermost…)")
     sp.add_argument("action", nargs="?", default="list", choices=["list", "set", "open"],
                     help="list (default); set a web app's address(es), none to forget; "
                          "open a script in the browser to install it (an address given here is set first)")

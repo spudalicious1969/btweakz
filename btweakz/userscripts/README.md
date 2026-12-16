@@ -9,7 +9,8 @@ one). Install the written copy by opening it as a `file://` URL in a browser wit
 Btweakz prints the path whenever a script changed and needs reinstalling. Browser setup (file
 access, Allow User Scripts) is in `docs/websites.md`.
 
-**Web apps** (apps people run at their own address: `element.user.js`, `nexterm.user.js`, `cypht.user.js`) have a
+**Web apps** (apps people run at their own address: `element.user.js`, `nexterm.user.js`, `cypht.user.js`,
+`mattermost.user.js`) have a
 blank instead of a site: `// @match        __BTWEAKZ_MATCH__`. Such a script is written only once
 the user gives it an address (`~/.config/btweakz/web-apps.toml`, through the Apps page or
 `btweakz webapps set <id> <address>`), with one `@match` per address, and removed again if the
@@ -138,6 +139,27 @@ Your own Cypht (webmail) in this computer's theme.
 - Lines come from the foreground at low strength, never base02.
 - The style goes in at document-start (no flash) and moves to the end of the page once parsed,
   so it wins over a server-side theme with the same selectors.
+
+# mattermost.user.js
+
+Your own Mattermost in this computer's theme, while the account's theme stays as it is on every
+other device (Mattermost keeps the theme on the account; Brent 2026-12-16: "a path to override",
+nothing taken away).
+
+- Mattermost turns its theme into ~110 CSS variables set inline on `<html>`. The script sets the
+  same variables with `!important`, worked out Mattermost's way: the base colours come from
+  palette.js's `mattermost` (the same mapping as `btweakz export-mattermost`), the rest are its
+  `-rgb` triples, alpha steps (`--center-channel-color-64`…) and three blends (rounded DOWN, as
+  Mattermost does). Checked against Mattermost 11.11: every derived value matches its own.
+- The variable list was read from 11.11's web app. A variable a later Mattermost adds shows the
+  account's colour until the list learns it; nothing breaks.
+- **Title bar:** an installed Chrome web app takes its title bar from `<meta theme-color>`, which
+  Mattermost doesn't set. The script reads the colour actually painted behind the header (the
+  header is see-through, so that's the sidebar colour), skipping see-through layers such as a
+  dialog's dim backdrop, and reads at the header rather than the top edge so a notice bar above
+  it doesn't tint the title bar.
+- Code blocks keep the account's code theme (Mattermost loads it as a stylesheet by name).
+- Turn the script off in Tampermonkey and that computer follows the account again.
 
 # element.user.js
 

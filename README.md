@@ -173,7 +173,7 @@ but each of these adds to the effect if you use it:
 | **Editors** | **VS Code** (installs and picks a theme called *Btweakz*), **MarkText** |
 | **Chrome / Chromium** | a theme in `~/.config/btweakz/chrome-theme/`, and **Dash**, a new-tab page in your colours, in `~/.config/btweakz/start-page/`: load each once (see below) |
 | **Reddit**, **Spotify** (the web player) | through userscripts (see below; also on the gallery, per theme) |
-| **Web apps** | **Element**, **Nexterm** and **Cypht**, at your own address (Element on app.element.io too), through userscripts (see below) |
+| **Web apps** | **Element**, **Nexterm**, **Cypht** and **Mattermost**, at your own address (Element on app.element.io too), through userscripts (see below) |
 | **Anything else** | a **recipe** (above) teaches Btweakz a new app or website |
 | **Your own websites** | if you run sites of your own, they can follow your theme too: **Sites built for Btweakz** under Web apps ([docs/websites.md](docs/websites.md)) |
 
@@ -241,12 +241,13 @@ to the other computer, then in VS Code: **Extensions** → **⋯** → **Install
 
 Btweakz writes userscripts that paint websites in your theme: Reddit, the Spotify web player, and web apps people run at
 their own address: **Element** (Matrix chat; `app.element.io` works too), **Nexterm** (the web
-terminal) and **Cypht** (webmail). In Chrome or Chromium:
+terminal), **Cypht** (webmail) and **Mattermost** (chat: this computer gets its own theme while your
+account's theme stays as it is everywhere else). In Chrome or Chromium:
 
 1. Install the **Tampermonkey** extension from the Chrome Web Store.
 2. In `chrome://extensions`, open Tampermonkey's **Details** and switch on **Allow User Scripts**
    and **Allow access to file URLs**.
-3. In Btweakz, choose **☰ → Apps…** and scroll to **Web apps**. For Element, Nexterm or Cypht, type its
+3. In Btweakz, choose **☰ → Apps…** and scroll to **Web apps**. For Element, Nexterm, Cypht or Mattermost, type its
    address (`mail.example.com`). Click **Add to browser**, then **Install** in the page that
    opens.
 

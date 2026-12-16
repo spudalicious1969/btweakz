@@ -3,6 +3,8 @@
 Mattermost keeps each user's theme on the server, so Btweakz doesn't apply it: you paste
 this once per theme (Settings → Display → Theme → Custom Theme → Import Theme Colors), or a
 post-apply hook sets it for you with `mmctl` if you run the server.
+To theme ONE computer instead (the account keeps its own), the Mattermost web app script
+(userscripts/mattermost.user.js) paints this same theme, read from palette.js's `mattermost`.
 `btweakz export-mattermost <scheme>` prints it. (Was an adapter driving mmctl until 2026-12-14.)
 
 Code blocks: Mattermost offers only four code themes; `codeTheme` picks monokai on dark
