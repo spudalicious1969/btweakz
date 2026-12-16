@@ -102,6 +102,10 @@ class Dot:
     x: float
     y: float
     pinned: bool = False  # the accent bars and folders use (accents only)
+    # How far (in the picture's pixels) its sample may reach: what the dot covered at the zoom it was
+    # put down at. None: the usual patch. (Brent 2026-12-16: zoomed onto a 3-pixel light, the patch
+    # took in the sky around it and the dot came out dark blue.)
+    reach: int | None = field(default=None, compare=False)
     rgb: tuple[int, int, int] | None = field(default=None, compare=False)
 
     @property
@@ -112,10 +116,14 @@ class Dot:
 ROLES = ("ground", "panel", "text", "light", "accent")
 
 
-def sample(im, x: float, y: float) -> tuple[int, int, int]:
-    """The median of a small patch: the colour the eye reads there, not one noisy pixel."""
+def sample(im, x: float, y: float, reach: int | None = None) -> tuple[int, int, int]:
+    """The median of a small patch: the colour the eye reads there, not one noisy pixel.
+
+    `reach` caps the patch at what a dot actually covers when zoomed in: down to the one pixel."""
     w, h = im.size
     r = max(1, round(min(w, h) * PATCH))
+    if reach is not None:
+        r = max(0, min(r, reach))
     cx, cy = round(x * (w - 1)), round(y * (h - 1))
     box = (max(0, cx - r), max(0, cy - r), min(w, cx + r + 1), min(h, cy + r + 1))
     px = list(im.crop(box).getdata())
@@ -169,7 +177,7 @@ def build(image: Path | str, dots: list[Dot], name: str, slug: str | None = None
     for d in dots:
         if d.role not in ROLES:
             raise ValueError(f"unknown role {d.role!r}; use one of {', '.join(ROLES)}")
-        d.rgb = sample(im, d.x, d.y)
+        d.rgb = sample(im, d.x, d.y, d.reach)
 
     def one(role: str) -> Dot | None:
         return next((d for d in dots if d.role == role), None)

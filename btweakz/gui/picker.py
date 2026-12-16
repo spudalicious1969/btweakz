@@ -482,6 +482,10 @@ class Picker(Adw.Dialog):
             return None
         return fx, fy
 
+    def reach(self) -> int:
+        """The picture pixels a dot's fill covers at this zoom: its sample stays inside the circle."""
+        return max(0, int((DOT_R - 2.5) / max(self.view[2], 1e-6)))
+
     def hit(self, x: float, y: float) -> int | None:
         best, best_d = None, HIT_R
         for i, d in enumerate(self.dots):
@@ -516,13 +520,14 @@ class Picker(Adw.Dialog):
         d = self.dots[self.dragging]
         d.x = min(1.0, max(0.0, (x - ox) / (self.surface.get_width() * s)))
         d.y = min(1.0, max(0.0, (y - oy) / (self.surface.get_height() * s)))
+        d.reach = self.reach()
         self.rebuild()
 
     def drag_end(self, _g, dx: float, dy: float) -> None:
         if self.adding and not self.panning and math.hypot(dx, dy) < 4:
             spot = self.to_picture(*self.drag_from)
             if spot:
-                self.dots.append(build.Dot("accent", *spot))
+                self.dots.append(build.Dot("accent", *spot, reach=self.reach()))
                 self.rebuild()
         self.dragging = None
         self.adding = False

@@ -256,7 +256,7 @@ class Editor(Picker):
         spot = self.to_picture(*self.drag_from)
         if spot:
             self.picked = spot
-            self.set_colour(self.selected, "#%02x%02x%02x" % build.sample(self.work, *spot))
+            self.set_colour(self.selected, "#%02x%02x%02x" % build.sample(self.work, *spot, self.reach()))
 
     def strip_at(self, x: float) -> int | None:
         n = len(self.picture_colours)
