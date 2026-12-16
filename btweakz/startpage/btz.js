@@ -10,6 +10,7 @@
   root.setAttribute("data-btz-scheme", P.slug);
   root.setAttribute("data-btz-name", P.name);
   root.setAttribute("data-btz-mode", P.mode);
+  if (P.baked) root.setAttribute("data-btz-baked", "1");   // a gallery download: one theme, nothing to follow
   var f = P.fonts || {};
   if (f.ui) root.style.setProperty("--btz-font-ui", '"' + f.ui + '", system-ui, sans-serif');
   if (f.mono) root.style.setProperty("--btz-font-mono", '"' + f.mono + '", ui-monospace, monospace');

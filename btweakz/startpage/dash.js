@@ -1038,7 +1038,9 @@ function renderThemes(list, active) {
         const i = document.createElement("i"); i.style.background = t[k]; sw.appendChild(i);
       }
       const label = document.createElement("span");
-      label.textContent = "Follow this computer — " + t.name;
+      // A copy downloaded from the gallery carries one theme baked in, with no Btweakz to follow.
+      label.textContent = (document.documentElement.dataset.btzBaked ? "The theme it came in — " :
+                           "Follow this computer — ") + t.name;
       b.append(sw, label);
       b.addEventListener("click", () => applyTheme(t, true));
       box.appendChild(b);
@@ -1074,6 +1076,8 @@ async function loadThemes() {
     const res = await fetch("themes.json", { cache:"no-cache" });
     if (!res.ok) throw new Error(res.status);
     THEMES = (await res.json()).themes || [];
+    const search = document.getElementById("theme-search");
+    if (search) search.placeholder = "search " + THEMES.length + " schemes…";
   } catch (e) {
     // A homepage with no palette list is still a working homepage — the
     // inlined Kanagawa above already rendered. Fail quiet, not blank.

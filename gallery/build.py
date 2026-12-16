@@ -50,9 +50,10 @@ sys.path.insert(0, str(ROOT))
 from PIL import Image  # noqa: E402
 
 from btweakz import bundle, recipes, webapps  # noqa: E402
-from btweakz.adapters import chrome, ghostty, websites  # noqa: E402
+from btweakz.adapters import chrome, ghostty, startpage, websites  # noqa: E402
 from btweakz.adapters import windows_terminal as wt  # noqa: E402
 from btweakz.exporters import mattermost, vscode  # noqa: E402
+from btweakz.exporters import dash as dash_exporter  # noqa: E402
 from btweakz.exporters.dash import pick_accent  # noqa: E402
 from btweakz.palette import BASE16_KEYS, Palette, write_meta  # noqa: E402
 
@@ -253,6 +254,23 @@ def chrome_zip(p: Palette) -> bytes:
     return buf.getvalue()
 
 
+def dash_zip(p: Palette, themes_json: str) -> bytes:
+    """Dash (btweakz/startpage/) dressed in this theme, for a computer without Btweakz: the same
+    files the start-page part writes, with this theme's palette.js baked in, a themes.json of the
+    gallery's themes for Dash's palette drawer, and the extension's manifest. Unzip, Load unpacked."""
+    root = f"dash-{p.slug}"
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        for f in sorted(startpage.SOURCE.rglob("*")):
+            if f.is_file() and f.name not in startpage.OWN and "__pycache__" not in f.parts:
+                z.write(f, f"{root}/{f.relative_to(startpage.SOURCE)}")
+        z.writestr(f"{root}/palette.js", websites.palette_js(p, {"ui": None, "mono": None})
+                   + "BTWEAKZ_PALETTE.baked = true;   // from the gallery: nothing on this computer rewrites it\n")
+        z.writestr(f"{root}/themes.json", themes_json)
+        z.writestr(f"{root}/manifest.json", json.dumps(startpage.manifest(), indent=1) + "\n")
+    return buf.getvalue()
+
+
 def picture(src: Path, out: Path, width: int, quality: int) -> None:
     with Image.open(src) as im:
         im = im.convert("RGB")
@@ -406,6 +424,10 @@ def theme_page(p: Palette, toml_text: str, files: dict, wall_name: str | None, b
          copy_block("vscode", files["vscode_settings"], False), dl(files["vsix"], "Download .vsix") + cp("vscode", "Copy settings")),
         ("Chrome", "A browser theme. Unzip it, then Extensions › Developer mode › Load unpacked, and pick the folder.",
          "", dl(files["chrome"], "Download theme (.zip)")),
+        ("Dash, a start page", "Your new tab in this theme: big circles for your links, a clock and search. Unzip it, "
+         "then Extensions › Developer mode › Load unpacked, and pick the folder. Make it yours from the cog in its "
+         "corner; its palette (press t) has every theme on the gallery.",
+         "", dl(files["dash"], "Download Dash (.zip)")),
         ("Windows Terminal", f"Paste into \"schemes\" in settings.json, then choose {p.name} for a profile.",
          copy_block("wt", files["wt"], True), cp("wt") + dl(files["wt_file"], "Download")),
         ("Ghostty on a Mac", f"Save it as ~/.config/ghostty/themes/{p.slug}, then add theme = {p.slug} to your config.",
@@ -551,6 +573,8 @@ def build(out: Path, shared_dir: Path | None = None, recipes_dir: Path | None = 
     shelf = shelf_recipes(recipes_dir)
     themes, friends, built, listing = [], [], [], []
     shelves = [(p, w, t, "") for p, w, t in starters(promoted_dir)] + [(p, w, t, maker(t)) for p, w, t in shared(shared_dir)]
+    # Dash's palette drawer in each download: every theme on the gallery.
+    dash_themes = json.dumps(dash_exporter.build([p for p, *_ in shelves]), indent=1) + "\n"
     for p, wall, toml_text, by in shelves:
         d = out / "t" / p.slug
         d.mkdir(parents=True)
@@ -569,6 +593,7 @@ def build(out: Path, shared_dir: Path | None = None, recipes_dir: Path | None = 
         (d / f"{p.slug}{bundle.EXT}").write_bytes(bundle.pack(p, toml_text, by=by, picture=wall))
         (d / f"btweakz-{p.slug}.vsix").write_bytes(vscode.vsix(p))
         (d / f"btweakz-{p.slug}-chrome.zip").write_bytes(chrome_zip(p))
+        (d / f"btweakz-{p.slug}-dash.zip").write_bytes(dash_zip(p, dash_themes))
         wt_text = json.dumps({k: v for k, v in wt.scheme_entry(p).items() if not k.startswith("_")}, indent=2) + "\n"
         (d / "windows-terminal.json").write_text(wt_text)
         gh = ghostty._render_theme(p)
@@ -593,7 +618,7 @@ def build(out: Path, shared_dir: Path | None = None, recipes_dir: Path | None = 
         files = {
             "recipes": recs,
             "vsix": f"btweakz-{p.slug}.vsix", "vscode_settings": vscode.settings_block(p),
-            "chrome": f"btweakz-{p.slug}-chrome.zip",
+            "chrome": f"btweakz-{p.slug}-chrome.zip", "dash": f"btweakz-{p.slug}-dash.zip",
             "wt": wt_text, "wt_file": "windows-terminal.json",
             "ghostty": gh, "ghostty_file": p.slug,
             "mattermost": mattermost.block(p),

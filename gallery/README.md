@@ -24,6 +24,10 @@ writes a static site into OUT (emptying it first). Not part of the packages.
 - **`themes.json`** lists every theme on both shelves (slug, name, maker, colours, and where its
   theme file and picture are) for Browse online (`btweakz browse` / `get`, `btweakz/online.py`).
 - **Every download comes from Btweakz's own exporters**, so the gallery can't drift from `apply`.
+- **Dash** (the start page, `btweakz/startpage/`): each theme page offers `btweakz-<slug>-dash.zip`,
+  the start-page part's files with that theme's palette.js baked in (`baked: true`, so Dash's top
+  palette row says "The theme it came in" instead of "Follow this computer") and a themes.json of
+  every theme on the gallery for its drawer. For computers without Btweakz: unzip, Load unpacked.
 - **Each theme page wears its own theme.** Colours come from `page_colours()`: all from the theme,
   but small text takes the first of the theme's light colours that reaches 4.5:1 on its ground,
   and an accent that can't carry a solid button becomes an outline. Measured on every page
