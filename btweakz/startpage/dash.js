@@ -1065,6 +1065,48 @@ function renderThemes(list, active) {
   }
 }
 
+/* A copy downloaded from the gallery has no Btweakz to rebuild its list, so it asks the gallery
+   for the current one (palette.js's themes_url) each time the palette opens, at most once a
+   minute, and keeps the last good answer for next time and for offline. Every colour is checked
+   to be #rrggbb before it's kept: it all ends up in style properties. */
+const REMOTE = (typeof BTWEAKZ_PALETTE !== "undefined" && BTWEAKZ_PALETTE && BTWEAKZ_PALETTE.themes_url) || null;
+const REMOTE_KEY = "dash.themes.remote";
+const HEX = /^#[0-9a-f]{6}$/i;
+let remoteAt = 0;
+
+function cleanRemote(list) {
+  if (!Array.isArray(list)) return null;
+  const out = list.filter(t => t && typeof t.slug === "string" && typeof t.name === "string"
+    && ["bg", "surface", "line", "dim", "mid", "fg", "soft", "accent"].every(k => HEX.test(t[k] || ""))
+    && Array.isArray(t.hues) && t.hues.every(h => HEX.test(h)))
+    .map(t => ({ slug: t.slug.slice(0, 80), name: t.name.slice(0, 80), bg: t.bg, surface: t.surface, line: t.line,
+                 dim: t.dim, mid: t.mid, fg: t.fg, soft: t.soft, accent: t.accent, hues: t.hues.slice(0, 8) }));
+  return out.length ? out : null;
+}
+
+function showCount() {
+  const search = document.getElementById("theme-search");
+  if (search) search.placeholder = "search " + THEMES.length + (THEMES.length === 1 ? " scheme…" : " schemes…");
+}
+
+async function refreshRemote() {
+  if (!REMOTE || Date.now() - remoteAt < 60000) return;
+  remoteAt = Date.now();
+  try {
+    const res = await fetch(REMOTE, { cache: "no-cache" });
+    if (!res.ok) throw new Error(res.status);
+    const list = cleanRemote((await res.json()).themes);
+    if (!list) return;
+    try { localStorage.setItem(REMOTE_KEY, JSON.stringify(list)); } catch (e) {}
+    THEMES = list;
+    showCount();
+    const q = (document.getElementById("theme-search").value || "").trim().toLowerCase();
+    renderThemes(q ? THEMES.filter(t => t.name.toLowerCase().includes(q)) : THEMES);
+  } catch (e) {
+    console.warn("the gallery's theme list is unavailable; keeping the last one", e);
+  }
+}
+
 async function loadThemes() {
   // This computer's colours are on the page before anything loads: follow them even if the
   // list never arrives.
@@ -1076,8 +1118,10 @@ async function loadThemes() {
     const res = await fetch("themes.json", { cache:"no-cache" });
     if (!res.ok) throw new Error(res.status);
     THEMES = (await res.json()).themes || [];
-    const search = document.getElementById("theme-search");
-    if (search) search.placeholder = "search " + THEMES.length + " schemes…";
+    if (REMOTE) {   // the last list the gallery gave, if newer than the one it was downloaded with
+      try { THEMES = cleanRemote(JSON.parse(localStorage.getItem(REMOTE_KEY) || "null")) || THEMES; } catch (e) {}
+    }
+    showCount();
   } catch (e) {
     // A homepage with no palette list is still a working homepage — the
     // inlined Kanagawa above already rendered. Fail quiet, not blank.
@@ -1123,6 +1167,7 @@ function setTab(name, focus) {
     document.getElementById("panel-" + t).classList.toggle("on", t === name);
   }
   if (name === "doors") { markSeen(); renderEditor(); }
+  if (name === "palette") refreshRemote();
   if (focus !== false) {
     if (name === "palette") document.getElementById("theme-search").focus();
     else document.getElementById("tab-" + name).focus();

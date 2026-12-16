@@ -402,5 +402,6 @@ class Editor(Picker):
             return
         p = self.palette()
         p.to_toml(library.new_path(p.slug))
+        library.changed()
         self.close()
         self.window.theme_built(p.slug, apply)

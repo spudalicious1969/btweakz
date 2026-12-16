@@ -28,6 +28,11 @@ writes a static site into OUT (emptying it first). Not part of the packages.
   the start-page part's files with that theme's palette.js baked in (`baked: true`, so Dash's top
   palette row says "The theme it came in" instead of "Follow this computer") and a themes.json of
   every theme on the gallery for its drawer. For computers without Btweakz: unzip, Load unpacked.
+  With `--site https://…` the build also writes `dash-themes.json` at the top and bakes its address
+  into each zip (`themes_url`): the downloaded Dash asks for it whenever its palette opens (at most
+  once a minute), keeps the last good list in its storage, and falls back to that, then to its own.
+  So a theme approved later shows up without a new download. The server must send
+  `Access-Control-Allow-Origin: *` for that one file (an extension page is another origin).
 - **Each theme page wears its own theme.** Colours come from `page_colours()`: all from the theme,
   but small text takes the first of the theme's light colours that reaches 4.5:1 on its ground,
   and an accent that can't carry a solid button becomes an outline. Measured on every page

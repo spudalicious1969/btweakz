@@ -658,6 +658,7 @@ def cmd_build(args):
                   "(or --force to replace it, comments and all)")
             sys.exit(1)
         out.write_text(build.to_toml(b))
+        library.changed()
         print(f"\nSaved to {out}\nApply with: btweakz apply {p.slug}")
     else:
         print("\n(preview only; pass --save to write it. Move a dot by passing every --dot by hand)")
@@ -679,6 +680,7 @@ def cmd_from_wallpaper(args):
 
     if args.save:
         out = wallpaper.save_palette(palette, library.USER_DIR)
+        library.changed()
         print(f"\nSaved to {out}")
         print(f"Apply with: btweakz apply {palette.slug}")
     else:

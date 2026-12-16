@@ -254,7 +254,7 @@ def chrome_zip(p: Palette) -> bytes:
     return buf.getvalue()
 
 
-def dash_zip(p: Palette, themes_json: str) -> bytes:
+def dash_zip(p: Palette, themes_json: str, site: str = "") -> bytes:
     """Dash (btweakz/startpage/) dressed in this theme, for a computer without Btweakz: the same
     files the start-page part writes, with this theme's palette.js baked in, a themes.json of the
     gallery's themes for Dash's palette drawer, and the extension's manifest. Unzip, Load unpacked."""
@@ -265,7 +265,9 @@ def dash_zip(p: Palette, themes_json: str) -> bytes:
             if f.is_file() and f.name not in startpage.OWN and "__pycache__" not in f.parts:
                 z.write(f, f"{root}/{f.relative_to(startpage.SOURCE)}")
         z.writestr(f"{root}/palette.js", websites.palette_js(p, {"ui": None, "mono": None})
-                   + "BTWEAKZ_PALETTE.baked = true;   // from the gallery: nothing on this computer rewrites it\n")
+                   + "BTWEAKZ_PALETTE.baked = true;   // from the gallery: nothing on this computer rewrites it\n"
+                   + (f"BTWEAKZ_PALETTE.themes_url = {json.dumps(site + '/dash-themes.json')};"
+                      "   // its drawer asks the gallery for the current list\n" if site else ""))
         z.writestr(f"{root}/themes.json", themes_json)
         z.writestr(f"{root}/manifest.json", json.dumps(startpage.manifest(), indent=1) + "\n")
     return buf.getvalue()
@@ -561,7 +563,7 @@ def recipe_page(s: Shelved) -> str:
 
 # ---- build -----------------------------------------------------------------------------------
 def build(out: Path, shared_dir: Path | None = None, recipes_dir: Path | None = None,
-          promoted_dir: Path | None = None) -> list[str]:
+          promoted_dir: Path | None = None, site: str = "") -> list[str]:
     if out.exists():
         for child in out.iterdir():  # keep the folder itself (a bind mount or docroot)
             shutil.rmtree(child) if child.is_dir() else child.unlink()
@@ -575,6 +577,7 @@ def build(out: Path, shared_dir: Path | None = None, recipes_dir: Path | None = 
     shelves = [(p, w, t, "") for p, w, t in starters(promoted_dir)] + [(p, w, t, maker(t)) for p, w, t in shared(shared_dir)]
     # Dash's palette drawer in each download: every theme on the gallery.
     dash_themes = json.dumps(dash_exporter.build([p for p, *_ in shelves]), indent=1) + "\n"
+    (out / "dash-themes.json").write_text(dash_themes)   # what a downloaded Dash's drawer fetches
     for p, wall, toml_text, by in shelves:
         d = out / "t" / p.slug
         d.mkdir(parents=True)
@@ -593,7 +596,7 @@ def build(out: Path, shared_dir: Path | None = None, recipes_dir: Path | None = 
         (d / f"{p.slug}{bundle.EXT}").write_bytes(bundle.pack(p, toml_text, by=by, picture=wall))
         (d / f"btweakz-{p.slug}.vsix").write_bytes(vscode.vsix(p))
         (d / f"btweakz-{p.slug}-chrome.zip").write_bytes(chrome_zip(p))
-        (d / f"btweakz-{p.slug}-dash.zip").write_bytes(dash_zip(p, dash_themes))
+        (d / f"btweakz-{p.slug}-dash.zip").write_bytes(dash_zip(p, dash_themes, site))
         wt_text = json.dumps({k: v for k, v in wt.scheme_entry(p).items() if not k.startswith("_")}, indent=2) + "\n"
         (d / "windows-terminal.json").write_text(wt_text)
         gh = ghostty._render_theme(p)
@@ -648,8 +651,10 @@ def main() -> None:
     ap.add_argument("--shared", type=Path, help="folder of approved shared themes")
     ap.add_argument("--shared-recipes", type=Path, help="folder of approved shared recipes")
     ap.add_argument("--promoted", type=Path, help="folder of pictures promoted onto shipped themes")
+    ap.add_argument("--site", default="", help="the gallery's own address (https://…): a downloaded Dash "
+                    "fetches <site>/dash-themes.json for its drawer; without it, its list stays as downloaded")
     a = ap.parse_args()
-    built = build(a.out, a.shared, a.shared_recipes, a.promoted)
+    built = build(a.out, a.shared, a.shared_recipes, a.promoted, a.site.rstrip("/"))
     print(f"built {len(built)} themes into {a.out}: {', '.join(built)}")
 
 

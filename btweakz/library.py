@@ -17,6 +17,16 @@ SHIPPED_DIR = Path(__file__).resolve().parent.parent / "themes"
 USER_DIR = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share") / "btweakz" / "themes"
 
 
+def changed() -> None:
+    """A theme was added, or its colours changed: refresh what lists the library (the start
+    page's palette drawer), so it shows without waiting for the next apply. Never fails the save."""
+    try:
+        from .adapters import startpage
+        startpage.refresh()
+    except Exception:  # noqa: BLE001 — the theme is saved; a stale list only waits for the next apply
+        pass
+
+
 def files() -> list[Path]:
     """Every theme file, one per slug (the user's copy over a shipped one), by slug."""
     found = {p.stem: p for p in SHIPPED_DIR.glob("*.toml")}

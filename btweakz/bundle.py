@@ -196,6 +196,7 @@ def add(b: Bundle) -> str:
         text = re.sub(r'(?m)^(name\s*=\s*)"(.*)"\s*$', lambda m: f'{m.group(1)}"{m.group(2)} ({n})"', text, count=1)
     path = library.new_path(slug)
     path.write_text(text)
+    library.changed()
     if b.picture is not None:
         WALLPAPERS_DIR.mkdir(parents=True, exist_ok=True)
         pic = WALLPAPERS_DIR / f"{slug}{b.picture_ext}"

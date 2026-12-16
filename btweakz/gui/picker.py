@@ -235,6 +235,7 @@ class Picker(Adw.Dialog):
             self.check_name()
             return
         library.new_path(b.palette.slug).write_text(build.to_toml(b))
+        library.changed()
         self.close()
         self.window.theme_built(b.palette.slug, apply)
 

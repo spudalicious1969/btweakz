@@ -89,6 +89,12 @@ def _themes_json(dry_run: bool) -> bool:
     return True
 
 
+def refresh() -> None:
+    """Rebuild Dash's themes.json now, if Dash has been written here before (library.changed())."""
+    if (OUT_DIR / "themes.json").is_file():
+        _themes_json(False)
+
+
 def _copy_dash(dry_run: bool) -> list[str]:
     """Dash's own files, copied where they differ. Nothing in the folder is ever deleted."""
     changed = []

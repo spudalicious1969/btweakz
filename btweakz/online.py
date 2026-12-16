@@ -219,6 +219,7 @@ def get(slug: str) -> Palette:
     # already on this computer, which Share could then send on (#5).
     if wall != (keep or ""):
         write_wallpaper(path, keep)
+    library.changed()
     return Palette.from_toml(library.find(slug))
 
 
