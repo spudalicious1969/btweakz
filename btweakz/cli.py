@@ -1083,6 +1083,8 @@ def cmd_export_dash(args):
 
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="btweakz", description="GNOME desktop palette manager")
+    from . import __version__
+    p.add_argument("--version", action="version", version=f"btweakz {__version__}")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     sp = sub.add_parser("list", help="list available themes")

@@ -353,6 +353,9 @@ class Window(Adw.ApplicationWindow):
         menu.append(self.good_restore)
         menu.append(Gtk.Separator(margin_top=4, margin_bottom=4))
         menu.append(item("Something wrong?…", "A report to send to whoever helps you", self.show_report))
+        from .. import __version__
+        menu.append(Gtk.Label(label=f"Btweakz {__version__}", xalign=0, margin_start=10, margin_top=6,
+                              selectable=True, css_classes=["dim-label", "caption"]))
         self.good_menu = Gtk.MenuButton(icon_name="open-menu-symbolic", tooltip_text="Menu",
                                         popover=Gtk.Popover(child=menu))
         self.good_menu.get_popover().connect("show", lambda *_: self.show_known_good())
