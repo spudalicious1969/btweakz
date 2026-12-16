@@ -475,12 +475,19 @@ class Window(Adw.ApplicationWindow):
         edit = Gtk.Button(label="Edit colours…", halign=Gtk.Align.START, css_classes=["flat"],
                           tooltip_text="Change some of its colours and save them as a new theme of your own")
         edit.connect("clicked", lambda *_: self.open_editor())
+        # Only on a theme in the person's own folder (Brent 2026-12-16: there was no way to get rid of
+        # one). To the Trash, never deleted, and asked first. A changed copy of a shipped theme goes
+        # back to the original instead of disappearing.
+        self.remove_button = Gtk.Button(label="Move to Trash…", visible=False, halign=Gtk.Align.START,
+                                        css_classes=["flat"])
+        self.remove_button.connect("clicked", lambda *_: self.ask_remove())
         give = Gtk.Box(spacing=6)
         give.append(edit)
         give.append(self.share_button)
         give.append(save_file)
 
-        for w in (self.title_label, self.desc_label, self.preview, self.why, row, give, self.changes,
+        for w in (self.title_label, self.desc_label, self.preview, self.why, row, give, self.remove_button,
+                  self.changes,
                   self.build_tmux(),
                   self.wall_label,
                   self.wall_picture, walls, fit_row):
@@ -691,6 +698,10 @@ class Window(Adw.ApplicationWindow):
         self.show_why()
         self.show_apply_label()
         self.share_button.set_visible(online.can_share(p.slug))
+        own = library.is_own(p.slug)
+        self.remove_button.set_visible(own)
+        if own:
+            self.remove_button.set_label("Back to the original…" if library.shipped(p.slug) else "Move to Trash…")
 
     def show_apply_label(self) -> None:
         p = self.current.palette
@@ -980,6 +991,59 @@ class Window(Adw.ApplicationWindow):
             self.run_cli(["pack", p.slug, "-o", f.get_path()], done)
 
         dialog.save(self, None, chosen)
+
+    # ---- removing one of your own
+
+    def ask_remove(self) -> None:
+        if self.current is None or not library.is_own(self.current.palette.slug):
+            return
+        p = self.current.palette
+        name = GLib.markup_escape_text(p.name)
+        if library.shipped(p.slug):
+            heading, verb = f"Put {name} back to the original?", "Back to the original"
+            body = ("Your changes to it (its picture, its tmux colours) go to the Trash, and the version "
+                    "that came with Btweakz takes its place.")
+        else:
+            heading, verb = f"Move {name} to the Trash?", "Move to Trash"
+            body = "It leaves this list. You can get it back from the Trash."
+        # Brent 2026-12-16: the gallery stays his to add to or take from; this never touches it.
+        body += " Only on this computer: the online gallery isn't touched."
+        if p.slug == self.active:
+            body += " It's the theme you have on now: your desktop keeps its colours until you apply another."
+        good = backup.known_good()
+        if good and good.get("slug") == p.slug and not library.shipped(p.slug):
+            body += " Your known good uses it, so restoring that would no longer work."
+        dialog = Adw.AlertDialog(heading=heading, body=body)
+        dialog.add_response("cancel", "Cancel")
+        dialog.add_response("remove", verb)
+        dialog.set_response_appearance("remove", Adw.ResponseAppearance.DESTRUCTIVE)
+        dialog.set_default_response("cancel")
+        dialog.set_close_response("cancel")
+        dialog.connect("response", lambda _d, answer: answer == "remove" and self.remove_theme(p))
+        dialog.present(self)
+
+    def remove_theme(self, p: Palette) -> None:
+        try:
+            Gio.File.new_for_path(str(library.own_path(p.slug))).trash(None)
+        except GLib.Error as e:
+            self.stuck(f"Couldn't move {p.name} to the Trash", e.message)
+            return
+        library.changed()
+        for i, item in enumerate(self.store):
+            if item.palette.slug == p.slug:
+                self.store.remove(i)
+                break
+        back = library.find(p.slug)          # the shipped one, if this was a changed copy
+        if back is not None:
+            q = Palette.from_toml(back)
+            self.store.append(ThemeItem(q))
+            self.store.sort(lambda a, b: (a.palette.name.lower() > b.palette.name.lower())
+                            - (a.palette.name.lower() < b.palette.name.lower()))
+            self.select(q.slug)
+            self.toasts.add_toast(Adw.Toast(title=f"{GLib.markup_escape_text(q.name)} is back to the original"))
+        else:
+            self.select(self.active)
+            self.toasts.add_toast(Adw.Toast(title=f"{GLib.markup_escape_text(p.name)} moved to the Trash"))
 
     def open_apps(self) -> None:
         from .apps import Apps

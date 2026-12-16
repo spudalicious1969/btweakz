@@ -51,6 +51,16 @@ def is_own(slug: str) -> bool:
     return (USER_DIR / f"{slug}.toml").is_file()
 
 
+def own_path(slug: str) -> Path:
+    """This person's file for the theme (it may not exist)."""
+    return USER_DIR / f"{slug}.toml"
+
+
+def shipped(slug: str) -> bool:
+    """One that came with Btweakz (the person's own file, if any, is a changed copy of it)."""
+    return (SHIPPED_DIR / f"{slug}.toml").is_file()
+
+
 def new_path(slug: str) -> Path:
     """Where a newly made theme is written."""
     USER_DIR.mkdir(parents=True, exist_ok=True)
