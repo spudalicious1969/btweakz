@@ -341,6 +341,8 @@ class Window(Adw.ApplicationWindow):
 
         menu.append(item("Apps…", "The apps Btweakz can theme: which you have, and getting the rest",
                          self.open_apps))
+        menu.append(item("Import a theme file…", "Add a .btweakz someone gave you: on a USB stick, by email…",
+                         self.import_file))
         menu.append(Gtk.Separator(margin_top=4, margin_bottom=4))
         self.good_label = Gtk.Label(xalign=0, wrap=True, margin_start=10, margin_end=10, margin_bottom=4,
                                     css_classes=["dim-label"])
@@ -463,7 +465,7 @@ class Window(Adw.ApplicationWindow):
                                        css_classes=["flat"])
         self.share_button.connect("clicked", lambda *_: self.ask_share())
         # Any theme can go out as a .btweakz, picture and all: to email to a friend.
-        save_file = Gtk.Button(label="Save as file…", halign=Gtk.Align.START, css_classes=["flat"],
+        save_file = Gtk.Button(label="Export…", halign=Gtk.Align.START, css_classes=["flat"],
                                tooltip_text="Save this theme and its picture as a .btweakz file to give someone")
         save_file.connect("clicked", lambda *_: self.save_as_file())
         # Any theme is a starting point: the edit is always saved as a NEW theme (nothing overwritten).
@@ -928,11 +930,33 @@ class Window(Adw.ApplicationWindow):
         from .browse import Browse
         Browse(self).present(self)
 
+    def import_file(self) -> None:
+        """The way in from the window, for a .btweakz that came without the internet (Brent, 2026-12-16).
+        The same offer as a double-click in Files: it shows the theme and asks before adding it."""
+        filters = Gio.ListStore.new(Gtk.FileFilter)
+        ff = Gtk.FileFilter(name="Btweakz themes")
+        ff.add_pattern("*.btweakz")
+        ff.add_mime_type("application/x-btweakz")
+        filters.append(ff)
+        dialog = Gtk.FileDialog(title="Import a theme file", filters=filters)
+
+        def chosen(_d, result) -> None:
+            try:
+                f = dialog.open_finish(result)
+            except GLib.Error:
+                return   # cancelled
+            if f is None or f.get_path() is None:
+                return
+            from .offer import offer
+            offer(self, f.get_path())
+
+        dialog.open(self, None, chosen)
+
     def save_as_file(self) -> None:
         if self.current is None:
             return
         p = self.current.palette
-        dialog = Gtk.FileDialog(title=f"Save {p.name} as a file", initial_name=f"{p.slug}.btweakz")
+        dialog = Gtk.FileDialog(title=f"Export {p.name}", initial_name=f"{p.slug}.btweakz")
 
         def chosen(_d, result) -> None:
             try:

@@ -132,9 +132,10 @@ Btweakz.)
 
 ## Give a theme to a friend
 
-Select a theme and click **Save as file…**: you get one `.btweakz` file with the theme and its
-picture. Send it however you like. When they open it (double-click it, or click it in the browser's
-downloads), Btweakz shows them the theme and asks before adding it. The gallery has a `.btweakz`
+Select a theme and click **Export…**: you get one `.btweakz` file with the theme and its
+picture. Send it however you like: email, a chat, a USB stick, no internet needed. When they open it
+(double-click it, click it in the browser's downloads, or choose **☰ → Import a theme file…** in
+Btweakz), Btweakz shows them the theme and asks before adding it. The gallery has a `.btweakz`
 for every theme too. From the command line: `btweakz pack <theme>` and `btweakz add <file>`.
 
 ## Recipes: teach it a new app
