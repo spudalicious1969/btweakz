@@ -270,6 +270,7 @@ def dash_zip(p: Palette, themes_json: str, site: str = "") -> bytes:
                       "   // its drawer asks the gallery for the current list\n" if site else ""))
         z.writestr(f"{root}/themes.json", themes_json)
         z.writestr(f"{root}/manifest.json", json.dumps(startpage.manifest(), indent=1) + "\n")
+        z.write(startpage.SOURCE / "dash.html", f"{root}/index.html")
     return buf.getvalue()
 
 

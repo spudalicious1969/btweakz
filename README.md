@@ -226,6 +226,11 @@ for the palette: it lists every theme on this computer, so you can pin one to Da
 *Follow this computer* again. **Export** and **Import** (under the cog) carry your whole setup,
 links and layout, to another browser.
 
+**Or a homepage instead of Dash.** A homepage is a whole page someone made in HTML and CSS (no
+code that runs), wearing your theme just as Dash does. `btweakz homepage add <folder>`, then
+`btweakz homepage use <name>`; `use dash` goes back. [docs/homepages.md](docs/homepages.md) says
+how to make one, and `docs/homepage-example/` is one to start from.
+
 ### VS Code on another computer
 
 Each apply also saves the theme as a file, `~/.config/btweakz/vscode/btweakz-theme.vsix`. Copy it

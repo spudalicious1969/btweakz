@@ -305,6 +305,67 @@ def _preview_palette(theme: str | None) -> Palette:
     return Palette.from_toml(library.files()[0])
 
 
+def cmd_homepage(args):
+    """Homepages: a whole start page in HTML and CSS, the new tab instead of Dash (docs/homepages.md)."""
+    from . import homepages
+    from .adapters import startpage
+
+    def show_new_tab():
+        if (startpage.OUT_DIR / "manifest.json").is_file():
+            shows = startpage.write_page()
+            print(f"Your new tab is now {shows}. Open a new tab to see it.")
+        else:
+            print("Btweakz hasn't written the start page on this computer yet (it needs Chrome or "
+                  "Chromium); the choice is kept for when it does.")
+
+    if args.action == "list":
+        cur = homepages.current()
+        print(f"  {'*' if cur == 'dash' else ' '} dash{'':<22} Dash, the start page Btweakz ships")
+        for h in homepages.installed():
+            print(f"  {'*' if cur == h.id else ' '} {h.id:<26} {h.name}")
+        print(f"\n* = your new tab. Homepages live in {homepages.HOME_DIR}; docs/homepages.md says how to make one.")
+        return
+    if not args.target:
+        sys.exit(f"`btweakz homepage {args.action}` needs a {'folder' if args.action in ('check', 'add') else 'homepage id'}")
+    if args.action in ("check", "add"):
+        try:
+            hp = homepages.check(Path(args.target).expanduser())
+        except homepages.HomepageError as e:
+            print("Not a usable homepage:\n  " + "\n  ".join(e.problems), file=sys.stderr)
+            sys.exit(1)
+        if args.name:
+            hp.id = homepages.slugify(args.name)
+        if args.action == "check":
+            pics = [n for n in hp.files if n.lower().endswith(homepages.PICTURES)]
+            print(f"OK: {hp.name} (id {hp.id}): {len(hp.files)} files, {len(pics)} pictures. "
+                  "HTML and CSS only; nothing in it can run.")
+            return
+        try:
+            homepages.add(hp, replace=args.replace)
+        except homepages.HomepageError as e:
+            sys.exit(str(e))
+        print(f"Added {hp.name} as {hp.id}. Make it your new tab with: btweakz homepage use {hp.id}")
+        return
+    if args.action == "use":
+        try:
+            homepages.use(args.target)
+        except homepages.HomepageError as e:
+            sys.exit(str(e))
+        show_new_tab()
+        return
+    if args.action == "remove":
+        if args.target == "dash":
+            sys.exit("Dash ships with Btweakz; it can't be removed (pick another homepage with `use`)")
+        was = homepages.current() == args.target
+        try:
+            homepages.remove(args.target)
+        except homepages.HomepageError as e:
+            sys.exit(str(e))
+        print(f"Removed {args.target}.")
+        if was:
+            show_new_tab()
+
+
 def cmd_recipe(args):
     from . import recipes
     if args.action == "list":
@@ -1071,6 +1132,15 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("address", nargs="*", help="for set: where yours lives, e.g. mail.example.com")
     sp.add_argument("--json", action="store_true")
     sp.set_defaults(func=cmd_webapps)
+
+    sp = sub.add_parser("homepage", help="homepages: a whole start page in HTML and CSS, instead of Dash (docs/homepages.md)")
+    sp.add_argument("action", nargs="?", default="list", choices=["list", "check", "add", "use", "remove"],
+                    help="list (default); check a homepage folder; add one; use one as your new tab "
+                         "(`use dash` goes back); remove one you added")
+    sp.add_argument("target", nargs="?", help="a homepage folder (check, add) or id (use, remove)")
+    sp.add_argument("--name", help="add: the id to keep it under (default: from its <title>)")
+    sp.add_argument("--replace", action="store_true", help="add: replace one already there with that id")
+    sp.set_defaults(func=cmd_homepage)
 
     sp = sub.add_parser("recipe", help="recipes: an app's colours as text with blanks (docs/recipes.md)")
     sp.add_argument("action", nargs="?", default="list", choices=["list", "check", "add", "show", "remove", "share"],

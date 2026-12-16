@@ -38,7 +38,8 @@ NAME = "start-page"
 SOURCE = Path(__file__).resolve().parent.parent / "startpage"
 OUT_DIR = Path.home() / ".config" / "btweakz" / "start-page"   # stable: Chrome remembers this path
 BROWSERS = ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser")
-OWN = ("palette.js", "themes.json", "manifest.json", ".themes-stamp")   # written here, not copied
+OWN = ("palette.js", "themes.json", "manifest.json", ".themes-stamp", "index.html")   # written here, not copied
+HOMEPAGES = "homepages"     # the chosen homepage's files (btweakz/homepages.py), rewritten each time
 
 
 def targets(palette_name: str | None = None) -> list[Path]:
@@ -89,6 +90,33 @@ def _themes_json(dry_run: bool) -> bool:
     return True
 
 
+def write_page(dry_run: bool = False) -> str:
+    """index.html, the page Chrome opens as the new tab: Dash (dash.html), or the homepage chosen
+    with `btweakz homepage use` (its files under homepages/<id>/, its page at the top with
+    Btweakz's own head put in). Returns what it shows. A homepage that no longer passes the
+    check falls back to Dash."""
+    from .. import homepages
+    hid = homepages.current()
+    hp = homepages.find(hid) if hid != "dash" else None
+    if dry_run:
+        return hp.name if hp else "Dash"
+    target = OUT_DIR / HOMEPAGES
+    if target.is_dir():
+        shutil.rmtree(target)              # only ever Btweakz's own copy of the chosen one
+    if hp is None:
+        page = (SOURCE / "dash.html").read_text()
+    else:
+        (target / hp.id).mkdir(parents=True)
+        for name, data in hp.files.items():
+            if name != "index.html":
+                (target / hp.id / name).write_bytes(data)
+        page = homepages.as_new_tab(hp, f"/{HOMEPAGES}/{hp.id}/")
+    index = OUT_DIR / "index.html"
+    if not index.is_file() or index.read_text() != page:
+        index.write_text(page)
+    return hp.name if hp else "Dash"
+
+
 def refresh() -> None:
     """Rebuild Dash's themes.json now, if Dash has been written here before (library.changed())."""
     if (OUT_DIR / "themes.json").is_file():
@@ -99,7 +127,7 @@ def _copy_dash(dry_run: bool) -> list[str]:
     """Dash's own files, copied where they differ. Nothing in the folder is ever deleted."""
     changed = []
     for src in sorted(SOURCE.rglob("*")):
-        if src.is_dir() or src.name in OWN or "__pycache__" in src.parts:
+        if src.is_dir() or src.name in OWN or "__pycache__" in src.parts or HOMEPAGES in src.parts:
             continue
         rel = src.relative_to(SOURCE)
         dst = OUT_DIR / rel
@@ -126,11 +154,12 @@ def apply(palette: Palette, dry_run: bool = False) -> dict:
     if dry_run:
         return {"name": NAME, "would_write": wrote, "would_set": f"Dash wears {palette.slug}"}
     (OUT_DIR / "palette.js").write_text(pal)
+    shows = write_page()
     m = OUT_DIR / "manifest.json"
     new_manifest = not m.is_file() or m.read_text() != body
     if new_manifest:
         m.write_text(body)
-    result = {"name": NAME, "config_set": f"Dash wears {palette.slug} (the next new tab)", "wrote": wrote}
+    result = {"name": NAME, "config_set": f"{shows} wears {palette.slug} (the next new tab)", "wrote": wrote}
     if new_manifest:
         result["note"] = (f"Chrome: load {OUT_DIR} once (chrome://extensions → Developer mode → Load "
                           "unpacked), or press its reload arrow if it's already loaded")

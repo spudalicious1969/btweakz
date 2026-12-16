@@ -1,0 +1,39 @@
+/* Every colour comes from Btweakz (--btz-base00 … --btz-base0F, --btz-accent); the values after
+   the commas are what the page wears without it. */
+:root {
+  --bg: var(--btz-base00, #1d2021);
+  --raised: var(--btz-base01, #282828);
+  --line: var(--btz-base02, #3c3836);
+  --dim: var(--btz-base04, #a89984);
+  --fg: var(--btz-base05, #d4be98);
+  --accent: var(--btz-accent, var(--btz-base0A, #d8a657));
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: radial-gradient(ellipse at 50% 0%, var(--raised), var(--bg) 70%);
+  color: var(--fg);
+  font-family: var(--btz-font-ui, "Bricolage Grotesque", system-ui, sans-serif);
+  display: grid; place-items: center;
+}
+main { width: min(40rem, 90vw); text-align: center; }
+h1 { font-family: "Righteous", var(--btz-font-ui, system-ui); font-weight: 400;
+     font-size: clamp(3rem, 9vw, 6rem); margin: 0 0 1.5rem; color: var(--accent); letter-spacing: .02em; }
+.search input {
+  width: 100%; padding: .9rem 1.2rem; font: inherit; font-size: 1.1rem;
+  color: var(--fg); background: var(--raised); border: 1px solid var(--line); border-radius: 999px; outline: none;
+}
+.search input:focus { border-color: var(--accent); }
+.search input::placeholder { color: var(--dim); }
+.doors { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; margin: 2rem 0; }
+.doors a {
+  display: flex; align-items: center; gap: .6rem; padding: .9rem 1rem;
+  color: var(--fg); text-decoration: none; background: var(--raised);
+  border: 1px solid var(--line); border-radius: 14px; transition: transform .15s, border-color .15s;
+}
+.doors a:hover { transform: translateY(-2px); border-color: var(--accent); }
+.dot { width: .8rem; height: .8rem; border-radius: 50%; flex: none; }
+.b08 { background: var(--btz-base08, #ea6962); } .b09 { background: var(--btz-base09, #e78a4e); }
+.b0B { background: var(--btz-base0B, #a9b665); } .b0C { background: var(--btz-base0C, #89b482); }
+.b0D { background: var(--btz-base0D, #7daea3); } .b0E { background: var(--btz-base0E, #d3869b); }
+.note { color: var(--dim); font-size: .85rem; }
