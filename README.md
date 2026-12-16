@@ -216,6 +216,9 @@ it as your start page and home page too, in Chrome's settings set **On startup**
 Tab page*, and under **Appearance** turn on **Show home button** with *New Tab page*. (Chrome on
 Linux doesn't let an extension set those itself.)
 
+Chrome puts a bar under any new tab page an extension provides, with the extension's name and
+**Customize Chrome**. To hide it, right-click it and choose **Hide footer on New Tab page**.
+
 It follows your theme: each apply rewrites it, and the next new tab wears the new colours. Make it
 yours from the cog in the corner (or press **d**): change the circles and links, drag a circle to
 move it, scroll over one to resize it. Everything you change stays in that browser. Press **t**
