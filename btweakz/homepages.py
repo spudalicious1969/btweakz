@@ -172,6 +172,10 @@ class _Checker(HTMLParser):
         if tag not in TAGS:
             self.bad(f"<{tag}> isn't allowed in a homepage (HTML and CSS only: no script, frames or plugins)")
             return
+        raw = self.get_starttag_text() or ""
+        if "<" in raw[1:] or ">" in raw[:-1]:
+            # Python and a browser must agree where a tag ends (GHSA-7qch-gq94-gfp8)
+            self.bad(f"<{tag}> has a < or > inside it; in an attribute, write &lt; or &gt; instead")
         allowed = GLOBAL_ATTRS | TAG_ATTRS.get(tag, set())
         a = {}
         for k, v in attrs:
@@ -453,13 +457,18 @@ def as_new_tab(hp: Homepage, base: str) -> str:
             f'<base href="{html_mod.escape(base)}">\n'
             '<link rel="stylesheet" href="/fonts.css">\n'
             '<script src="/palette.js"></script>\n<script src="/btz.js"></script>\n')
-    text = hp.files["index.html"].decode("utf-8")
-    m = re.search(r"<head\b[^>]*>", text, re.I)
-    if m:
-        return text[:m.end()] + "\n" + head + text[m.end():]
-    m = re.search(r"<html\b[^>]*>", text, re.I)
-    at = m.end() if m else 0
-    return text[:at] + "\n<head>\n" + head + "</head>\n" + text[at:]
+    return _lead(head) + hp.files["index.html"].decode("utf-8")
+
+
+def _lead(head: str, html_attrs: str = "") -> str:
+    """Btweakz's head goes in FRONT of the page, never spliced into it. Finding the page's <head>
+    by text search (as this once did) can land inside an attribute value, e.g.
+    <html lang='en<head>…'>, which put the policy in that attribute where the browser dropped it,
+    and turned the rest of the value into real tags the checker had read as text (GHSA-7qch-gq94-gfp8,
+    reproduced 2026-12-16). Leading with our own <html><head>, the browser builds the head from
+    ours first; the page's own <!doctype>, <html> (its attributes are added to ours) and <head>
+    that follow are merged or ignored by every browser's parser, the standard way."""
+    return f"<!doctype html>\n<html{html_attrs}>\n<head>\n{head}"
 
 
 def as_preview(hp: Homepage, colours: dict, mode: str, base: str, fonts_css: str, accent: str = "") -> str:
@@ -475,13 +484,5 @@ def as_preview(hp: Homepage, colours: dict, mode: str, base: str, fonts_css: str
             f'<base href="{html_mod.escape(base)}" target="_blank">\n'
             f'<link rel="stylesheet" href="{html_mod.escape(fonts_css)}">\n'
             f'<style>:root{{{vars_}}}</style>\n')
-    text = hp.files["index.html"].decode("utf-8")
-    m = re.search(r"<html\b", text, re.I)
-    if m:
-        text = text[:m.end()] + f' data-btz-mode="{"light" if mode == "light" else "dark"}"' + text[m.end():]
-    m = re.search(r"<head\b[^>]*>", text, re.I)
-    if m:
-        return text[:m.end()] + "\n" + head + text[m.end():]
-    m = re.search(r"<html\b[^>]*>", text, re.I)
-    at = m.end() if m else 0
-    return text[:at] + "\n<head>\n" + head + "</head>\n" + text[at:]
+    mode_attr = f' data-btz-mode="{"light" if mode == "light" else "dark"}"'
+    return _lead(head, mode_attr) + hp.files["index.html"].decode("utf-8")
