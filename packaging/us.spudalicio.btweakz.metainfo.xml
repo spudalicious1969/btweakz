@@ -30,6 +30,7 @@
     <category>Settings</category>
   </categories>
   <releases>
+    <release version="0.1.29" date="2026-12-15"/>
     <release version="0.1.28" date="2026-12-15"/>
     <release version="0.1.27" date="2026-12-15"/>
     <release version="0.1.26" date="2026-12-15"/>

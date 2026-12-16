@@ -171,7 +171,7 @@ but each of these adds to the effect if you use it:
 | **Terminals** | **Ghostty**; inside it **tmux**, **btop**, **yazi**, **weechat**, **aerc**, **fastfetch**, **cmus** |
 | **Editors** | **VS Code** (installs and picks a theme called *Btweakz*), **MarkText** |
 | **Chrome / Chromium** | a theme in `~/.config/btweakz/chrome-theme/`, and **Dash**, a new-tab page in your colours, in `~/.config/btweakz/start-page/`: load each once (see below) |
-| **Reddit**, **Spotify** (the web player) | through userscripts (see below) |
+| **Reddit**, **Spotify** (the web player) | through userscripts (see below; also on the gallery, per theme) |
 | **Web apps** | **Element**, **Nexterm** and **Cypht**, at your own address (Element on app.element.io too), through userscripts (see below) |
 | **Anything else** | a **recipe** (above) teaches Btweakz a new app or website |
 | **Your own websites** | if you run sites of your own, they can follow your theme too: **Sites built for Btweakz** under Web apps ([docs/websites.md](docs/websites.md)) |
@@ -238,7 +238,7 @@ to the other computer, then in VS Code: **Extensions** → **⋯** → **Install
 
 ### Reddit and web apps
 
-Btweakz writes userscripts that paint websites in your theme: Reddit, and web apps people run at
+Btweakz writes userscripts that paint websites in your theme: Reddit, the Spotify web player, and web apps people run at
 their own address: **Element** (Matrix chat; `app.element.io` works too), **Nexterm** (the web
 terminal) and **Cypht** (webmail). In Chrome or Chromium:
 

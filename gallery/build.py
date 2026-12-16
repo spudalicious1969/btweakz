@@ -671,7 +671,6 @@ def build(out: Path, shared_dir: Path | None = None, recipes_dir: Path | None = 
     for f in STATIC.iterdir():
         (shutil.copytree if f.is_dir() else shutil.copy2)(f, out / f.name)
 
-    reddit = (SHIPPED_USERSCRIPTS / "reddit.user.js").read_text()
     shelf = shelf_recipes(recipes_dir)
     themes, friends, built, listing = [], [], [], []
     shelves = [(p, w, t, "") for p, w, t in starters(promoted_dir)] + [(p, w, t, maker(t)) for p, w, t in shared(shared_dir)]
@@ -710,8 +709,14 @@ def build(out: Path, shared_dir: Path | None = None, recipes_dir: Path | None = 
                 name = f"webapp-{s.id}.txt"
                 (d / name).write_text(baked_userscript(s.path.read_text(), p))
                 web.append((s, name))
-        scripts = [("Reddit", f"btweakz-{p.slug}-reddit.user.js")]
-        (d / scripts[0][1]).write_text(baked_userscript(reddit, p))
+        # Every shipped script for a fixed site (Reddit, Spotify…), baked with this theme.
+        scripts = []
+        for s in webapps.shipped():
+            if s.addressed or not s.site:
+                continue
+            name = f"btweakz-{p.slug}-{s.id}.user.js"
+            (d / name).write_text(baked_userscript(s.path.read_text(), p))
+            scripts.append((s.name, name))
         recs = []
         for sh in shelf:
             text = recipes.render(sh.r, p)
