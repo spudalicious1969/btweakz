@@ -426,9 +426,9 @@ def theme_page(p: Palette, toml_text: str, files: dict, wall_name: str | None, b
          copy_block("vscode", files["vscode_settings"], False), dl(files["vsix"], "Download .vsix") + cp("vscode", "Copy settings")),
         ("Chrome", "A browser theme. Unzip it, then Extensions › Developer mode › Load unpacked, and pick the folder.",
          "", dl(files["chrome"], "Download theme (.zip)")),
-        ("Dash, a start page", "Your new tab in this theme: big circles for your links, a clock and search. Unzip it, "
-         "then Extensions › Developer mode › Load unpacked, and pick the folder. Make it yours from the cog in its "
-         "corner; its palette (press t) has every theme on the gallery.",
+        ("Dash, a start page", "It becomes your new tab page: every new tab in Chrome opens Dash, in this theme, with big circles "
+         "for your links, a clock and search. Unzip it, then Extensions › Developer mode › Load unpacked, and pick the "
+         "folder. Make it yours from the cog in its corner; its palette (press t) has every theme on the gallery.",
          "", dl(files["dash"], "Download Dash (.zip)")),
         ("Windows Terminal", f"Paste into \"schemes\" in settings.json, then choose {p.name} for a profile.",
          copy_block("wt", files["wt"], True), cp("wt") + dl(files["wt_file"], "Download")),
