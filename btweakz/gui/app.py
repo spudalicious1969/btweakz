@@ -289,6 +289,7 @@ class Window(Adw.ApplicationWindow):
         split = Adw.OverlaySplitView(sidebar_position=Gtk.PackType.END, max_sidebar_width=460,
                                      min_sidebar_width=380, sidebar_width_fraction=0.32)
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        content.append(self.build_filters())
         content.append(self.build_match_strip())
         content.append(self.build_gallery())
         split.set_content(content)
@@ -307,20 +308,19 @@ class Window(Adw.ApplicationWindow):
         self.heading = Adw.WindowTitle(title="btweakz")
         header.set_title_widget(self.heading)
 
-        self.search = Gtk.SearchEntry(placeholder_text="Type to find a scheme", width_request=260)
-        self.search.connect("search-changed", lambda *_: self.refilter())
-        header.pack_start(self.search)
-
+        # The filters are made here (the search filters too, and refilter() reads them all) but shown
+        # above the grid, in build_filters().
         self.shade = Adw.ToggleGroup()
         for name, label in (("all", "All"), ("dark", "Dark"), ("light", "Light")):
             self.shade.add(Adw.Toggle(name=name, label=label))
         self.shade.set_active_name("all")
         self.shade.connect("notify::active-name", lambda *_: self.refilter())
-        header.pack_start(self.shade)
-
         self.only_walls = Gtk.ToggleButton(label="With wallpaper")
         self.only_walls.connect("toggled", lambda *_: self.refilter())
-        header.pack_start(self.only_walls)
+
+        self.search = Gtk.SearchEntry(placeholder_text="Type to find a scheme", width_request=260)
+        self.search.connect("search-changed", lambda *_: self.refilter())
+        header.pack_start(self.search)
 
         self.match_button = Gtk.Button(label="Match a picture…",
                                        tooltip_text="Find the themes you have that match a picture. "
@@ -328,34 +328,46 @@ class Window(Adw.ApplicationWindow):
         self.match_button.connect("clicked", lambda *_: self.choose_picture())
         header.pack_start(self.match_button)
 
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=6, margin_bottom=6,
-                      margin_start=6, margin_end=6, width_request=280)
-        self.good_label = Gtk.Label(xalign=0, wrap=True)
-        save = Gtk.Button(label="Save known good")
-        save.connect("clicked", lambda *_: self.save_known_good())
-        self.good_restore = Gtk.Button(label="Restore known good")
-        self.good_restore.connect("clicked", lambda *_: self.confirm_restore())
-        for w in (self.good_label, save, self.good_restore):
-            box.append(w)
-        self.good_menu = Gtk.MenuButton(label="Known good", popover=Gtk.Popover(child=box))
+        # The menu: everything that isn't a filter or one of the two doors (Brent, 2026-12-16: the bar was
+        # crowded on a laptop). Known good keeps its own little section, as it had in its popover.
+        menu = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, margin_top=6, margin_bottom=6,
+                       margin_start=6, margin_end=6, width_request=280)
+
+        def item(label: str, tip: str, then) -> Gtk.Button:
+            b = Gtk.Button(css_classes=["flat"], tooltip_text=tip,
+                           child=Gtk.Label(label=label, xalign=0))
+            b.connect("clicked", lambda *_: (self.good_menu.popdown(), then()))
+            return b
+
+        menu.append(item("Apps…", "The apps Btweakz can theme: which you have, and getting the rest",
+                         self.open_apps))
+        menu.append(Gtk.Separator(margin_top=4, margin_bottom=4))
+        self.good_label = Gtk.Label(xalign=0, wrap=True, margin_start=10, margin_end=10, margin_bottom=4,
+                                    css_classes=["dim-label"])
+        menu.append(self.good_label)
+        menu.append(item("Save known good", "Remember this desktop as it is now, to come back to", self.save_known_good))
+        self.good_restore = item("Restore known good…", "Put the desktop back the way it was saved",
+                                 self.confirm_restore)
+        menu.append(self.good_restore)
+        menu.append(Gtk.Separator(margin_top=4, margin_bottom=4))
+        menu.append(item("Something wrong?…", "A report to send to whoever helps you", self.show_report))
+        self.good_menu = Gtk.MenuButton(icon_name="open-menu-symbolic", tooltip_text="Menu",
+                                        popover=Gtk.Popover(child=menu))
         self.good_menu.get_popover().connect("show", lambda *_: self.show_known_good())
         header.pack_end(self.good_menu)
-
-        apps_button = Gtk.Button(label="Apps…",
-                                 tooltip_text="The apps Btweakz can theme: which you have, and getting the rest")
-        apps_button.connect("clicked", lambda *_: self.open_apps())
-        header.pack_end(apps_button)
 
         browse = Gtk.Button(label="Browse online…",
                             tooltip_text="Themes other people have shared, from the Btweakz gallery")
         browse.connect("clicked", lambda *_: self.open_browse())
         header.pack_end(browse)
-
-        wrong = Gtk.Button(icon_name="dialog-question-symbolic",
-                           tooltip_text="What's wrong? A report to send to whoever helps you")
-        wrong.connect("clicked", lambda *_: self.show_report())
-        header.pack_end(wrong)
         return header
+
+    def build_filters(self) -> Gtk.Widget:
+        """What the grid shows, right above it (they lived in the header until 2026-12-16)."""
+        bar = Gtk.Box(spacing=10, margin_start=10, margin_end=10, margin_top=8)
+        bar.append(self.shade)
+        bar.append(self.only_walls)
+        return bar
 
     def build_gallery(self) -> Gtk.Widget:
         factory = Gtk.SignalListItemFactory()

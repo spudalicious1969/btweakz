@@ -79,7 +79,7 @@ Most things change straight away. A few need a nudge:
   changes by itself, btop when you restart it.
 
 Changed your mind? Apply the theme you had before; that is the undo. For a safety net, open
-**Known good** in the window's top bar and choose **Save known good**: you can go back to exactly
+the **☰** menu in the window's top bar and choose **Save known good**: you can go back to exactly
 that setup later with **Restore known good**.
 
 ## Make a theme from a picture
@@ -178,7 +178,7 @@ but each of these adds to the effect if you use it:
 
 ### Getting the apps
 
-Already have some of these? Btweakz themes them as they are. For the rest, click **Apps…** in the
+Already have some of these? Btweakz themes them as they are. For the rest, choose **☰ → Apps…** in the
 window: it lists everything here, ticks off what you have, and has an **Install** button for each
 one your system's software carries (it asks for your password, and the new app gets your current
 theme straight away); the command it runs is shown underneath, with a copy button, if you'd rather type it. A few, like cmus on Fedora, live in an add-on repository such as RPM Fusion: the row says so, and Btweakz leaves turning that on to you. The others link to their own install pages. From a terminal,
@@ -245,7 +245,7 @@ terminal) and **Cypht** (webmail). In Chrome or Chromium:
 1. Install the **Tampermonkey** extension from the Chrome Web Store.
 2. In `chrome://extensions`, open Tampermonkey's **Details** and switch on **Allow User Scripts**
    and **Allow access to file URLs**.
-3. In Btweakz, click **Apps…** and scroll to **Web apps**. For Element, Nexterm or Cypht, type its
+3. In Btweakz, choose **☰ → Apps…** and scroll to **Web apps**. For Element, Nexterm or Cypht, type its
    address (`mail.example.com`). Click **Add to browser**, then **Install** in the page that
    opens.
 
@@ -255,7 +255,7 @@ mail.example.com`, `btweakz webapps open cypht`.
 
 ## Something not working?
 
-Click the **?** button in the window's top bar. It shows a report of what Btweakz sees on your
+Open the **☰** menu in the window's top bar and choose **Something wrong?…**. It shows a report of what Btweakz sees on your
 computer and what went wrong. Then:
 
 - **Report on GitHub…** opens a new issue in your browser with the report already filled in.

@@ -14,7 +14,7 @@ sees your site's normal look.
 2. Open `chrome://extensions`, find Tampermonkey, click **Details**, and switch on:
    - **Allow access to file URLs** (Btweakz keeps the colours in a file on your computer), and
    - **Allow User Scripts** (Chrome 138 and later).
-3. In Btweakz, click **Apps…**, scroll to **Web apps**, and find **Sites built for Btweakz**.
+3. In Btweakz, choose **☰ → Apps…**, scroll to **Web apps**, and find **Sites built for Btweakz**.
    Type your site's address. A wildcard covers every subdomain: `*.example.com`. Several? Separate
    them with commas. (From a terminal: `btweakz webapps set sites '*.example.com' photos.example.org`.)
 4. Click **Add to browser**, then **Install** on Tampermonkey's page.
