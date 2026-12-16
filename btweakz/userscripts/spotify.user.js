@@ -31,8 +31,8 @@
 // becomes the theme's accent; other vivid colours snap to the nearest hue slot;
 // dark tints keep the ramp's lightness and borrow the slot's hue. Alpha is kept.
 //
-// Left alone on purpose: cover art, and the gradient Spotify pulls from it
-// (written inline by script). The art is the point.
+// Cover art is left alone: the art is the point. The colours Spotify pulls
+// FROM it (written inline by script) wear the theme: see "inline colours".
 
 (function () {
   'use strict';
@@ -277,22 +277,40 @@
     (document.head || document.documentElement).appendChild(el);
   }
 
-  // ---- inline greens --------------------------------------------------------
-  // Promo cards ("Try the Miniplayer") get their colours from script, written
-  // into style="…", where no stylesheet reaches. Only Spotify's brand greens are
-  // swapped there: every other inline colour is the cover art's, and stays.
+  // ---- inline colours ------------------------------------------------------
+  // Spotify writes some colour from script into style="…", where no stylesheet
+  // reaches: promo cards ("Try the Miniplayer") and the colours it pulls from
+  // the cover art (the wash atop a page, the lyrics box). Brent's call,
+  // 2026-12-15: the art stays the art, but those copies of it wear the theme.
+  //   - backgrounds (any property naming background/bg, custom ones too) become
+  //     theme SURFACES: the ramp at their own lightness, capped at base01, so a
+  //     wash or a lyrics box is a raised panel, never a loud slab;
+  //   - everything else (lyric text sets its colours inline too) is translated
+  //     like a stylesheet colour, so white text stays light. Capping text as
+  //     well would have put teal words on a teal box.
 
-  const brandGreen = rgb => { const l = toLab(rgb); return chroma(l) >= 0.05 && angle(hue(l), SPOTIFY_GREEN) < 0.5; };
+  const SURFACE_MAX = PINS[2][0];   // Spotify's #2a2a2a, pinned to base01
   const written = new WeakMap();
+  function inlineColour(rgb, a, surface) {
+    const l = toLab(rgb);
+    if (!surface || angle(hue(l), SPOTIFY_GREEN) < 0.5 && chroma(l) >= 0.05) return colour({ rgb, a });
+    return fmt(fromLab(ramp(Math.min(l[0], SURFACE_MAX))), a);
+  }
   function fixInline(el) {
-    const s = el.getAttribute('style');
-    if (!s || written.get(el) === s || !HAS.test(s)) return;
-    const out = s
-      .replace(HEX, m => { const c = parseHex(m); return brandGreen(c.rgb) ? colour(c) : m; })
-      .replace(RGB, (m, r, g, b, a) => brandGreen([+r, +g, +b]) ? colour({
-        rgb: [+r, +g, +b], a: a === undefined ? 1 : a.endsWith('%') ? parseFloat(a) / 100 : +a }) : m);
-    written.set(el, out);
-    if (out !== s) el.setAttribute('style', out);
+    const before = el.getAttribute('style');
+    if (!before || written.get(el) === before || !HAS.test(before)) return;
+    const st = el.style;
+    for (let i = 0; i < st.length; i++) {
+      const p = st[i], v = st.getPropertyValue(p);
+      if (!HAS.test(v) || v.includes('url(')) continue;
+      const surface = /background|bg/i.test(p);
+      const nv = v
+        .replace(HEX, m => { const c = parseHex(m); return inlineColour(c.rgb, c.a, surface); })
+        .replace(RGB, (_, r, g, b, a) => inlineColour([+r, +g, +b],
+          a === undefined ? 1 : a.endsWith('%') ? parseFloat(a) / 100 : +a, surface));
+      if (nv !== v) st.setProperty(p, nv, st.getPropertyPriority(p));
+    }
+    written.set(el, el.getAttribute('style'));
   }
 
   // ---- the title bar ---------------------------------------------------------
