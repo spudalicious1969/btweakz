@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  const REV = 1;                     // bump when the translation changes: drops the cache
+  const REV = 2;                     // bump when the translation changes: drops the cache
   const MARK = 'data-btweakz';       // on our <style>s
   const KEEP_DAYS = 21;              // forget translations of sheets not seen in this long
 
@@ -115,7 +115,18 @@
   }
 
   const ACCENT = lab(P.accent);
-  const SPOTIFY_GREEN = hue(lab('#1ed760'));
+  const GREEN = lab('#1ed760');
+  const SPOTIFY_GREEN = hue(GREEN);
+  // Spotify's greens are a shade scale around #1ed760 (hover lighter, pressed
+  // darker, light-green text on a darker-green card). Keep the scale: #1ed760
+  // lands exactly on the accent, anything lighter or darker lands that much
+  // lighter or darker in the accent's hue. Flattening them all to one accent
+  // put the Miniplayer card's text on its own colour (2026-12-15).
+  function greenShade(l) {
+    const k = Math.min(1, chroma(l) / chroma(GREEN));
+    const L = Math.min(0.98, Math.max(0.02, l[0] + ACCENT[0] - GREEN[0]));
+    return [L, ACCENT[1] * k, ACCENT[2] * k];
+  }
   // Hue slots worth snapping to: a slot that's nearly grey has no hue to speak of.
   const SLOTS = ['base08', 'base09', 'base0A', 'base0C', 'base0D', 'base0E']
     .map(k => lab(C[k])).filter(s => chroma(s) >= 0.03);
@@ -135,6 +146,7 @@
     if (!out) {
       const l = toLab(rgb), c = chroma(l);
       if (c < 0.035) out = fromLab(ramp(l[0]));
+      else if (angle(hue(l), SPOTIFY_GREEN) < 0.5) out = fromLab(greenShade(l));
       else {
         const slot = slotFor(l);
         if (c >= 0.09 && l[0] > 0.45 && l[0] < 0.95) out = fromLab(slot);

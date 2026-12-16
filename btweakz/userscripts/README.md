@@ -88,7 +88,7 @@ Puts this computer's Btweakz theme on the Spotify web player (open.spotify.com).
   by class name, so a deploy that reshuffles class names changes nothing.
 - **The maths is Reddit's (OKLab).** Greys go through pins: Spotify `#000` frame → base00,
   `#121212` panel → halfway base00→base01, `#2a2a2a` → base01, `#7c7c7c` → base03,
-  `#b3b3b3` → base04, `#fff` → base05. Spotify's greens (±~30° of `#1ed760`) → `accent`;
+  `#b3b3b3` → base04, `#fff` → base05. Spotify's greens (±~30° of `#1ed760`) are a SHADE SCALE onto `accent`: `#1ed760` lands on it exactly, lighter/darker greens land that much lighter/darker (flattening them put the Miniplayer card's text on its own colour);
   other vivid colours → the nearest hue slot that has a hue; tints keep the ramp's
   lightness and borrow the slot's hue. Alpha is kept.
 - **Cached per sheet, per theme** (`GM_setValue('sheets')`): Spotify's file names are
