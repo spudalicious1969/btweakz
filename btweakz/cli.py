@@ -541,8 +541,10 @@ def cmd_apps(args):
             for r in (r for r in rows if r["group"] == group):
                 get = ""
                 if r["state"] == "missing":
-                    get = (f"btweakz apps install {r['id']}" if r["how"] == "install"
+                    get = (f"btweakz apps install {r['id']}  (or: {r['command']})" if r["how"] == "install"
                            else r["link"] or "")
+                    if r["how"] == "install" and r["needs"]:
+                        get += f"  needs {r['needs'][0]}: {r['needs'][1]}"
                 elif r["state"] == "off":
                     get = f"btweakz apps on {r['id']}"
                 print(f"  {r['name']:<20} {label[r['state']]:<17} {get}")

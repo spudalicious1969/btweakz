@@ -181,7 +181,7 @@ but each of these adds to the effect if you use it:
 Already have some of these? Btweakz themes them as they are. For the rest, click **Apps…** in the
 window: it lists everything here, ticks off what you have, and has an **Install** button for each
 one your system's software carries (it asks for your password, and the new app gets your current
-theme straight away). The others link to their own install pages. From a terminal,
+theme straight away); the command it runs is shown underneath, with a copy button, if you'd rather type it. A few, like cmus on Fedora, live in an add-on repository such as RPM Fusion: the row says so, and Btweakz leaves turning that on to you. The others link to their own install pages. From a terminal,
 `btweakz apps` shows the same list. Or get them all in one go:
 
 ```bash

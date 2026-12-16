@@ -20,7 +20,7 @@ what = "A music player in the terminal, for a library of your own files."
 kind = "terminal"
 by = "Btweakz"
 commands = ["cmus"]
-packages = { apt = "cmus" }
+packages = { apt = "cmus", dnf = "cmus" }
 link = "https://cmus.github.io/#download"
 
 path = "~/.config/cmus/btweakz.theme"
@@ -48,7 +48,7 @@ set color_statusline_bg={{base01|ansi}}
 | `template` | yes | The app's colour settings, with blanks. Use a `"""` multi-line string. |
 | `by` | no | Who made it. Shown when someone adds it. |
 | `commands` | no | Program names; if any is installed, the app counts as "here". Leave it out and the recipe always applies. |
-| `packages` | no | `{ apt = "...", dnf = "..." }`: the package that installs the app, so the Apps page can offer **Install**. Name only packages that really exist in that distro's own archive. |
+| `packages` | no | `{ apt = "...", dnf = "..." }`: the package that installs the app, so the Apps page can offer **Install**. Name only packages that really exist in that distro's own archive, or in an add-on repository listed in `ADDON_REPOS` in `btweakz/apps.py` (cmus on Fedora lives in RPM Fusion): the page then says so, and Btweakz never turns a repository on for anyone. The page shows the command Install runs (`sudo dnf install cmus`), with a copy button. |
 | `link` | no | The app's own install page, offered where there's no package. |
 | `path` | terminal | Where the filled-in text is written, starting `~/`. |
 | `hook` | no, terminal | `{ file = "~/...", line = "..." }`: one line Btweakz adds to the app's own config, once, if it isn't there, so the app loads the file at `path`. It may only load that file (see the rules below). Never changed or removed afterwards. |

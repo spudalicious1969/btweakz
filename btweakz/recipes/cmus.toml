@@ -5,7 +5,7 @@ what = "A music player in the terminal, for a library of your own files."
 kind = "terminal"
 by = "Btweakz"
 commands = ["cmus"]
-packages = { apt = "cmus" }
+packages = { apt = "cmus", dnf = "cmus" }   # Fedora: in RPM Fusion (apps.ADDON_REPOS)
 link = "https://cmus.github.io/#download"
 
 # cmus knows only the terminal's numbered colours, so every colour is |ansi: the theme's own

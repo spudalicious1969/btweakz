@@ -66,7 +66,7 @@ class Apps(Adw.Dialog):
             self.page.add(g)
             self.groups[name] = g
         for a in apps.all_apps():
-            row = Adw.ActionRow(title=a.name, subtitle=a.what, subtitle_lines=3)
+            row = Adw.ActionRow(title=a.name, subtitle=GLib.markup_escape_text(a.what), subtitle_lines=4)
             self.groups[a.group].add(row)
             self.rows[a.id] = row
             r = recipes.find(a.id)
@@ -320,8 +320,26 @@ class Apps(Adw.Dialog):
         self.rows[app_id].add_suffix(widget)
         self.suffixes[app_id] = widget
 
+    def copy_button(self, text: str) -> Gtk.Button:
+        b = Gtk.Button(icon_name="edit-copy-symbolic", valign=Gtk.Align.CENTER, css_classes=["flat"],
+                       tooltip_text=f"Copy {text}")
+
+        def copy(*_):
+            b.get_clipboard().set(text)
+            self.toasts.add_toast(Adw.Toast(title=GLib.markup_escape_text(f"Copied {text}"), timeout=3))
+        b.connect("clicked", copy)
+        return b
+
     def show(self, r: dict) -> None:
         app_id, state = r["id"], r["state"]
+        sub = GLib.markup_escape_text(r["what"])
+        if state == "missing" and r["how"] == "install" and r.get("command"):
+            sub += f"\n<tt>{GLib.markup_escape_text(r['command'])}</tt>"
+            if r.get("needs"):
+                name, page = r["needs"]
+                sub += (f" · needs <a href=\"{GLib.markup_escape_text(page)}\">"
+                        f"{GLib.markup_escape_text(name)}</a>")
+        self.rows[app_id].set_subtitle(sub)
         if state == "here":
             box = Gtk.Box(spacing=6, valign=Gtk.Align.CENTER, css_classes=["dim-label"])
             box.append(Gtk.Image(icon_name="object-select-symbolic"))
@@ -339,7 +357,10 @@ class Apps(Adw.Dialog):
             b = Gtk.Button(label="Install", valign=Gtk.Align.CENTER, css_classes=["suggested-action"],
                            tooltip_text=f"Installs {r['package']} from your system's software")
             b.connect("clicked", lambda *_: self.run(app_id, "install"))
-            self.set_suffix(app_id, b)
+            box = Gtk.Box(spacing=6, valign=Gtk.Align.CENTER)
+            box.append(self.copy_button(r["command"]))
+            box.append(b)
+            self.set_suffix(app_id, box)
         elif r["how"] == "link":
             self.set_suffix(app_id, self.link_button(r["link"]))
         else:

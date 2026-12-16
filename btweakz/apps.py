@@ -35,6 +35,13 @@ class App:
 
 GROUPS = ("The desktop", "The terminal", "Other apps")
 
+# Packages that a distro carries only in an add-on repository it doesn't turn on by itself. Btweakz
+# never adds a repository to someone's computer: it says where the package lives, and if the install
+# can't find it, says how to turn that repository on. Keyed by (package manager, package).
+ADDON_REPOS = {
+    ("dnf", "cmus"): ("RPM Fusion", "https://rpmfusion.org/Configuration"),
+}
+
 APPS = [
     App("user-themes", "User Themes", "Lets Btweakz colour the top bar's menus, quick settings and "
         "notifications.", "The desktop", "shell-theme",
@@ -184,12 +191,30 @@ def how(app: App, pm: str | None = None) -> str:
     return "link" if app.link else "none"
 
 
+def command(app: App, pm: str | None = None) -> str | None:
+    """What Install runs, as someone would type it in a terminal."""
+    pm = system() if pm is None else pm
+    pkg = app.packages.get(pm or "")
+    return f"sudo {pm} install {pkg}" if pkg else None
+
+
+def needs_repo(app: App, pm: str | None = None) -> tuple[str, str] | None:
+    """(name, how-to-turn-it-on page) when this computer's package lives in an add-on repository."""
+    pm = system() if pm is None else pm
+    return ADDON_REPOS.get((pm or "", app.packages.get(pm or "", "")))
+
+
+_NOT_FOUND = ("No match for argument", "Unable to locate package", "has no installation candidate",
+              "No package ", "No packages to install")
+
+
 def survey() -> list[dict]:
     """Every app with its state on this computer, for the window and `btweakz apps`."""
     pm = system()
     enabled = enabled_extensions()
     return [{"id": a.id, "name": a.name, "what": a.what, "group": a.group, "state": state(a, enabled),
-             "how": how(a, pm), "link": a.link, "package": a.packages.get(pm or "")} for a in all_apps()]
+             "how": how(a, pm), "link": a.link, "package": a.packages.get(pm or ""), "command": command(a, pm),
+             "needs": needs_repo(a, pm)} for a in all_apps()]
 
 
 # ---- changes
@@ -229,4 +254,11 @@ def install(app: App) -> str:
     try:
         return admin.run(script, f"Installing {app.name}", timeout=900)
     except admin.AdminError as e:
+        if any(m in str(e) for m in _NOT_FOUND):
+            repo = needs_repo(app, pm)
+            if repo:
+                raise AppsError(f"{app.name} lives in {repo[0]}, which isn't turned on here. "
+                                f"Turn it on ({repo[1]}), then Install again.") from None
+            where = f" Get it from {app.link}" if app.link else ""
+            raise AppsError(f"{pkg} isn't in this computer's software sources.{where}") from None
         raise AppsError(str(e)) from None
