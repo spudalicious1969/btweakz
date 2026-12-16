@@ -1,6 +1,8 @@
 [meta]
 name = "Toy Chest"
 description = "Imported from Ghostty theme \"Toy Chest\""
+wallpaper = "toy-chest.jpg"
+picture_credit = "SomeGuy69 · shared by Brent"
 
 [colors]
 base00 = "#24364b"
