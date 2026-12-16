@@ -4,6 +4,9 @@
 name=Btweakz
 baseurl=https://spudalicious1969.github.io/btweakz/rpm/
 enabled=1
+# Check for a new Btweakz whenever dnf runs, not dnf's default of every 48 hours: a plain
+# `sudo dnf update` sees a release within minutes. Costs one small index fetch per run.
+metadata_expire=300
 # Every package is signed and checked. The index isn't checked: dnf keeps a separate
 # keyring for that, which only a person at a prompt can fill (Chrome's repo does the same).
 gpgcheck=1
