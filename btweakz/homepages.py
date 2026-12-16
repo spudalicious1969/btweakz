@@ -322,6 +322,63 @@ def check(folder: Path) -> Homepage:
     return hp
 
 
+# ---- the gallery ---------------------------------------------------------------------------------
+
+LINK_RE = re.compile(r"^btweakz://homepage/([a-z0-9][a-z0-9-]{0,60})/?$")
+
+
+def is_link(target: str) -> bool:
+    return target.strip().startswith("btweakz://homepage/")
+
+
+def from_zip(data: bytes) -> Homepage:
+    """A homepage from the gallery's zip (flat, every member checked before anything is kept)."""
+    import zipfile
+    try:
+        z = zipfile.ZipFile(io.BytesIO(data))
+    except zipfile.BadZipFile:
+        raise HomepageError(["the gallery's file isn't a zip"]) from None
+    infos = [i for i in z.infolist() if not i.is_dir()]
+    if len(infos) > MAX_FILES or sum(i.file_size for i in infos) > MAX_TOTAL:
+        raise HomepageError(["the gallery's file is bigger than a homepage may be"])
+    files = {}
+    for i in infos:
+        files[i.filename] = z.read(i)      # a name with a folder in it is refused by check_files
+    return check_files(files)
+
+
+def fetch_link(link: str) -> Homepage:
+    m = LINK_RE.match(link.strip())
+    if not m:
+        raise HomepageError(["That Btweakz homepage link isn't one this version understands."])
+    key = m.group(1)
+    from . import online
+    try:
+        data = online._fetch(f"h/{key}/{key}.zip", MAX_TOTAL + 64 * 1024, timeout=60)
+    except online.ShareError as err:
+        if "(404)" in str(err):
+            raise HomepageError([f"The gallery has no homepage called '{key}' any more."]) from None
+        raise HomepageError([str(err)]) from None
+    hp = from_zip(data)
+    hp.id = key
+    return hp
+
+
+def same_as_here(hp: Homepage) -> bool:
+    here = find(hp.id)
+    return here is not None and here.files == hp.files
+
+
+def share(hp: Homepage, maker: str) -> dict:
+    """Send a homepage to the gallery. Someone reads it before it's there with your name on it."""
+    import base64
+    from . import online
+    if not maker.strip():
+        raise online.ShareError("Say what name to show with it.")
+    return online._post("/api/share-homepage", {
+        "maker": maker, "files": {n: base64.b64encode(b).decode() for n, b in hp.files.items()}})
+
+
 # ---- on this computer ---------------------------------------------------------------------------
 
 def installed() -> list[Homepage]:
@@ -397,6 +454,31 @@ def as_new_tab(hp: Homepage, base: str) -> str:
             '<link rel="stylesheet" href="/fonts.css">\n'
             '<script src="/palette.js"></script>\n<script src="/btz.js"></script>\n')
     text = hp.files["index.html"].decode("utf-8")
+    m = re.search(r"<head\b[^>]*>", text, re.I)
+    if m:
+        return text[:m.end()] + "\n" + head + text[m.end():]
+    m = re.search(r"<html\b[^>]*>", text, re.I)
+    at = m.end() if m else 0
+    return text[:at] + "\n<head>\n" + head + "</head>\n" + text[at:]
+
+
+def as_preview(hp: Homepage, colours: dict, mode: str, base: str, fonts_css: str, accent: str = "") -> str:
+    """The page as the gallery shows it: no scripts at all, the theme as a <style> block, links
+    opening in a new tab (a preview sits in a frame). `base` is where its own files are."""
+    vars_ = ";".join(f"--btz-{k}:{v}" for k, v in colours.items())
+    if accent:
+        vars_ += f";--btz-accent:{accent}"
+    csp = ("default-src 'none'; script-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self'; "
+           "font-src 'self'; base-uri 'self'; form-action https:; object-src 'none'")
+    head = ('<meta charset="utf-8">\n'
+            f'<meta http-equiv="Content-Security-Policy" content="{csp}">\n'
+            f'<base href="{html_mod.escape(base)}" target="_blank">\n'
+            f'<link rel="stylesheet" href="{html_mod.escape(fonts_css)}">\n'
+            f'<style>:root{{{vars_}}}</style>\n')
+    text = hp.files["index.html"].decode("utf-8")
+    m = re.search(r"<html\b", text, re.I)
+    if m:
+        text = text[:m.end()] + f' data-btz-mode="{"light" if mode == "light" else "dark"}"' + text[m.end():]
     m = re.search(r"<head\b[^>]*>", text, re.I)
     if m:
         return text[:m.end()] + "\n" + head + text[m.end():]

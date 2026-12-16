@@ -19,9 +19,12 @@ CACHE = Path(GLib.get_user_cache_dir()) / "btweakz" / "opened"
 
 def offer(window, target: str) -> None:
     """Read `target` (a path, file:// URI or btweakz:// link), then ask."""
-    from .. import recipes
+    from .. import homepages, recipes
     if recipes.is_link(target):
         offer_recipe(window, target)
+        return
+    if homepages.is_link(target):
+        offer_homepage(window, target)
         return
     window.toasts.add_toast(Adw.Toast(title="Opening the theme…", timeout=2))
 
@@ -207,6 +210,78 @@ def ask_recipe(window, r, path: str, preview: str, same: bool, here: bool) -> bo
                                               timeout=8 if tail else 5))
 
         if not window.run_cli(["recipe", "add", path, "--yes"], done):
+            window.toasts.add_toast(Adw.Toast(title="One thing at a time: try again in a moment."))
+
+    d.connect("response", chosen)
+    d.present(window)
+    return False
+
+
+# ---- a homepage from the gallery: "Add the Porch Light homepage?" --------------------------------
+
+def offer_homepage(window, link: str) -> None:
+    from .. import homepages
+    window.toasts.add_toast(Adw.Toast(title="Opening the homepage…", timeout=2))
+
+    def work() -> None:
+        try:
+            hp = homepages.fetch_link(link)
+            GLib.idle_add(ask_homepage, window, hp, link, homepages.same_as_here(hp))
+        except homepages.HomepageError as err:
+            GLib.idle_add(window.stuck, "Couldn't open that homepage", str(err).splitlines()[0])
+
+    threading.Thread(target=work, daemon=True).start()
+
+
+def ask_homepage(window, hp, link: str, same: bool) -> bool:
+    from .. import homepages
+    if same:
+        d = Adw.AlertDialog(heading=f"You already have {hp.name}",
+                            body="Exactly this one. Choose it under Apps… → Your new tab.")
+        d.add_response("close", "Close")
+        d.present(window)
+        return False
+    pics = sum(1 for n in hp.files if n.lower().endswith(homepages.PICTURES))
+    d = Adw.AlertDialog(
+        heading=f"Add the {hp.name} homepage?",
+        body="A whole new-tab page, in HTML and CSS, wearing your theme. Nothing in it can run, and it "
+             f"loads nothing from the internet{f' ({pics} pictures of its own)' if pics else ''}. "
+             "Use it now, or choose it later under Apps… → Your new tab.")
+    d.add_response("close", "Cancel")
+    d.add_response("add", "Just add it")
+    d.add_response("use", "Add and use it")
+    d.set_response_appearance("use", Adw.ResponseAppearance.SUGGESTED)
+    d.set_default_response("use")
+    d.set_close_response("close")
+
+    def chosen(_d, response: str) -> None:
+        if response == "close":
+            return
+
+        def used(ok: bool, out: str) -> None:
+            if not ok:
+                window.stuck("Couldn't make it your new tab", out)
+                return
+            window.toasts.add_toast(Adw.Toast(title=GLib.markup_escape_text(out.strip().splitlines()[-1])))
+
+        def added(ok: bool, out: str) -> None:
+            if not ok:
+                window.stuck("Couldn't add the homepage", out)
+                return
+            if response == "use":
+                window.run_cli(["homepage", "use", hp.id], used)
+            else:
+                window.toasts.add_toast(Adw.Toast(
+                    title=f"{GLib.markup_escape_text(hp.name)} is in: choose it under Apps… → Your new tab"))
+
+        # One already here under that name (an older copy, or someone else's) is never replaced: this
+        # one goes in beside it.
+        hid, n = hp.id, 2
+        while (homepages.HOME_DIR / hid).exists():
+            hid, n = f"{hp.id}-{n}", n + 1
+        hp.id = hid
+        args = ["homepage", "add", link] + (["--name", hid] if hid != homepages.LINK_RE.match(link).group(1) else [])
+        if not window.run_cli(args, added):
             window.toasts.add_toast(Adw.Toast(title="One thing at a time: try again in a moment."))
 
     d.connect("response", chosen)

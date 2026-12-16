@@ -101,3 +101,20 @@ main > .hero.wrap { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex
 .does code, .small code { font-size: 0.92em; }
 .code.tall { max-height: none; font-size: 13px; }
 body.recipe main > section.wrap:first-child { margin-top: 12px; }
+
+/* homepages: a shelf of live previews, and a page with a big one and a theme picker */
+.hcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+.hcard {
+  display: flex; flex-direction: column; gap: 4px; padding: 10px 10px 14px; border-radius: 14px; text-decoration: none;
+  background: var(--panel); color: var(--text); box-shadow: 0 0 0 1px var(--line) inset;
+}
+.hcard:hover { box-shadow: 0 0 0 2px var(--text) inset; }
+.hcard .card-name, .hcard .card-sub { padding: 0 6px; }
+.hcard .card-sub { color: var(--muted); }
+.hp-scale { display: block; position: relative; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 9px;
+            background: var(--code-bg); }
+.hp-scale iframe { position: absolute; top: 0; left: 0; width: 1440px; height: 900px; border: 0;
+                   transform-origin: 0 0; transform: scale(.2); }
+.hcard .hp-scale iframe { pointer-events: none; }
+.hp-big { border-radius: 14px; box-shadow: 0 0 0 1px var(--line); margin-top: 14px; }
+.hp-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }

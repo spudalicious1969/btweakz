@@ -329,7 +329,8 @@ def cmd_homepage(args):
         sys.exit(f"`btweakz homepage {args.action}` needs a {'folder' if args.action in ('check', 'add') else 'homepage id'}")
     if args.action in ("check", "add"):
         try:
-            hp = homepages.check(Path(args.target).expanduser())
+            hp = (homepages.fetch_link(args.target) if homepages.is_link(args.target)
+                  else homepages.check(Path(args.target).expanduser()))
         except homepages.HomepageError as e:
             print("Not a usable homepage:\n  " + "\n  ".join(e.problems), file=sys.stderr)
             sys.exit(1)
@@ -352,6 +353,19 @@ def cmd_homepage(args):
         except homepages.HomepageError as e:
             sys.exit(str(e))
         show_new_tab()
+        return
+    if args.action == "share":
+        from . import online
+        hp = homepages.find(args.target)
+        if hp is None:
+            sys.exit(f"no homepage called {args.target} (`btweakz homepage` lists them)")
+        if not args.maker:
+            sys.exit("Say what name to show with it: --maker \"Your Name\"")
+        try:
+            said = homepages.share(hp, args.maker)
+        except online.ShareError as e:
+            sys.exit(str(e))
+        print(said.get("message") or "Sent.")
         return
     if args.action == "remove":
         if args.target == "dash":
@@ -1134,10 +1148,12 @@ def build_parser() -> argparse.ArgumentParser:
     sp.set_defaults(func=cmd_webapps)
 
     sp = sub.add_parser("homepage", help="homepages: a whole start page in HTML and CSS, instead of Dash (docs/homepages.md)")
-    sp.add_argument("action", nargs="?", default="list", choices=["list", "check", "add", "use", "remove"],
+    sp.add_argument("action", nargs="?", default="list", choices=["list", "check", "add", "use", "remove", "share"],
                     help="list (default); check a homepage folder; add one; use one as your new tab "
-                         "(`use dash` goes back); remove one you added")
-    sp.add_argument("target", nargs="?", help="a homepage folder (check, add) or id (use, remove)")
+                         "(`use dash` goes back); remove one you added; share one to the online gallery")
+    sp.add_argument("target", nargs="?", help="a homepage folder or btweakz://homepage/ link (check, add), "
+                                              "or an id (use, remove, share)")
+    sp.add_argument("--maker", help="share: the name to show with it")
     sp.add_argument("--name", help="add: the id to keep it under (default: from its <title>)")
     sp.add_argument("--replace", action="store_true", help="add: replace one already there with that id")
     sp.set_defaults(func=cmd_homepage)

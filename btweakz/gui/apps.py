@@ -47,6 +47,10 @@ class Apps(Adw.Dialog):
         self.tab_remove = Gtk.Button(icon_name="user-trash-symbolic", valign=Gtk.Align.CENTER,
                                      css_classes=["flat"], tooltip_text="Remove this homepage from this computer")
         self.tab_remove.connect("clicked", lambda *_: self.remove_tab())
+        self.tab_share = Gtk.Button(icon_name="emblem-shared-symbolic", valign=Gtk.Align.CENTER,
+                                    css_classes=["flat"], tooltip_text="Share this homepage on the gallery")
+        self.tab_share.connect("clicked", lambda *_: self.share_tab())
+        self.tab_row.add_suffix(self.tab_share)
         self.tab_row.add_suffix(self.tab_remove)
         self.newtab.add(self.tab_row)
         add = Adw.ActionRow(title="Add a homepage…", subtitle="A folder with its index.html in it",
@@ -121,6 +125,7 @@ class Apps(Adw.Dialog):
         self.tab_row.set_selected(self.tab_ids.index(cur) if cur in self.tab_ids else 0)
         self.tab_quiet = False
         self.tab_remove.set_visible(cur != "dash")
+        self.tab_share.set_visible(cur != "dash")
 
     def tab_said(self, ok: bool, out: str) -> None:
         lines = [l for l in out.strip().splitlines() if l.strip()]
@@ -140,6 +145,47 @@ class Apps(Adw.Dialog):
         if not self.window.run_cli(["homepage", "use", self.tab_ids[i]], self.tab_said):
             self.toasts.add_toast(Adw.Toast(title="One thing at a time: try again in a moment."))
             self.fill_tabs()
+
+    def share_tab(self) -> None:
+        hid = homepages.current()
+        if hid == "dash":
+            return
+        win = self.window
+        name = self.tab_row.get_selected_item().get_string()
+        group = Adw.PreferencesGroup()
+        maker = Adw.EntryRow(title="Your name, as it will show", text=win.state.get("share_maker", ""))
+        group.add(maker)
+        d = Adw.AlertDialog(
+            heading=f"Share the {name} homepage",
+            body="It goes to the Btweakz gallery with your name on it. Someone reads every line of it "
+                 "first, so it shows up there after a while, and nobody gets it unless they choose to.",
+            extra_child=group)
+        d.add_response("cancel", "Cancel")
+        d.add_response("share", "Share")
+        d.set_response_appearance("share", Adw.ResponseAppearance.SUGGESTED)
+        d.set_default_response("share")
+        d.set_close_response("cancel")
+        ready = lambda *_: d.set_response_enabled("share", bool(maker.get_text().strip()))  # noqa: E731
+        maker.connect("changed", ready)
+        ready()
+
+        def answered(_d, answer: str) -> None:
+            if answer != "share":
+                return
+            who = maker.get_text().strip()
+            win.state["share_maker"] = who
+            win.save_state()
+
+            def done(ok: bool, out: str) -> None:
+                last = out.strip().splitlines()[-1] if out.strip() else ("Sent." if ok else "It didn't go")
+                self.toasts.add_toast(Adw.Toast(title=GLib.markup_escape_text(last), timeout=0 if not ok else 8,
+                                                priority=Adw.ToastPriority.HIGH))
+
+            if not win.run_cli(["homepage", "share", hid, "--maker", who], done):
+                self.toasts.add_toast(Adw.Toast(title="One thing at a time: try again in a moment."))
+
+        d.connect("response", answered)
+        d.present(self)
 
     def remove_tab(self) -> None:
         hid = homepages.current()

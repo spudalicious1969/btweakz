@@ -49,7 +49,7 @@ sys.path.insert(0, str(ROOT))
 
 from PIL import Image  # noqa: E402
 
-from btweakz import bundle, recipes, webapps  # noqa: E402
+from btweakz import bundle, homepages, recipes, webapps  # noqa: E402
 from btweakz.adapters import chrome, ghostty, startpage, websites  # noqa: E402
 from btweakz.adapters import windows_terminal as wt  # noqa: E402
 from btweakz.exporters import mattermost, vscode  # noqa: E402
@@ -295,6 +295,7 @@ HEAD = """<!doctype html>
 <script src="{up}copy.js" defer></script>
 <script src="{up}webapp.js" defer></script>
 <script src="{up}recipe.js" defer></script>
+<script src="{up}homepage.js" defer></script>
 <style>:root{{{vars}}}</style>
 </head>
 """
@@ -360,7 +361,99 @@ def recipe_card(s: Shelved) -> str:
             f'{ {"terminal": "applied with every theme", "web": "in your browser"}.get(r.kind, "to copy and paste")}</span></a>')
 
 
-def index_page(themes: list[Palette], friends: list[tuple[Palette, str]], recs: list = ()) -> str:
+# ---- homepages: whole new-tab pages, HTML and CSS (btweakz/homepages.py) ---------------------
+HOMEPAGE_EXAMPLE = ROOT / "docs" / "homepage-example"
+
+
+class Home:
+    """A homepage on the gallery: h/<key>/, checked by Btweakz's own homepage check at build time."""
+    def __init__(self, key: str, hp, maker: str = ""):
+        self.key, self.hp, self.maker = key, hp, maker
+
+    @property
+    def who(self) -> str:
+        return f"Shared by {self.maker}" if self.maker else "Comes with Btweakz"
+
+
+def shelf_homepages(folder: Path | None) -> list[Home]:
+    out = [Home("porch-light", homepages.check(HOMEPAGE_EXAMPLE))]
+    keys = {h.key for h in out}
+    for d in sorted(folder.iterdir()) if folder and folder.is_dir() else []:
+        if d.name in keys or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,60}", d.name):
+            continue
+        try:
+            meta = json.loads((d / "meta.json").read_text())
+            hp = homepages.check(d / "files")
+        except (OSError, ValueError, homepages.HomepageError) as err:
+            print(f"skipped homepage {d.name}: {err}", file=sys.stderr)
+            continue
+        out.append(Home(d.name, hp, str(meta.get("maker") or "")))
+    return out
+
+
+def homepage_card(h: Home, theme: str) -> str:
+    return (f'<a class="hcard" href="h/{h.key}/"><span class="hp-scale" aria-hidden="true">'
+            f'<iframe src="h/{h.key}/in/{theme}.html" tabindex="-1" loading="lazy" scrolling="no" '
+            f'sandbox="allow-same-origin" title=""></iframe></span>'
+            f'<span class="card-name">{e(h.hp.name)}</span><span class="card-sub">{e(h.who)}</span></a>')
+
+
+def homepage_page(h: Home, themes: list[Palette]) -> str:
+    first = themes[0].slug
+    opts = "".join(f'<option value="{e(p.slug)}">{e(p.name)}</option>' for p in themes)
+    pics = sum(1 for n in h.hp.files if n.lower().endswith(homepages.PICTURES))
+    return HEAD.format(title=f"{e(h.hp.name)} homepage · Btweakz", up="../../",
+                       vars=";".join(f"--{k}:{v}" for k, v in NEUTRAL.items())) + f"""<body class="recipe">
+<nav class="wrap back"><a href="../../"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>The gallery</a></nav>
+<main>
+<section class="wrap">
+  <p class="kicker">Homepage · {e(h.who)}</p>
+  <h1>{e(h.hp.name)}</h1>
+  <p class="lede">A whole new-tab page, wearing whichever theme you apply. Instead of Dash, it's what every new tab in Chrome opens.</p>
+  <div class="actions" style="margin-top:20px"><a class="button" href="btweakz://homepage/{h.key}">Get in Btweakz</a><a class="button ghost" href="{h.key}.zip" download>Download the files</a></div>
+  <p class="small" style="margin-top:12px">{"Read line by line before it went up. " if h.maker else ""}<strong>Get in Btweakz</strong> opens Btweakz, which asks before adding it; then it's under <strong>Apps… › Your new tab</strong>. The first time, your browser asks to open Btweakz. HTML and CSS only: nothing in it can run, and it loads nothing from the internet{f" ({pics} pictures of its own)" if pics else ""}.</p>
+</section>
+<section class="wrap">
+  <div class="hp-head"><h2>How it looks</h2><label>In <select class="field" data-hp-theme data-hp-key="{e(h.key)}">{opts}</select></label></div>
+  <div class="hp-scale hp-big"><iframe src="in/{first}.html" data-hp-frame sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" title="{e(h.hp.name)}, in a theme"></iframe></div>
+</section>
+</main>
+<footer class="wrap foot">Btweakz gallery · <a href="https://github.com/spudalicious1969/btweakz/blob/main/docs/homepages.md">how to make a homepage</a></footer>
+</body>
+</html>
+"""
+
+
+def homepage_zip(h: Home) -> bytes:
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        for name in sorted(h.hp.files):
+            z.writestr(zipfile.ZipInfo(name, date_time=(2026, 1, 1, 0, 0, 0)), h.hp.files[name])
+    return buf.getvalue()
+
+
+def write_homepages(out: Path, homes: list[Home], themes: list[Palette]) -> None:
+    hd = out / "h"
+    (hd / "fonts").mkdir(parents=True)
+    for f in (startpage.SOURCE / "fonts").iterdir():
+        shutil.copy2(f, hd / "fonts" / f.name)
+    shutil.copy2(startpage.SOURCE / "fonts.css", hd / "fonts.css")
+    looks = [(p, websites.mode(p), dash_exporter.pick_accent(p)) for p in themes]
+    for h in homes:
+        d = hd / h.key
+        (d / "files").mkdir(parents=True)
+        (d / "in").mkdir()
+        for name, data in h.hp.files.items():
+            (d / "files" / name).write_bytes(data)
+        for p, mode, accent in looks:
+            (d / "in" / f"{p.slug}.html").write_text(
+                homepages.as_preview(h.hp, p.colors, mode, "../files/", "/h/fonts.css", accent))
+        (d / f"{h.key}.zip").write_bytes(homepage_zip(h))
+        (d / "index.html").write_text(homepage_page(h, themes))
+
+
+def index_page(themes: list[Palette], friends: list[tuple[Palette, str]], recs: list = (),
+               homes: list = ()) -> str:
     base = NEUTRAL
     return HEAD.format(title="Btweakz gallery", up="", vars=";".join(f"--{k}:{v}" for k, v in base.items())) + f"""<body class="home">
 <header class="wrap top">
@@ -387,6 +480,12 @@ def index_page(themes: list[Palette], friends: list[tuple[Palette, str]], recs: 
   <div class="shelf-head"><h2>Recipes</h2><p>Teach Btweakz an app it doesn't know: every theme then reaches it. Each page shows exactly what it writes.</p></div>
   <div class="rcards">
     {"".join(recipe_card(r) for r in recs)}
+  </div>
+</section>
+<section class="wrap">
+  <div class="shelf-head"><h2>Homepages</h2><p>A whole new tab instead of Dash: pages people made in HTML and CSS, wearing your theme. Nothing in them can run.</p></div>
+  <div class="hcards">
+    {"".join(homepage_card(h, themes[0].slug if themes else "") for h in homes)}
   </div>
 </section>
 </main>
@@ -564,7 +663,7 @@ def recipe_page(s: Shelved) -> str:
 
 # ---- build -----------------------------------------------------------------------------------
 def build(out: Path, shared_dir: Path | None = None, recipes_dir: Path | None = None,
-          promoted_dir: Path | None = None, site: str = "") -> list[str]:
+          promoted_dir: Path | None = None, site: str = "", homepages_dir: Path | None = None) -> list[str]:
     if out.exists():
         for child in out.iterdir():  # keep the folder itself (a bind mount or docroot)
             shutil.rmtree(child) if child.is_dir() else child.unlink()
@@ -641,7 +740,9 @@ def build(out: Path, shared_dir: Path | None = None, recipes_dir: Path | None = 
         rd.mkdir(parents=True)
         shutil.copy2(sh.r.source, rd / f"{sh.key}.toml")
         (rd / "index.html").write_text(recipe_page(sh))
-    (out / "index.html").write_text(index_page(themes, friends, shelf))
+    homes = shelf_homepages(homepages_dir)
+    write_homepages(out, homes, themes + [p for p, _ in friends])
+    (out / "index.html").write_text(index_page(themes, friends, shelf, homes))
     (out / "themes.json").write_text(json.dumps({"version": 1, "built": STAMP, "themes": listing}, indent=1) + "\n")
     return built
 
@@ -654,8 +755,9 @@ def main() -> None:
     ap.add_argument("--promoted", type=Path, help="folder of pictures promoted onto shipped themes")
     ap.add_argument("--site", default="", help="the gallery's own address (https://…): a downloaded Dash "
                     "fetches <site>/dash-themes.json for its drawer; without it, its list stays as downloaded")
+    ap.add_argument("--shared-homepages", type=Path, help="folder of approved shared homepages (<key>/files + meta.json)")
     a = ap.parse_args()
-    built = build(a.out, a.shared, a.shared_recipes, a.promoted, a.site.rstrip("/"))
+    built = build(a.out, a.shared, a.shared_recipes, a.promoted, a.site.rstrip("/"), a.shared_homepages)
     print(f"built {len(built)} themes into {a.out}: {', '.join(built)}")
 
 
