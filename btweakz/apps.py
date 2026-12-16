@@ -78,7 +78,8 @@ APPS = [
         commands=("google-chrome", "google-chrome-stable", "chromium", "chromium-browser"),
         packages={"dnf": "chromium"}, link="https://www.google.com/chrome/"),
     App("start-page", "Dash, the start page", "Your new tab in Chrome or Chromium: circles for your "
-        "links, a clock and search, in your theme. Load ~/.config/btweakz/start-page once (see README).",
+        "links, a clock and search, in your theme, or a homepage you chose (Your new tab, above). "
+        "Load ~/.config/btweakz/start-page once (see README).",
         "Other apps", "start-page",
         commands=("google-chrome", "google-chrome-stable", "chromium", "chromium-browser"),
         packages={"dnf": "chromium"}, link="https://www.google.com/chrome/"),

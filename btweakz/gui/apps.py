@@ -14,7 +14,7 @@ import threading
 
 from gi.repository import Adw, GLib, Gtk
 
-from .. import apps, recipes, webapps
+from .. import apps, homepages, recipes, webapps
 
 
 class Apps(Adw.Dialog):
@@ -32,6 +32,30 @@ class Apps(Adw.Dialog):
                         "password; the new app gets your current theme straight away. The rest link to "
                         "their own pages.")
         self.page.add(intro)
+
+        # Your new tab: Dash or a homepage (docs/homepages.md). Changes go through the CLI.
+        self.newtab = Adw.PreferencesGroup(
+            title="Your new tab",
+            description="What Chrome shows in a new tab, once the start page is loaded (see Dash under "
+                        "Other apps). <b>Dash</b>, or a <b>homepage</b>: a whole page someone made in HTML "
+                        "and CSS, wearing your theme. Nothing in a homepage can run.")
+        self.page.add(self.newtab)
+        self.tab_ids: list[str] = []
+        self.tab_quiet = False
+        self.tab_row = Adw.ComboRow(title="Start page")
+        self.tab_row.connect("notify::selected", lambda *_: self.choose_tab())
+        self.tab_remove = Gtk.Button(icon_name="user-trash-symbolic", valign=Gtk.Align.CENTER,
+                                     css_classes=["flat"], tooltip_text="Remove this homepage from this computer")
+        self.tab_remove.connect("clicked", lambda *_: self.remove_tab())
+        self.tab_row.add_suffix(self.tab_remove)
+        self.newtab.add(self.tab_row)
+        add = Adw.ActionRow(title="Add a homepage…", subtitle="A folder with its index.html in it",
+                            activatable=True)
+        add.add_suffix(Gtk.Image(icon_name="folder-open-symbolic"))
+        add.connect("activated", lambda *_: self.add_tab())
+        self.newtab.add(add)
+        self.fill_tabs()
+
         self.groups = {}
         for name in apps.GROUPS:
             g = Adw.PreferencesGroup(title=name)
@@ -85,6 +109,80 @@ class Apps(Adw.Dialog):
             self.show(r)
         self.show_web(*web)
         return False
+
+    # ---- your new tab
+
+    def fill_tabs(self) -> None:
+        pages = homepages.installed()
+        self.tab_ids = ["dash"] + [h.id for h in pages]
+        cur = homepages.current()
+        self.tab_quiet = True
+        self.tab_row.set_model(Gtk.StringList.new(["Dash"] + [h.name for h in pages]))
+        self.tab_row.set_selected(self.tab_ids.index(cur) if cur in self.tab_ids else 0)
+        self.tab_quiet = False
+        self.tab_remove.set_visible(cur != "dash")
+
+    def tab_said(self, ok: bool, out: str) -> None:
+        lines = [l for l in out.strip().splitlines() if l.strip()]
+        if ok:
+            self.toasts.add_toast(Adw.Toast(title=GLib.markup_escape_text(lines[-1] if lines else "Done")))
+        else:
+            self.toasts.add_toast(Adw.Toast(title=GLib.markup_escape_text(lines[-1] if lines else "It didn't work"),
+                                            timeout=0, priority=Adw.ToastPriority.HIGH))
+        self.fill_tabs()
+
+    def choose_tab(self) -> None:
+        if self.tab_quiet:
+            return
+        i = self.tab_row.get_selected()
+        if i >= len(self.tab_ids) or self.tab_ids[i] == homepages.current():
+            return
+        if not self.window.run_cli(["homepage", "use", self.tab_ids[i]], self.tab_said):
+            self.toasts.add_toast(Adw.Toast(title="One thing at a time: try again in a moment."))
+            self.fill_tabs()
+
+    def remove_tab(self) -> None:
+        hid = homepages.current()
+        if hid == "dash":
+            return
+        name = self.tab_row.get_selected_item().get_string()
+        d = Adw.AlertDialog(heading=f"Remove {name}?",
+                            body="It comes off this computer, and your new tab goes back to Dash.")
+        d.add_response("cancel", "Cancel")
+        d.add_response("remove", "Remove")
+        d.set_response_appearance("remove", Adw.ResponseAppearance.DESTRUCTIVE)
+        d.set_close_response("cancel")
+        d.connect("response", lambda _d, a: a == "remove" and self.window.run_cli(
+            ["homepage", "remove", hid], self.tab_said))
+        d.present(self)
+
+    def add_tab(self) -> None:
+        def chosen(dialog, result) -> None:
+            try:
+                f = dialog.select_folder_finish(result)
+            except GLib.Error:
+                return                                           # cancelled
+            folder = f.get_path()
+
+            def added(ok: bool, out: str) -> None:
+                if not ok:
+                    problems = [l.strip() for l in out.splitlines()[1:] if l.strip()] or [out.strip()]
+                    d = Adw.AlertDialog(heading="That folder isn't a homepage",
+                                        body="\n".join(problems[:12]) + ("\n…" if len(problems) > 12 else ""))
+                    d.add_response("ok", "OK")
+                    d.present(self)
+                    return
+                hid = next((l.rsplit(" as ", 1)[1].split(".")[0] for l in out.splitlines()
+                            if l.startswith("Added ") and " as " in l), None)
+                if hid:
+                    self.window.run_cli(["homepage", "use", hid], self.tab_said)
+                else:
+                    self.tab_said(True, out)
+
+            if not self.window.run_cli(["homepage", "add", folder], added):
+                self.toasts.add_toast(Adw.Toast(title="One thing at a time: try again in a moment."))
+
+        Gtk.FileDialog(title="Choose a homepage's folder").select_folder(self.window, None, chosen)
 
     # ---- web apps
 
