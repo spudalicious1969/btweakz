@@ -67,6 +67,42 @@ Puts this computer's Btweakz theme on www.reddit.com (new Reddit).
   stubbed and a palette.js fed in, then screenshot. Logged out only, so surfaces
   that need an account aren't covered.
 
+# spotify.user.js
+
+Puts this computer's Btweakz theme on the Spotify web player (open.spotify.com).
+
+## How it works
+
+- **Spotify's stylesheets can't be read in place** (they're on open.spotifycdn.com), but
+  the CDN sends `Access-Control-Allow-Origin: *`, so the script fetches each `<link>`ed
+  sheet, has the browser parse it (`new CSSStyleSheet().replaceSync`), and keeps only the
+  declarations that carry a colour, translated, inside their original wrappers (`@media`,
+  `@layer`, nesting). The translation goes in a `<style>` **right after its `<link>`**:
+  same selectors, later in the cascade, so it wins exactly where the original would have.
+  No `!important` is added, so specificity behaves as Spotify wrote it.
+- **One pass covers both kinds of colour.** Encore's ~20 colour tokens
+  (`--background-base`, `--text-subdued`, `--essential-bright-accent`…), re-declared on
+  ~16 nested `encore-*-set` classes per theme, are ordinary declarations, so they're
+  translated with everything else. So are the ~900 colours typed straight onto scrambled
+  class names (Spotify greens, `#121212`/`#282828` greys). Matching is by **value**, never
+  by class name, so a deploy that reshuffles class names changes nothing.
+- **The maths is Reddit's (OKLab).** Greys go through pins: Spotify `#000` frame → base00,
+  `#121212` panel → halfway base00→base01, `#2a2a2a` → base01, `#7c7c7c` → base03,
+  `#b3b3b3` → base04, `#fff` → base05. Spotify's greens (±~30° of `#1ed760`) → `accent`;
+  other vivid colours → the nearest hue slot that has a hue; tints keep the ramp's
+  lightness and borrow the slot's hue. Alpha is kept.
+- **Cached per sheet, per theme** (`GM_setValue('sheets')`): Spotify's file names are
+  content-hashed, so a translation never goes stale. The next visit places it the instant
+  the `<link>` appears: no flash of Spotify grey. Entries unseen for 21 days are dropped;
+  bump `REV` when the translation changes.
+- **Left alone on purpose:** cover art and the gradient Spotify computes from it (written
+  inline by script), and inline `<style>` tags (the cookie banner, toasts).
+
+## Gotchas
+
+- Testing headless is logged out only (`GM_*` stubbed, palette.js fed in; see Reddit's
+  note). The library, queue and now-playing views need a real logged-in check.
+
 # nexterm.user.js
 
 Your own Nexterm (the web terminal) in this computer's theme.
