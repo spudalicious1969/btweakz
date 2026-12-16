@@ -924,7 +924,7 @@ class Window(Adw.ApplicationWindow):
         if self.current is None:
             return
         from .edit import Editor
-        Editor(self, self.current.palette).present(self)
+        Editor(self, self.current.palette, self.picture if self.with_picture() else None).present(self)
 
     def open_browse(self) -> None:
         from .browse import Browse

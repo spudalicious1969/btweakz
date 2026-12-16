@@ -52,7 +52,7 @@ def kept_wallpaper(p: Palette) -> str | None:
 class Editor(Picker):
     """Not a Picker: it borrows the picture view (zoom, pan, pinch) and nothing else."""
 
-    def __init__(self, window, original: Palette) -> None:
+    def __init__(self, window, original: Palette, picture: str | None = None) -> None:
         Adw.Dialog.__init__(self, title=f"Edit {original.name}")
         from . import app as gui
         self.gui = gui
@@ -60,7 +60,11 @@ class Editor(Picker):
         self.original = original
         self.colors = dict(original.colors)
         self.selected = "base05"
-        self.picture_path = original.wallpaper_path()
+        # Opened while matching a picture (with "use it as its wallpaper" on): THAT picture is the
+        # one to sample, and the new theme's wallpaper (Brent 2026-12-16: matched Vulcan, which has
+        # no picture, and the editor gave him nothing to eyedrop from).
+        self.matched = picture
+        self.picture_path = Path(picture) if picture else original.wallpaper_path()
         self.picture_colours: list = []
         self.picked: tuple[float, float] | None = None
         self.view = (0.0, 0.0, 1.0)
@@ -79,7 +83,9 @@ class Editor(Picker):
         toolbar = Adw.ToolbarView()
         header = Adw.HeaderBar()
         header.set_title_widget(Adw.WindowTitle(title=f"Edit {original.name}",
-                                                subtitle="Saves as a new theme; this one stays as it is"))
+                                                subtitle=(f"With {Path(picture).name} · saves as a new theme"
+                                                          if picture else
+                                                          "Saves as a new theme; this one stays as it is")))
         toolbar.add_top_bar(header)
         body = Gtk.Box(spacing=16, margin_start=16, margin_end=16, margin_top=8, margin_bottom=8)
 
@@ -288,10 +294,12 @@ class Editor(Picker):
         o = self.original
         return Palette(name=self.name.get_text().strip() or "Untitled", slug=self.slug(),
                        description=f"Based on {o.name}.", colors=dict(self.colors),
-                       wallpaper=kept_wallpaper(o), overrides={k: dict(v) for k, v in o.overrides.items()})
+                       wallpaper=self.matched or kept_wallpaper(o), overrides={k: dict(v) for k, v in o.overrides.items()})
 
     def changed(self) -> bool:
-        return self.colors != self.original.colors
+        # A new picture alone is a new theme, even before a colour moves.
+        return self.colors != self.original.colors or (
+            self.matched is not None and self.original.wallpaper_path() != Path(self.matched))
 
     def set_colour(self, k: str, hexv: str) -> None:
         self.colors[k] = hexv
@@ -337,7 +345,9 @@ class Editor(Picker):
         warn = "  ⚠ below 4.5, the usual floor for reading" if text < 4.5 else ""
         n = sum(1 for s in BASE16_KEYS if self.colors[s] != self.original.colors[s])
         self.reading.set_label(f"Text on ground: {text:.1f}:1{warn}\n"
-                               + (f"{n} of 16 colours changed." if n else "Nothing changed yet."))
+                               + (f"{n} of 16 colours changed." if n else
+                                  "A new picture; no colours changed yet." if self.changed() else
+                                  "Nothing changed yet."))
         self.reset.set_sensitive(n > 0)
         self.check_name()
         for area in (self.preview, self.slots) + ((self.canvas,) if self.picture_path else ()):
