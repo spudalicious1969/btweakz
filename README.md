@@ -301,6 +301,10 @@ want the stock look:
 - **Folders:** `papirus-folders -D`
 - **Menus:** `dconf reset /org/gnome/shell/extensions/user-theme/name`
 
+## Contributing
+
+Themes, recipes and homepages are shared to the gallery from the app; code comes as a pull request. [CONTRIBUTING.md](CONTRIBUTING.md) says which is which.
+
 ## Credits
 
 - The wallpapers are other people's art, gathered over the years. Where the artist is known,
