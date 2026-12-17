@@ -1,6 +1,8 @@
 [meta]
 name = "0x96f"
 description = "dark by Filip Janevski (https://0x96f.dev/theme)"
+wallpaper = "0x96f.jpg"
+picture_credit = "shared by Jason"
 
 [colors]
 base00 = "#262427"
