@@ -22,7 +22,9 @@ that first, it has the architecture. These are the rules and traps that matter w
 - **Admin rights only through `admin.run()`**, one script per part, so there's at most one
   password prompt each (pkexec from the window). `BTWEAKZ_ADMIN=pkexec` forces the prompt for
   testing on a box with passwordless sudo.
-- **Contrast is reported, never forced.** A theme's colours are the theme.
+- **Contrast is reported, never forced.** A theme's colours are the theme. One exception: colours
+  `infer.py` INVENTS must read at 2.0:1 on the ground (they're made up, so there's no truth to
+  keep); the picture's own and typed ones are never touched.
 
 ## Traps
 

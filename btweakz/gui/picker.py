@@ -17,7 +17,7 @@ from pathlib import Path
 import cairo
 from gi.repository import Adw, Gdk, GLib, Gtk, Pango, PangoCairo
 
-from .. import build, library, match
+from .. import build, infer, library, match
 from ..palette import BASE16_KEYS
 
 DOT_R = 11
@@ -55,6 +55,14 @@ class Picker(Adw.Dialog):
         self.panning = False
         self.pan_from = (0.5, 0.5)
         self.typed: dict[str, str] = {}  # slot -> "#rrggbb" the person typed in
+        # Invent the missing colours: the option chosen (it follows the dots live), what it put
+        # in (slot -> (hex, the file's note), laid over the build), and the slots the person sent
+        # back to the picture's (never invented again until "Remove invented colours").
+        self.invent_key: str | None = None
+        self.invented: dict[str, tuple[str, str]] = {}
+        self.declined: set[str] = set()
+        self.missing: dict[str, str] = {}
+        self.base_colors: dict[str, str] = {}
         self.im = self.work = self.surface = None
 
         toolbar = Adw.ToolbarView()
@@ -115,7 +123,9 @@ class Picker(Adw.Dialog):
         self.warn = Gtk.Label(xalign=0, wrap=True, visible=False, css_classes=["warning"])
         typed_hint = Gtk.Label(xalign=0, wrap=True, css_classes=["dim-label", "caption"],
                                label="Click any colour to type one in (✎), for what the picture doesn't have.")
-        for w in (self.preview, self.slots, typed_hint, self.warn):
+        self.invent_btn = Gtk.MenuButton(label="Invent the missing colours…", halign=Gtk.Align.START)
+        self.invent_btn.set_create_popup_func(lambda b: b.set_popover(self.invent_popover()))
+        for w in (self.preview, self.slots, typed_hint, self.invent_btn, self.warn):
             right.append(w)
         body.append(left)
         body.append(right)
@@ -150,6 +160,8 @@ class Picker(Adw.Dialog):
             im = match.open_rgb(Path(self.path))
             work = im.copy()
             work.thumbnail((WORK_SIDE, WORK_SIDE))
+            self.small = work.copy()
+            self.small.thumbnail((400, 400))   # what infer hears the picture's light from
             shown = work   # what you see is what the dots sample: zoomed in, that's the pixel
             dots = build.auto_dots(self.path, keep_dark=self.keep_dark, im=work)
             GLib.idle_add(self.loaded, im, work, shown, dots)
@@ -186,12 +198,20 @@ class Picker(Adw.Dialog):
         if self.work is None:
             return
         try:
-            self.built = build.build(self.path, self.dots, name=self.name.get_text().strip() or "Untitled",
-                                     im=self.work, typed=self.typed)
+            name = self.name.get_text().strip() or "Untitled"
+            base = build.build(self.path, self.dots, name=name, im=self.work, typed=self.typed)
+            self.base_colors = base.palette.colors
+            self.missing = infer.unusable(self.base_colors, set(self.typed) | self.declined)
+            if self.invent_key:
+                opts = infer.options(self.base_colors, self.missing, self.small)
+                self.set_invented(next((o for o in opts if o.key == self.invent_key), None))
+            self.built = (build.build(self.path, self.dots, name=name, im=self.work, typed=self.typed,
+                                      invented=self.invented) if self.invented else base)
             problems = list(self.built.warnings)
         except ValueError as e:
             # Missing a ground or text dot: keep showing the last good theme, say what's needed.
             problems = [str(e).capitalize() + "."]
+        self.update_invent_button()
         self.warn.set_label("\n".join(f"⚠ {w}" for w in problems))
         self.warn.set_visible(bool(problems))
         self.check_name()
@@ -230,7 +250,8 @@ class Picker(Adw.Dialog):
         if not name or self.built is None or not self.complete():
             return
         # Rebuild with the final name and slug, so the file and its [meta] agree.
-        b = build.build(self.path, self.dots, name=name, slug=self.slug(), im=self.work, typed=self.typed)
+        b = build.build(self.path, self.dots, name=name, slug=self.slug(), im=self.work, typed=self.typed,
+                        invented=self.invented)
         if library.exists(b.palette.slug):
             self.check_name()
             return
@@ -290,6 +311,8 @@ class Picker(Adw.Dialog):
             slot = slots[i] if i < len(slots) else None
             if d.role == "accent":
                 label = ("★ " if d.pinned else "") + (build.SLOT_NAMES[slot] if slot else "not used")
+                if slot in self.invented:
+                    label += ", replaced"   # its colour couldn't do the job; an invented one stands in
             else:
                 label = ROLE_LABELS[d.role] if slot else ROLE_LABELS[d.role] + " (spare)"
             layout = PangoCairo.create_layout(cr)
@@ -331,7 +354,8 @@ class Picker(Adw.Dialog):
             self.gui.draw_text(cr, f"{k}  {b.palette.colors[k]}  {ratio:>6}", mono, 34, y)
             self.gui.set_source(cr, fg, 0.7)
             note = b.notes.get(k, "")
-            self.gui.draw_text(cr, ("✎ " if k in self.typed else "") + note, sans, 222, y, w - 222)
+            mark = "✦ " if k in self.invented else "✎ " if k in self.typed else ""
+            self.gui.draw_text(cr, mark + note, sans, 222, y, w - 222)
 
     # ---- zoom
 
@@ -418,7 +442,7 @@ class Picker(Adw.Dialog):
         box.append(row_box)
         choose = Gtk.Button(label="Choose a colour…")
         box.append(choose)
-        if k in self.typed:
+        if k in self.typed or k in self.invented:
             back = Gtk.Button(label="Back to the picture's")
             back.connect("clicked", lambda *_: (pop.popdown(), self.untype(k)))
             box.append(back)
@@ -459,12 +483,114 @@ class Picker(Adw.Dialog):
         if len(h) != 7 or any(ch not in "0123456789abcdef" for ch in h[1:]):
             return False
         self.typed[k] = h
+        self.invented.pop(k, None)   # typed by hand now: the person's, never re-invented
         self.rebuild()
         return True
 
     def untype(self, k: str) -> None:
         self.typed.pop(k, None)
+        if self.invented.pop(k, None) is not None:
+            self.declined.add(k)
         self.rebuild()
+
+    # ---- inventing the missing colours
+
+    def set_invented(self, o) -> None:
+        """Put option `o`'s colours in (None: take them all out). Never over a typed colour."""
+        self.invented = {}
+        self.invent_key = o.key if o else None
+        if o is None:
+            return
+        for s, hx in o.colors.items():
+            if s in self.typed or s in self.declined:
+                continue
+            self.invented[s] = (hx, f"{o.origin[s]} ({o.title.lower()})")
+
+    def choose_invented(self, o) -> None:
+        if o is None:
+            self.declined.clear()
+        self.set_invented(o)
+        self.rebuild()
+
+    def update_invent_button(self) -> None:
+        b = self.invent_btn
+        n = len(self.missing)
+        why = "\n".join(f"{infer.NAMES[s]}: {w}" for s, w in self.missing.items())
+        b.set_sensitive(bool(n or self.invent_key))
+        # Glows when the picture looks thin, until an option is chosen. Never automatic.
+        if n >= 3 and not self.invent_key:
+            b.add_css_class("suggested-action")
+        else:
+            b.remove_css_class("suggested-action")
+        if self.invent_key:
+            b.set_label(f"Invented: {self.invented_title()}")
+        else:
+            b.set_label("Invent the missing colours…")
+        b.set_tooltip_text(f"{n} colour{'s' if n != 1 else ''} can't do {'their' if n != 1 else 'its'} "
+                           f"job:\n{why}" if n else "Every colour can do its job")
+
+    def invented_title(self) -> str:
+        return next((n.split("(", 1)[1].rstrip(")").capitalize() for _h, n in self.invented.values()), "")
+
+    def invent_popover(self) -> Gtk.Popover:
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_top=8, margin_bottom=8,
+                      margin_start=8, margin_end=8, width_request=420)
+        pop = Gtk.Popover(child=box)
+        n = len(self.missing)
+        box.append(Gtk.Label(label=f"{n} colour{'s' if n != 1 else ''} can't do "
+                                   f"{'their' if n != 1 else 'its'} job", xalign=0, css_classes=["heading"]))
+        box.append(Gtk.Label(label=" · ".join(f"{infer.NAMES[s]} {w}" for s, w in self.missing.items()),
+                             xalign=0, wrap=True, max_width_chars=60, css_classes=["dim-label", "caption"]))
+        opts = infer.options(self.base_colors, self.missing, self.small) if self.base_colors else []
+        if not opts:
+            box.append(Gtk.Label(label="Nothing colourful here to hear a voice from. Put a dot on a colour, "
+                                       "or click one on the right and type it in.",
+                                 xalign=0, wrap=True, max_width_chars=60, margin_top=6))
+        for o in opts:
+            row = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
+            row.append(Gtk.Label(label=("✓ " if o.key == self.invent_key else "") + o.title, xalign=0,
+                                 css_classes=["heading"]))
+            row.append(Gtk.Label(label=o.blurb, xalign=0, wrap=True, max_width_chars=60,
+                                 css_classes=["dim-label", "caption"]))
+            strip = Gtk.DrawingArea(content_height=24, hexpand=True)
+            strip.set_draw_func(self.draw_option, o)
+            row.append(strip)
+            b = Gtk.Button(child=row, css_classes=["flat"])
+            b.connect("clicked", lambda _b, o=o: (pop.popdown(), self.choose_invented(o)))
+            box.append(b)
+        if self.invent_key:
+            box.append(Gtk.Separator(margin_top=4, margin_bottom=4))
+            back = Gtk.Button(label="Remove invented colours", css_classes=["flat"])
+            back.connect("clicked", lambda *_: (pop.popdown(), self.choose_invented(None)))
+            box.append(back)
+        return pop
+
+    def draw_option(self, _area, cr, w: int, h: int, o) -> None:
+        """The eight accents on the ground; a ring marks the invented ones, a dot the adjusted."""
+        self.gui.rounded(cr, 0, 0, w, h, 5)
+        self.gui.set_source(cr, self.base_colors["base00"])
+        cr.fill()
+        cell = (w - 6) / 8
+        hand = set(self.typed)
+        for i, s in enumerate(infer.ACCENTS):
+            # What choosing it would really give: typed and sent-back slots are never touched.
+            takes = s in o.colors and s not in hand and s not in self.declined
+            hx = o.colors[s] if takes else self.base_colors[s]
+            x = 3 + i * cell
+            self.gui.rounded(cr, x + 1, 3, cell - 2, h - 6, 3)
+            self.gui.set_source(cr, hx)
+            cr.fill()
+            if takes:
+                r, g, bb = (int(hx[j:j + 2], 16) for j in (1, 3, 5))
+                ink = (0, 0, 0) if 0.2126 * r + 0.7152 * g + 0.0722 * bb > 140 else (1, 1, 1)
+                cr.set_source_rgba(*ink, 0.85)
+                cr.new_sub_path()
+                cr.arc(x + cell - 8, 9, 3, 0, 2 * math.pi)
+                if o.origin[s] == "invented":
+                    cr.set_line_width(1.4)
+                    cr.stroke()
+                else:
+                    cr.fill()
 
     # ---- pointing
 

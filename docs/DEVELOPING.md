@@ -53,6 +53,9 @@ distro: `python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 python3-gi-cairo python3-pil` on
   `bin/btweakz`, so there is one code path.
 - **Pictures**: `btweakz/match.py` ranks themes against a picture (Oklab distances, no AI);
   `btweakz/build.py` is the dot picker's engine (dots in, theme out).
+  `btweakz/infer.py` invents the colours a thin picture lacks, in the voice of its real ones (the
+  picker's "Invent the missing colours"); the one place btweakz forces contrast, and only on
+  colours it made up (2.0:1 on the ground).
 - **After an apply**: `~/.config/btweakz/palette.toml` holds the whole palette for any program
   that wants to follow along, and `~/.config/btweakz/post-apply` runs if it's executable, for
   a computer's own extras.

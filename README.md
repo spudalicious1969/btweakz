@@ -98,6 +98,15 @@ and the preview repaints as you go. Click to add a dot, right-click one for its 
 or Ctrl+scroll to zoom in, and click any colour in the list to type in your own. **Save** adds
 your theme to the list of themes.
 
+A quiet picture may only have two or three real colours, and the rest of the slots end up as
+copies or too dim to read. **Invent the missing colours…** (under the list; it lights up when a
+picture looks thin) offers a few ways to fill them in the voice of the colours that are there:
+**In its own voice**, **Close kin** (each new colour leans toward its nearest real one, and
+takes its brightness from the nearest light in the picture), **Softer** and **Bolder**. Click
+one to try it on; the dots and the preview follow. Invented colours are marked ✦, and the saved
+theme says which ones they were. Click one and choose **Back to the picture's** to keep the
+picture's own colour in that slot.
+
 Themes you make are kept in `~/.local/share/btweakz/themes/`.
 
 ## Start from a theme you like

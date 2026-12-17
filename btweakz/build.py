@@ -163,13 +163,17 @@ def _assign(accents: list[Dot], slots: list[str] = ACCENT_SLOTS) -> tuple[dict[s
 
 
 def build(image: Path | str, dots: list[Dot], name: str, slug: str | None = None,
-          wallpaper: str | None = None, im=None, typed: dict[str, str] | None = None) -> Built:
+          wallpaper: str | None = None, im=None, typed: dict[str, str] | None = None,
+          invented: dict[str, tuple[str, str]] | None = None) -> Built:
     """`im`: the picture already open (the dot picker keeps it, so a drag resamples at once).
 
     `typed`: slot -> "#rrggbb", colours the person typed in (a picture with three colours has
     nothing to sample for the rest). A typed colour wins over any dot. A typed ground or text
     is what base02-04 blend from; a typed accent takes its slot, dots fill the others, and an
     empty slot may double it.
+
+    `invented`: slot -> ("#rrggbb", note), laid OVER the finished build (the picker's "Invent
+    the missing colours"): the dots keep their slots, the colour and the file's note change.
     """
     typed = {k: hex_to_rgb(v) for k, v in (typed or {}).items()}
     path = Path(image).expanduser()
@@ -235,6 +239,8 @@ def build(image: Path | str, dots: list[Dot], name: str, slug: str | None = None
         c[slot] = c[twin]
         notes[slot] = f"{twin} again (no {SLOT_NAMES[slot]} in the picture)"
 
+    for slot, (hx, note) in (invented or {}).items():
+        c[slot], notes[slot] = hex_to_rgb(hx), note
     colors = {k: rgb_to_hex(*v) for k, v in c.items()}
     ratios = {k: contrast(c[k], c["base00"]) for k in c if k not in ("base00", "base01", "base02")}
     if ratios["base05"] < 4.5:
@@ -291,7 +297,12 @@ def to_toml(b: Built) -> str:
     lines += [f"description = {q(p.description)}", "",
               "# Every colour is sampled off the picture (the median of a small patch around each",
               "# dot) except base02-04, an Oklab blend from the ground to the text (t = .12 / .38 / .62).",
-              "#",
+              "#"]
+    made = [k for k in sorted(b.notes) if b.notes[k].startswith(("invented", "adjusted"))]
+    if made:
+        lines += ["# Not from the picture: " + ", ".join(made) + ". Made by \"Invent the missing",
+                  "# colours\" in the voice of the picture's own colours (btweakz/infer.py).", "#"]
+    lines += [
               "# Contrast on the ground: " + ", ".join(
                   f"{k} {v:.1f}" for k, v in sorted(b.contrast.items(), key=lambda kv: -kv[1])) + ".",
               "[colors]"]
