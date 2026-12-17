@@ -51,8 +51,9 @@ def render_swatch_strip(palette: Palette, width: int = 2) -> str:
 def render_thumb(path: str, width: int = 36, rows: int = 10) -> Text | None:
     """The image cropped as the desktop would, in half-block cells; None if unreadable."""
     try:
-        from PIL import Image, ImageOps
-        with Image.open(path) as im:
+        from PIL import ImageOps
+        from ..pictures import open_picture
+        with open_picture(path) as im:
             im = ImageOps.fit(ImageOps.exif_transpose(im).convert("RGB"), (width, rows * 2))
     except Exception:
         return None

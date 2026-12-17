@@ -20,6 +20,7 @@ from pathlib import Path
 
 from . import library
 from .palette import BASE16_KEYS, IMAGE_EXTS, WALLPAPERS_DIR, Palette, write_wallpaper
+from .pictures import picture_format
 
 MIME = "application/x-btweakz"
 EXT = ".btweakz"
@@ -103,6 +104,9 @@ def read(data: bytes) -> Bundle:
             picture = z.read(pics[0]) if pics else None
         except (ValueError, UnicodeDecodeError, zipfile.BadZipFile, KeyError) as err:
             raise BundleError(f"That theme file is damaged: {err}") from None
+    # Its name says picture.png; what matters is what the bytes are (GHSA-7mmm-r487-qqxv).
+    if picture is not None and picture_format(picture) is None:
+        raise BundleError("That theme's picture isn't a real picture, so the theme wasn't taken.")
     if not isinstance(meta, dict) or meta.get("format", 0) > FORMAT:
         raise BundleError("That theme was made by a newer Btweakz. Update Btweakz, then open it again.")
     slug = str(meta.get("slug", ""))

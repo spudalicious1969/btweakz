@@ -17,7 +17,6 @@ from __future__ import annotations
 import colorsys
 from pathlib import Path
 
-from PIL import Image
 
 from ..palette import BASE16_KEYS, Palette
 
@@ -180,7 +179,9 @@ def extract_palette(
     name: str | None = None,
     slug: str | None = None,
 ) -> Palette:
-    img = Image.open(image_path).convert("RGB")
+    from ..pictures import open_picture
+    with open_picture(image_path) as im:
+        img = im.convert("RGB")
     img.thumbnail((200, 200))
     pixels = list(img.getdata())
 

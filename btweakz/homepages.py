@@ -301,7 +301,7 @@ def _raw_problems(text: str) -> list[str]:
 def _picture_ok(data: bytes, ext: str) -> bool:
     try:
         from PIL import Image
-        with Image.open(io.BytesIO(data)) as im:
+        with Image.open(io.BytesIO(data), formats=("PNG", "JPEG")) as im:
             fmt = im.format
             im.verify()
         return fmt == ("PNG" if ext == ".png" else "JPEG")
@@ -310,6 +310,11 @@ def _picture_ok(data: bytes, ext: str) -> bool:
 
 
 def read_folder(folder: Path) -> dict:
+    folder = Path(folder)
+    if folder.is_file():
+        raise HomepageError([f"{folder.name} is a file: give the folder it's in"])
+    if not folder.is_dir():
+        raise HomepageError([f"{folder}: no such folder"])
     files = {}
     for f in sorted(Path(folder).iterdir()):
         if f.name.startswith("."):

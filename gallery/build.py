@@ -50,6 +50,7 @@ sys.path.insert(0, str(ROOT))
 from PIL import Image  # noqa: E402
 
 from btweakz import bundle, homepages, recipes, webapps  # noqa: E402
+from btweakz.pictures import open_picture  # noqa: E402
 from btweakz.adapters import chrome, ghostty, startpage, websites  # noqa: E402
 from btweakz.adapters import windows_terminal as wt  # noqa: E402
 from btweakz.exporters import mattermost, vscode  # noqa: E402
@@ -275,7 +276,7 @@ def dash_zip(p: Palette, themes_json: str, site: str = "") -> bytes:
 
 
 def picture(src: Path, out: Path, width: int, quality: int) -> None:
-    with Image.open(src) as im:
+    with open_picture(src) as im:
         im = im.convert("RGB")
         if im.width > width:
             im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)

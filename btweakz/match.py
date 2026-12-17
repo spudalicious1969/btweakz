@@ -25,9 +25,6 @@ Runs on the system python (the GUI imports it): Pillow from apt, nothing from th
 from __future__ import annotations
 
 import math
-import shutil
-import subprocess
-import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -95,22 +92,9 @@ class Swatch:
 
 
 def open_rgb(path: Path):
-    """Anything Pillow reads; for what it can't (AVIF on Ubuntu's Pillow), ImageMagick."""
-    from PIL import Image, UnidentifiedImageError
-
-    try:
-        with Image.open(path) as im:
-            im.seek(0)
-            return im.convert("RGB")
-    except UnidentifiedImageError:
-        magick = shutil.which("magick") or shutil.which("convert")
-        if not magick:
-            raise
-        with tempfile.TemporaryDirectory() as d:
-            png = Path(d) / "x.png"
-            subprocess.run([magick, f"{path}[0]", str(png)], check=True, capture_output=True)
-            with Image.open(png) as im:
-                return im.convert("RGB")
+    """A picture as RGB; only plain picture formats (see pictures.py)."""
+    from .pictures import open_rgb as _open
+    return _open(path)
 
 
 def _clusters(pixels: list, k: int, merge: float) -> list[list]:

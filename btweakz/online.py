@@ -24,6 +24,7 @@ from pathlib import Path
 
 from . import __version__, library
 from .palette import IMAGE_EXTS, WALLPAPERS_DIR, Palette, write_wallpaper
+from .pictures import picture_format
 
 GALLERY = os.environ.get("BTWEAKZ_GALLERY", "https://btweakz.spudalicio.us").rstrip("/")
 PICTURE_LIMIT = 10 * 1024 * 1024     # the gallery takes up to 11 MB; bigger pictures are shrunk first
@@ -45,8 +46,9 @@ def picture_bytes(p: Palette) -> tuple[bytes | None, str]:
     path = p.wallpaper_path()
     if path is None:
         return None, "no picture (the gallery will show its colours instead)"
-    from PIL import Image, ImageOps
-    with Image.open(path) as im:
+    from PIL import ImageOps
+    from .pictures import open_picture
+    with open_picture(path) as im:
         icc = im.info.get("icc_profile")  # how its colours are meant: not about anyone
         im = ImageOps.exif_transpose(im)
         if im.width > 3840:
@@ -210,6 +212,8 @@ def get(slug: str) -> Palette:
         target = WALLPAPERS_DIR / wall
         if not target.exists():
             pic = _fetch(entry["picture"], 40 * 1024 * 1024, timeout=180)
+            if picture_format(pic) is None:  # GHSA-7mmm-r487-qqxv: the bytes, not the name
+                raise ShareError(f"The gallery's picture for {slug} isn't a real picture, so the theme wasn't taken.")
             WALLPAPERS_DIR.mkdir(parents=True, exist_ok=True)
             target.write_bytes(pic)
         keep = wall

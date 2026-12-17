@@ -146,7 +146,9 @@ def _wallpaper(p: Palette) -> Path | None:
 def _bake_wallpaper(src: Path, bg_hex: str, out: Path) -> None:
     from PIL import Image, ImageFilter
 
-    img = Image.open(src).convert("RGB")
+    from ..pictures import open_picture
+    with open_picture(src) as im:
+        img = im.convert("RGB")
     img.thumbnail((BG_MAX, BG_MAX))
     img = img.filter(ImageFilter.GaussianBlur(max(img.size) * BG_BLUR))
     tint = Image.new("RGB", img.size, bg_hex)

@@ -129,7 +129,8 @@ def wallpaper_js(p: Palette) -> tuple[str, str]:
     if WALLPAPER_JS.exists() and WALLPAPER_JS.read_text().startswith(f"// {stamp}\n"):
         return stamp, WALLPAPER_JS.read_text()
     from PIL import Image
-    with Image.open(src) as im:
+    from ..pictures import open_picture
+    with open_picture(src) as im:
         im = im.convert("RGB")
         if im.width > WALLPAPER_WIDTH:
             im = im.resize((WALLPAPER_WIDTH, round(im.height * WALLPAPER_WIDTH / im.width)), Image.LANCZOS)
