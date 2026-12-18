@@ -18,6 +18,7 @@ import cairo
 from gi.repository import Adw, Gdk, GLib, Gtk, Pango, PangoCairo
 
 from .. import build, infer, library, match
+from . import livecolour
 from ..palette import BASE16_KEYS
 
 DOT_R = 11
@@ -456,24 +457,40 @@ class Picker(Adw.Dialog):
         entry.connect("activate", commit)
         set_b.connect("clicked", commit)
 
-        def chosen(dialog, result) -> None:
-            try:
-                rgba = dialog.choose_rgba_finish(result)
-            except GLib.Error:
-                return   # cancelled
-            self.type_in(k, "#%02x%02x%02x" % tuple(round(c * 255) for c in (rgba.red, rgba.green, rgba.blue)))
-
         def open_chooser(*_):
             pop.popdown()
-            start = Gdk.RGBA()
-            start.parse(self.built.palette.colors[k])
-            Gtk.ColorDialog(with_alpha=False, title=f"A colour for {k}").choose_rgba(
-                self.get_root(), start, None, chosen)
+            self.choose_live(k, row)
 
         choose.connect("clicked", open_chooser)
         pop.connect("closed", lambda p: GLib.idle_add(p.unparent))
         pop.popup()
         entry.grab_focus()
+
+    def choose_live(self, k: str, row: int) -> None:
+        """The colour chooser, with the theme following the drag (`livecolour`). Each move is
+        previewed as a typed colour; Cancel puts typed/invented/declined back exactly as they
+        were, so a look at a colour never costs the one that was there."""
+        saved = (dict(self.typed), dict(self.invented), set(self.declined))
+
+        def preview(hx: str) -> None:
+            self.typed[k] = hx
+            self.invented.pop(k, None)
+            self.rebuild()
+
+        def done(hx: str | None) -> None:
+            if hx is not None:
+                self.type_in(k, hx)
+                return
+            self.typed, self.invented, self.declined = dict(saved[0]), dict(saved[1]), set(saved[2])
+            self.rebuild()
+
+        def measure(hx: str) -> str:
+            ground = self.built.palette.colors["base05" if k == "base00" else "base00"]
+            r = build.contrast(build.hex_to_rgb(hx), build.hex_to_rgb(ground))
+            return f"{r:.1f}:1 on the {'text' if k == 'base00' else 'ground'}"
+
+        livecolour.choose_live(self.slots, f"A colour for {k}", self.built.palette.colors[k],
+                               preview, done, measure, Gdk.Rectangle(0, 2 + row * 20, 26, 16))
 
     def type_in(self, k: str, text: str) -> bool:
         h = text.strip().lower()

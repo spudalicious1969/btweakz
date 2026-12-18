@@ -21,6 +21,7 @@ from gi.repository import Adw, Gdk, GLib, Gtk, Pango
 
 from .. import build, library, match
 from ..palette import BASE16_KEYS, SHIPPED_WALLPAPERS_DIR, WALLPAPERS_DIR, Palette, hex_to_rgb
+from . import livecolour
 from .picker import WORK_SIDE, Picker, _surface
 
 ROLES = {"base00": "Ground", "base01": "Panels", "base02": "Selection", "base03": "Comments",
@@ -157,7 +158,7 @@ class Editor(Picker):
         set_b = Gtk.Button(label="Set")
         set_b.connect("clicked", lambda *_: self.commit_entry())
         choose = Gtk.Button(icon_name="color-select-symbolic", tooltip_text="Choose a colour…")
-        choose.connect("clicked", lambda *_: self.open_chooser())
+        choose.connect("clicked", lambda b: self.open_chooser(b))
         self.back = Gtk.Button(icon_name="edit-undo-symbolic", tooltip_text="Back to the original colour")
         self.back.connect("clicked", lambda *_: self.set_colour(self.selected, self.original.colors[self.selected]))
         for w in (self.sel_label, self.entry, set_b, choose, self.back):
@@ -317,20 +318,24 @@ class Editor(Picker):
             return
         self.set_colour(self.selected, h)
 
-    def open_chooser(self) -> None:
-        start = Gdk.RGBA()
-        start.parse(self.colors[self.selected])
+    def open_chooser(self, button: Gtk.Widget) -> None:
+        """The colour chooser with the theme following the drag (`livecolour`); Cancel puts
+        the colour back."""
         k = self.selected
+        before = self.colors[k]
 
-        def chosen(dialog, result) -> None:
-            try:
-                rgba = dialog.choose_rgba_finish(result)
-            except GLib.Error:
-                return
-            self.set_colour(k, "#%02x%02x%02x" % tuple(round(c * 255) for c in (rgba.red, rgba.green, rgba.blue)))
+        def preview(hx: str) -> None:
+            self.colors[k] = hx
+            self.refresh()
 
-        Gtk.ColorDialog(with_alpha=False, title=f"A colour for {ROLES[k]}").choose_rgba(
-            self.get_root(), start, None, chosen)
+        def measure(hx: str) -> str:
+            other = "base05" if k == "base00" else "base00"
+            r = build.contrast(hex_to_rgb(hx), hex_to_rgb(self.colors[other]))
+            return f"{r:.1f}:1 on the {'text' if k == 'base00' else 'ground'}"
+
+        livecolour.choose_live(button, f"A colour for {ROLES[k]}", before, preview,
+                               lambda hx: self.set_colour(k, hx if hx is not None else before),
+                               measure)
 
     def ratio(self, k: str) -> float:
         return build.contrast(hex_to_rgb(self.colors[k]), hex_to_rgb(self.colors["base00"]))
