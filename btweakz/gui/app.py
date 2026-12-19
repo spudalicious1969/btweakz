@@ -54,8 +54,7 @@ TMUX_PICKS = {"session_pill": "Session", "active_window_pill": "Active window", 
               "border_active": "Active border", "message_bg": "Messages"}
 DOT = 26
 HIDDEN_ADAPTERS = {"active"}  # btweakz's own bookkeeping, not something it does to an app
-MANUAL_STEPS = {"chrome": "re-run Load unpacked to pick up the new theme", "ghostty": "reload its config",
-                "btop": "restart it", "weechat": "restart it"}
+MANUAL_STEPS = {"chrome": "re-run Load unpacked to pick up the new theme", "btop": "restart it", "weechat": "restart it"}
 
 STATIC_CSS = """
 gridview { background: none; }

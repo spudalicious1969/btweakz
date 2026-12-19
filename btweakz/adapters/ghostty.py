@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+import os
+import re
+import shutil
+import subprocess
 from pathlib import Path
 
 from ..palette import Palette
@@ -68,6 +72,26 @@ def _set_config_theme(name: str) -> tuple[bool, str]:
     return True, ""
 
 
+def _reload_running() -> str:
+    """Tell a running Ghostty to re-read its config. Ghostty keeps one process for every
+    window, so without this a new window still wears the theme it started with (2026-12-19:
+    tmux asked for colour 18 and got the stock blue). SIGUSR2 reloads from 1.2 on; before
+    that it KILLS the process, so the version is checked first."""
+    exe = shutil.which("ghostty")
+    if not exe:
+        return ""
+    try:
+        out = subprocess.run([exe, "+version"], capture_output=True, text=True, timeout=5).stdout
+    except (OSError, subprocess.SubprocessError):
+        return "couldn't read Ghostty's version; reload it yourself (Ctrl+Shift+,)"
+    m = re.search(r"Ghostty (\d+)\.(\d+)", out)
+    if not m or (int(m[1]), int(m[2])) < (1, 2):
+        return "Ghostty older than 1.2; reload it yourself (Ctrl+Shift+,)"
+    r = subprocess.run(["pkill", "-USR2", "-u", str(os.getuid()), "-x", "ghostty"],
+                       capture_output=True)
+    return "reloaded the running Ghostty" if r.returncode == 0 else ""
+
+
 def apply(palette: Palette, dry_run: bool = False) -> dict:
     theme_path = _theme_path(palette.slug)
     theme_text = _render_theme(palette)
@@ -87,4 +111,5 @@ def apply(palette: Palette, dry_run: bool = False) -> dict:
         "config_set": f"theme = {palette.slug}",
         "prior": prior,
         "changed": changed,
+        "note": _reload_running(),
     }

@@ -197,7 +197,7 @@ def cmd_apply(args):
         print(f"Done, but {len(failed)} part(s) failed: {', '.join(failed)}. "
               "`btweakz report` has the details.")
         sys.exit(1)
-    print("Done. (restart apps to see changes; ghostty: reload config; btop: restart)")
+    print("Done. (restart apps to see changes; btop: restart)")
 
 
 def cmd_report(args):

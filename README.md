@@ -75,8 +75,9 @@ Most things change straight away. A few need a nudge:
 
 - **The login screen** shows the theme the next time you log out or restart.
 - **Apps like Files and Settings** pick up the new accent when you reopen them.
-- **Ghostty** shows it when you reload its config (Ctrl+Shift+,) or open a new window; tmux
-  changes by itself, btop when you restart it.
+- **Ghostty** reloads by itself (version 1.2 or later; older ones need Ctrl+Shift+,). A new
+  window alone isn't enough: every window shares the one running Ghostty. tmux changes by
+  itself, btop when you restart it.
 
 Changed your mind? Apply the theme you had before; that is the undo. For a safety net, open
 the **☰** menu in the window's top bar and choose **Save known good**: you can go back to exactly
