@@ -224,6 +224,18 @@ def cmd_restore(args):
     cmd_apply(argparse.Namespace(theme=slug, only=None, dry_run=False, json=False))
 
 
+def cmd_tmux_follow(args):
+    from .adapters import tmux
+    if args.state:
+        tmux.set_follows_terminal(args.state == "on")
+    if tmux.follows_terminal():
+        print("On: tmux's bar uses the terminal's numbered colours, so over SSH it wears the theme\n"
+              "of the computer you're looking from. That terminal needs colours 16-21: Ghostty or\n"
+              "Nexterm themed by Btweakz have them; others show parts of the bar in blue.")
+    else:
+        print("Off: tmux's bar shows this computer's theme on every screen.")
+
+
 def cmd_wallpaper(args):
     p = _load_palette(args.theme)
     if args.clear:
@@ -1121,6 +1133,11 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("image", nargs="?", help="image to pair with the theme")
     sp.add_argument("--clear", action="store_true", help="remove the pairing; apply then leaves the desktop alone")
     sp.set_defaults(func=cmd_wallpaper)
+
+    sp = sub.add_parser("tmux-follow", help="over SSH, colour tmux's bar with the theme of the computer you're "
+                                            "looking from (on), or this computer's everywhere (off)")
+    sp.add_argument("state", nargs="?", choices=["on", "off"], help="leave out to see which it is")
+    sp.set_defaults(func=cmd_tmux_follow)
 
     sp = sub.add_parser("share", help="share a theme you made to the online gallery, with your name on it")
     sp.add_argument("theme")

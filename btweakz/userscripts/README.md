@@ -129,6 +129,12 @@ Your own Nexterm (the web terminal) in this computer's theme.
   "This computer" entry: the script wraps that one fetch and adds `btweakz` from palette.js's
   `terminal`. Pick it once; the account remembers the choice and each computer fills in its own
   colours. On stock Nexterm this part does nothing.
+- **Colours 16–21** (for [tmux over SSH](../../README.md#tmux-over-ssh-the-theme-youre-looking-from)):
+  the terminal entry carries `extendedAnsi`, the six theme colours the standard 16 leave out.
+  xterm.js takes them, but Nexterm builds its terminal theme from the 16 named colours only,
+  so the patch also passes `extendedAnsi: terminalTheme.extendedAnsi` where it builds the
+  theme (three places in Nexterm 1.2: `XtermRenderer.jsx`, `ScriptRenderer.jsx`,
+  `useTerminal.js`). Without it, a tmux bar set to follow the terminal shows stock blues.
 
 # cypht.user.js
 

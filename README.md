@@ -211,6 +211,32 @@ Folder colours also need **papirus-folders**, a small script from
 one from [nerdfonts.com](https://www.nerdfonts.com/) and pick it in the terminal's settings, or
 the tabs show little boxes.
 
+### tmux over SSH: the theme you're looking from
+
+Normally tmux's bar wears the theme of the computer tmux runs on, so when you SSH from one
+computer into another, the panes show your terminal's theme and the bar shows the other
+computer's. To have the bar follow the computer you're **looking from**, turn on **Over SSH,
+wear the theme you're looking from** under tmux in the Btweakz window, on the computer tmux
+runs on (or run `btweakz tmux-follow on` there). Each screen then paints the bar in its own
+theme, even when two computers are attached to the same session at once.
+
+How it works: the bar asks for the terminal's own numbered colours ("colour 18") instead of
+exact ones. A theme has 16 colours and the standard terminal 16 leave six of them out (the
+bar's background, the borders, the orange), so Btweakz also teaches the terminal colours
+16–21, the layout base16-shell uses. Whether the computer you're looking from knows them:
+
+| Terminal | Colours 16–21 |
+|---|---|
+| **Ghostty**, themed by Btweakz | yes |
+| **Nexterm**, with the userscript and the [terminal-theme patch](btweakz/userscripts/README.md#nextermuserjs) | yes |
+| **Kitty**, **Alacritty**, **WezTerm**, **foot** | their configs can set them, but Btweakz doesn't theme these terminals yet |
+| **Windows Terminal**, **GNOME Terminal**, **Ptyxis**, **Konsole**, **iTerm2**, **Terminal** (Mac), VS Code | not in their settings: parts of the bar show as stock blues (a navy bar, black pills) |
+
+The last group would need a small script run on the computer you're looking from when a
+terminal opens, sending each colour as an escape code (OSC 4), as base16-shell does. Btweakz
+doesn't have one yet. Run it there, not on the far computer, or the far computer's theme
+lands on your screen. The setting is off unless you turn it on.
+
 ### Chrome, once
 
 Open `chrome://extensions`, switch on **Developer mode**, click **Load unpacked** and choose the

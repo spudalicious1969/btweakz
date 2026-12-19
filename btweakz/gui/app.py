@@ -546,7 +546,33 @@ class Window(Adw.ApplicationWindow):
             self.tmux_rows.append(dots)
         self.tmux_expander = Gtk.Expander(label="Choose each tmux colour", child=rows)
         box.append(self.tmux_expander)
+
+        # Over SSH the bar normally wears the theme of the computer tmux runs on. This makes it
+        # ask for the terminal's numbered colours instead (adapters/tmux.py, "follow the terminal").
+        follow = Gtk.Box(spacing=12, margin_top=6)
+        words = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
+        words.append(Gtk.Label(label="Over SSH, wear the theme you're looking from", xalign=0, wrap=True))
+        words.append(Gtk.Label(label="For tmux on this computer, seen from another. Needs Ghostty or Nexterm "
+                                     "themed by Btweakz there; other terminals show parts of the bar in blue.",
+                               xalign=0, wrap=True, css_classes=["dim-label", "caption"]))
+        follow.append(words)
+        self.tmux_follow = Gtk.Switch(valign=Gtk.Align.CENTER, active=tmux.follows_terminal(),
+                                      tooltip_text="Adds `set -g @btweakz_colours terminal` to ~/.tmux.conf")
+        self.tmux_follow.connect("notify::active", lambda sw, _p: self.tmux_set_follow(sw.get_active()))
+        follow.append(self.tmux_follow)
+        box.append(follow)
         return box
+
+    def tmux_set_follow(self, on: bool) -> None:
+        if on == tmux.follows_terminal():
+            return
+        try:
+            tmux.set_follows_terminal(on)
+        except OSError as e:
+            self.stuck("Couldn't change ~/.tmux.conf", str(e))
+            return
+        self.toasts.add_toast(Adw.Toast(title="tmux now follows the terminal you're looking from" if on
+                                        else "tmux shows this computer's theme everywhere"))
 
     # ---- tmux
 

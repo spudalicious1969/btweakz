@@ -48,6 +48,17 @@ that first, it has the architecture. These are the rules and traps that matter w
 - **tmux `#()` only runs with a client attached**, and a `#hex` argument must be single-quoted
   or the shell reads it as a comment.
 - **Chrome has no reload for a theme**: Load unpacked again, or restart Chrome.
+- **"tmux follows the terminal"** (`@btweakz_colours terminal`, `btweakz tmux-follow`, the GUI
+  switch): the generated tmux theme holds BOTH colour sets in a `%if`, exact `#hex` and
+  numbered `colourN` (`palette.terminal_colour`). The option must sit ABOVE the theme's
+  `source-file` line, which `set_follows_terminal` sees to. Numbered colours lean on slots
+  16–21 = `EXTRA_FROM_BASE16` (base09, 0F, 01, 02, 04, 06, base16-shell's layout), written by
+  the Ghostty adapter and Nexterm's `extendedAnsi` on every apply, switch or no switch: the
+  terminal you look FROM needs them, and it may be a computer where tmux never runs.
+- **Testing anything that calls `tmux` reaches the live server**, whatever `HOME` says: the
+  client follows `$TMUX` (or the default socket). Run such tests with `env -u TMUX
+  TMUX_TMPDIR=<scratch>`. (A test with only `HOME` faked once sourced a scratch `.tmux.conf`
+  into a working session.)
 
 ## Taste
 

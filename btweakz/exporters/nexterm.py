@@ -41,6 +41,10 @@ def theme_entry(p: Palette) -> dict:
         "brightBlack": ansi[8], "brightRed": ansi[9], "brightGreen": ansi[10],
         "brightYellow": ansi[11], "brightBlue": ansi[12], "brightMagenta": ansi[13],
         "brightCyan": ansi[14], "brightWhite": ansi[15],
+        # Colours 16..21, the six the 16 leave out (palette.EXTRA_FROM_BASE16), so a tmux
+        # bar sent as numbers wears this theme. xterm.js reads them; Nexterm passes them on
+        # only with the btweakz client patch (renderer: `extendedAnsi`).
+        "extendedAnsi": p.ansi_extra(),
     }
 
 

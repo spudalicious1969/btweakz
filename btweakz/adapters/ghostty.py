@@ -29,6 +29,10 @@ def _render_theme(palette: Palette) -> str:
     lines = []
     for i, h in enumerate(palette.ansi()):
         lines.append(f"palette = {i}={h}")
+    # 16..21: the six colours the 16 leave out, so a tmux on another computer can ask for
+    # any theme colour by number and get this theme's (see palette.EXTRA_FROM_BASE16).
+    for i, h in enumerate(palette.ansi_extra(), start=16):
+        lines.append(f"palette = {i}={h}")
     lines.append(f"background = {palette.hex('base00')}")
     lines.append(f"foreground = {palette.hex('base05')}")
     lines.append(f"cursor-color = {palette.hex('base05')}")

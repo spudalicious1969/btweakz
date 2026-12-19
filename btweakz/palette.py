@@ -37,6 +37,20 @@ ANSI_FROM_BASE16 = [
     "base07",  # 15 bright white
 ]
 
+# The six base16 colours the 16 above leave out, in slots 16..21: the layout base16-shell uses.
+# A terminal that's told these (Ghostty via Btweakz, Nexterm via its userscript) can paint
+# EVERY theme colour by number, so a tmux bar running on another computer, sent as numbers
+# ("colour18") rather than #hex, wears the theme of the terminal you're looking from.
+# Slots 16..21 are normally the darkest blues of the 256-colour cube; few programs use them.
+EXTRA_FROM_BASE16 = ["base09", "base0F", "base01", "base02", "base04", "base06"]
+
+
+def terminal_colour(slot: str) -> str:
+    """A base16 slot as the terminal's own numbered colour (tmux's spelling, `colourN`)."""
+    if slot in EXTRA_FROM_BASE16:
+        return f"colour{16 + EXTRA_FROM_BASE16.index(slot)}"
+    return f"colour{ANSI_FROM_BASE16.index(slot)}"
+
 
 ACTIVE_FILE = Path.home() / ".config" / "btweakz" / "active"
 # The whole current palette, for any program that wants to follow the theme (a TUI,
@@ -204,6 +218,10 @@ class Palette:
 
     def ansi(self) -> list[str]:
         return [self.colors[k] for k in ANSI_FROM_BASE16]
+
+    def ansi_extra(self) -> list[str]:
+        """Colours 16..21 (see EXTRA_FROM_BASE16)."""
+        return [self.colors[k] for k in EXTRA_FROM_BASE16]
 
 
 NAME_MAX = 80
