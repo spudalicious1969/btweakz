@@ -1,6 +1,6 @@
 [project]
 name = "btweakz"
-version = "0.1.42"
+version = "0.1.43"
 description = "One colour theme for your whole GNOME desktop: base16 themes across GNOME, the login screen, folders, terminals and more"
 requires-python = ">=3.11"
 dependencies = [
