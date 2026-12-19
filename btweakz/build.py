@@ -36,7 +36,7 @@ from .palette import Palette, hex_to_rgb, rgb_to_hex
 SLOT_HUES = {"base08": 0, "base09": 30, "base0A": 55, "base0B": 120,
              "base0C": 180, "base0D": 220, "base0E": 290}
 SLOT_NAMES = {"base08": "red", "base09": "orange", "base0A": "yellow", "base0B": "green",
-              "base0C": "cyan", "base0D": "blue", "base0E": "magenta", "base0F": "brown"}
+              "base0C": "cyan", "base0D": "blue", "base0E": "purple", "base0F": "brown"}
 ACCENT_SLOTS = list(SLOT_HUES) + ["base0F"]
 BLEND = {"base02": 0.12, "base03": 0.38, "base04": 0.62}
 

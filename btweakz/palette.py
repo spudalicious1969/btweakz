@@ -11,6 +11,12 @@ BASE16_KEYS = ["base00", "base01", "base02", "base03",
                "base08", "base09", "base0A", "base0B",
                "base0C", "base0D", "base0E", "base0F"]
 
+# What each slot is, in words a person would use (the window shows these, not the keys).
+ROLES = {"base00": "Ground", "base01": "Panels", "base02": "Selection", "base03": "Comments",
+         "base04": "Dim text", "base05": "Text", "base06": "Bright text", "base07": "Brightest",
+         "base08": "Red", "base09": "Orange", "base0A": "Yellow", "base0B": "Green",
+         "base0C": "Cyan", "base0D": "Blue", "base0E": "Purple", "base0F": "Brown"}
+
 # Standard base16 → ANSI 0..15 mapping (terminal palette indices).
 ANSI_FROM_BASE16 = [
     "base00",  # 0  black

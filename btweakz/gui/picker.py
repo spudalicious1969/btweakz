@@ -11,6 +11,7 @@ Same rule as everywhere in btweakz: every colour is a sample of the picture, no 
 from __future__ import annotations
 
 import math
+import re
 import threading
 from pathlib import Path
 
@@ -19,7 +20,13 @@ from gi.repository import Adw, Gdk, GLib, Gtk, Pango, PangoCairo
 
 from .. import build, infer, library, match
 from . import livecolour
-from ..palette import BASE16_KEYS
+from ..palette import BASE16_KEYS, ROLES
+
+
+def named(note: str) -> str:
+    """A build note in the window's words: "base0D again" reads "Blue again"."""
+    return re.sub(r"\bbase0[0-9A-F]\b", lambda m: ROLES[m.group()], note)
+
 
 DOT_R = 11
 HIT_R = 18
@@ -352,11 +359,12 @@ class Picker(Adw.Dialog):
             cr.fill()
             self.gui.set_source(cr, fg)
             ratio = f"{b.contrast[k]:.1f}:1" if k in b.contrast else ""
-            self.gui.draw_text(cr, f"{k}  {b.palette.colors[k]}  {ratio:>6}", mono, 34, y)
+            self.gui.draw_text(cr, ROLES[k], sans, 34, y)
+            self.gui.draw_text(cr, f"{b.palette.colors[k]}  {ratio:>6}", mono, 108, y)
             self.gui.set_source(cr, fg, 0.7)
-            note = b.notes.get(k, "")
+            note = named(b.notes.get(k, ""))
             mark = "✦ " if k in self.invented else "✎ " if k in self.typed else ""
-            self.gui.draw_text(cr, mark + note, sans, 222, y, w - 222)
+            self.gui.draw_text(cr, mark + note, sans, 240, y, w - 240)
 
     # ---- zoom
 
@@ -434,7 +442,7 @@ class Picker(Adw.Dialog):
         pop.set_parent(self.slots)
         pop.set_pointing_to(Gdk.Rectangle(0, 2 + row * 20, 26, 16))
         pop.set_position(Gtk.PositionType.LEFT)
-        box.append(Gtk.Label(label=f"{k}: {self.built.notes.get(k, '')}", xalign=0, css_classes=["heading"]))
+        box.append(Gtk.Label(label=f"{ROLES[k]}: {named(self.built.notes.get(k, ''))}", xalign=0, css_classes=["heading"]))
         row_box = Gtk.Box(spacing=6)
         entry = Gtk.Entry(text=self.built.palette.colors[k], width_chars=9, max_length=7)
         set_b = Gtk.Button(label="Set", css_classes=["suggested-action"])

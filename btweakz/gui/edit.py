@@ -20,14 +20,10 @@ from pathlib import Path
 from gi.repository import Adw, Gdk, GLib, Gtk, Pango
 
 from .. import build, library, match
-from ..palette import BASE16_KEYS, SHIPPED_WALLPAPERS_DIR, WALLPAPERS_DIR, Palette, hex_to_rgb
+from ..palette import BASE16_KEYS, ROLES, SHIPPED_WALLPAPERS_DIR, WALLPAPERS_DIR, Palette, hex_to_rgb
 from . import livecolour
 from .picker import WORK_SIDE, Picker, _surface
 
-ROLES = {"base00": "Ground", "base01": "Panels", "base02": "Selection", "base03": "Comments",
-         "base04": "Dim text", "base05": "Text", "base06": "Bright text", "base07": "Brightest",
-         "base08": "Red", "base09": "Orange", "base0A": "Yellow", "base0B": "Green",
-         "base0C": "Cyan", "base0D": "Blue", "base0E": "Purple", "base0F": "Brown"}
 ROW = 22
 STRIP = 30
 
