@@ -175,6 +175,16 @@ def have(b: Bundle) -> str | None:
     return None
 
 
+def lost_picture(b: Bundle, same: str | None) -> bool:
+    """The same theme is here without a picture, and this file has one to give it."""
+    if not same or b.picture is None:
+        return False
+    try:
+        return Palette.from_toml(library.find(same)).wallpaper_path() is None
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def add(b: Bundle) -> str:
     """Put the theme (and its picture) on this computer. Returns its slug here.
 
@@ -183,6 +193,12 @@ def add(b: Bundle) -> str:
     """
     same = have(b)
     if same:
+        # The same colours are here, but if that theme has lost its picture (Remove, or a copy
+        # made without one), the picture in this file gives it back. Opening a theme's file
+        # again is how a person tries to repair it.
+        if lost_picture(b, same):
+            _give_picture(library.editable(same), same, b)
+            library.changed()
         return same
     slug, n = b.slug, 1
     while library.exists(slug):
@@ -202,15 +218,20 @@ def add(b: Bundle) -> str:
     path.write_text(text)
     library.changed()
     if b.picture is not None:
-        WALLPAPERS_DIR.mkdir(parents=True, exist_ok=True)
-        pic = WALLPAPERS_DIR / f"{slug}{b.picture_ext}"
-        if pic.exists() and pic.read_bytes() != b.picture:
-            k = 2
-            while (WALLPAPERS_DIR / f"{slug}-{k}{b.picture_ext}").exists():
-                k += 1
-            pic = WALLPAPERS_DIR / f"{slug}-{k}{b.picture_ext}"
-        pic.write_bytes(b.picture)
-        write_wallpaper(path, pic.name)
+        _give_picture(path, slug, b)
     else:
         write_wallpaper(path, None)
     return slug
+
+
+def _give_picture(path: Path, slug: str, b: Bundle) -> None:
+    """Save the bundle's picture among this person's wallpapers and point the theme at it."""
+    WALLPAPERS_DIR.mkdir(parents=True, exist_ok=True)
+    pic = WALLPAPERS_DIR / f"{slug}{b.picture_ext}"
+    if pic.exists() and pic.read_bytes() != b.picture:
+        k = 2
+        while (WALLPAPERS_DIR / f"{slug}-{k}{b.picture_ext}").exists():
+            k += 1
+        pic = WALLPAPERS_DIR / f"{slug}-{k}{b.picture_ext}"
+    pic.write_bytes(b.picture)
+    write_wallpaper(path, pic.name)

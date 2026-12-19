@@ -459,7 +459,8 @@ class Window(Adw.ApplicationWindow):
         choose = Gtk.Button(label="Choose wallpaper", hexpand=True)
         choose.connect("clicked", lambda *_: self.choose_wallpaper())
         self.clear_button = Gtk.Button(label="Remove")
-        self.clear_button.connect("clicked", lambda *_: self.set_wallpaper(None))
+        self.wall_original = None
+        self.clear_button.connect("clicked", lambda *_: self.set_wallpaper(self.wall_original))
         walls.append(choose)
         walls.append(self.clear_button)
         fit_row = self.build_fit()
@@ -802,7 +803,22 @@ class Window(Adw.ApplicationWindow):
                                       "on the desktop, unless the picture there is one you chose yourself.")
         self.wall_picture.set_visible(found)
         self.wall_picture.set_filename(str(path) if found else None)
-        self.clear_button.set_sensitive(bool(p.wallpaper))
+        # Removed the picture a theme came with? The same button puts it back, right where it went.
+        self.wall_original = self.shipped_wallpaper(p) if not found else None
+        self.clear_button.set_label("Put back" if self.wall_original else "Remove")
+        self.clear_button.set_tooltip_text(f"Put back the picture {p.name} came with" if self.wall_original else None)
+        self.clear_button.set_sensitive(bool(p.wallpaper) or bool(self.wall_original))
+
+    @staticmethod
+    def shipped_wallpaper(p) -> str | None:
+        """The `wallpaper` line of the shipped theme this one is a copy of, if it has a picture."""
+        if not library.shipped(p.slug):
+            return None
+        try:
+            orig = Palette.from_toml(library.SHIPPED_DIR / f"{p.slug}.toml")
+        except Exception:  # noqa: BLE001
+            return None
+        return orig.wallpaper if orig.wallpaper and orig.wallpaper_path() is not None else None
 
     def set_wallpaper(self, image: str | None) -> None:
         p = self.current.palette
@@ -1102,10 +1118,16 @@ class Window(Adw.ApplicationWindow):
         except Exception as e:
             self.stuck("Couldn't read the theme", str(e))
             return
-        self.store.append(ThemeItem(p))
+        for i, item in enumerate(self.store):
+            if item.palette.slug == slug:    # one already here, mended (its picture given back)
+                self.store.splice(i, 1, [ThemeItem(p)])
+                break
+        else:
+            self.store.append(ThemeItem(p))
         self.store.sort(lambda a, b: (a.palette.name.lower() > b.palette.name.lower())
                         - (a.palette.name.lower() < b.palette.name.lower()))
         self.select(slug)
+        self.on_selected()                   # the same row may stay selected; show what changed
 
     def end_match(self) -> None:
         self.picture = self.picture_read = None

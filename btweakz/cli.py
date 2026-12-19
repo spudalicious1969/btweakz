@@ -594,12 +594,15 @@ def cmd_add(args):
     try:
         b = bundle.load(args.file)
         same = bundle.have(b)
-        slug = same or bundle.add(b)
+        repair = bundle.lost_picture(b, same)
+        slug = bundle.add(b)
     except bundle.BundleError as err:
         print(err, file=sys.stderr)
         sys.exit(1)
     p = Palette.from_toml(library.find(slug))
-    if same:
+    if repair:
+        print(f"You already have {p.name} ({slug}). It had lost its picture; it has it back.")
+    elif same:
         print(f"You already have {p.name} ({slug}).")
     else:
         print(f"Added {p.name} ({slug}){', with its picture' if b.picture else ''}.")

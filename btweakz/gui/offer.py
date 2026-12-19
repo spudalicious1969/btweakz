@@ -53,7 +53,12 @@ def _uri_path(uri: str) -> str:
 def ask(window, b: bundle.Bundle, path: str, same: str | None) -> bool:
     by = f"Shared by {b.by} · " if b.by else ""
     mode = "light" if _is_light(b) else "dark"
-    if same:
+    repair = bundle.lost_picture(b, same)
+    if repair:
+        heading = f"{b.name} has lost its picture"
+        body = f"{by}{mode}. You have this theme, but without its picture. This file has it: " \
+               "put it back?"
+    elif same:
         heading = f"You already have {b.name}"
         body = f"{by}{mode}. It's in your themes."
     else:
@@ -78,8 +83,11 @@ def ask(window, b: bundle.Bundle, path: str, same: str | None) -> bool:
     extra.append(strip)
     d.set_extra_child(extra)
 
-    d.add_response("close", "Close" if same else "Cancel")
-    if same:
+    d.add_response("close", "Close" if same and not repair else "Cancel")
+    if repair:
+        d.add_response("add", "Put it back")
+        d.add_response("apply", "Put it back and apply")
+    elif same:
         d.add_response("show", "Show it")
         d.add_response("apply", "Apply it")
     else:
@@ -92,10 +100,10 @@ def ask(window, b: bundle.Bundle, path: str, same: str | None) -> bool:
     def chosen(_d, response: str) -> None:
         if response == "close":
             return
-        if same and response == "show":
+        if same and not repair and response == "show":
             window.select(same)
             return
-        if same and response == "apply":
+        if same and not repair and response == "apply":
             window.select(same)
             window.apply_current()
             return
@@ -108,6 +116,8 @@ def ask(window, b: bundle.Bundle, path: str, same: str | None) -> bool:
             window.theme_got(slug)
             if response == "apply":
                 window.apply_current()
+            elif repair:
+                window.toasts.add_toast(Adw.Toast(title=f"{GLib.markup_escape_text(b.name)} has its picture back"))
             else:
                 window.toasts.add_toast(Adw.Toast(title=f"{GLib.markup_escape_text(b.name)} is in your themes"))
 
