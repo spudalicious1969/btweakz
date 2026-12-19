@@ -24,7 +24,8 @@ from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk, Pango, PangoCairo
 from .. import backup, library, match, online
 from ..adapters import background, papirus, tmux
 from ..exporters.dash import pick_accent
-from ..palette import ACTIVE_FILE, IMAGE_EXTS, Palette, hex_to_rgb, write_overrides, write_wallpaper
+from ..palette import (ACTIVE_FILE, IMAGE_EXTS, NAME_MAX, Palette, hex_to_rgb, one_line, write_meta,
+                       write_overrides, write_wallpaper)
 
 APP_ID = "us.spudalicio.btweakz"
 ROOT = Path(__file__).resolve().parents[2]
@@ -422,7 +423,24 @@ class Window(Adw.ApplicationWindow):
     def build_detail(self) -> Gtk.Widget:
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=18, margin_bottom=18,
                       margin_start=18, margin_end=18)
-        self.title_label = Gtk.Label(xalign=0, wrap=True, css_classes=["theme-title"])
+        self.title_label = Gtk.Label(xalign=0, wrap=True, hexpand=True, css_classes=["theme-title"])
+        # Rename (Brent 2026-12-18: there was no way to). Only the name a person sees: the slug is the
+        # file's name and what an applied desktop points at, so it stays. A shipped theme gets a copy
+        # of its own, and "Back to the original…" undoes the rename like any other change.
+        self.rename_entry = Gtk.Entry(width_chars=28, max_length=NAME_MAX)
+        self.rename_entry.connect("activate", lambda *_: self.finish_rename())
+        rename_go = Gtk.Button(label="Rename", css_classes=["suggested-action"])
+        rename_box = Gtk.Box(spacing=6, margin_top=6, margin_bottom=6, margin_start=6, margin_end=6)
+        rename_box.append(self.rename_entry)
+        rename_box.append(rename_go)
+        self.rename_pop = Gtk.Popover(child=rename_box)
+        self.rename_pop.connect("show", lambda *_: self.start_rename())
+        rename_go.connect("clicked", lambda *_: self.finish_rename())
+        rename = Gtk.MenuButton(icon_name="document-edit-symbolic", tooltip_text="Rename this theme",
+                                valign=Gtk.Align.CENTER, css_classes=["flat", "circular"], popover=self.rename_pop)
+        title_row = Gtk.Box(spacing=6)
+        title_row.append(self.title_label)
+        title_row.append(rename)
         self.desc_label = Gtk.Label(xalign=0, wrap=True, css_classes=["dim-label"])
         self.preview = Gtk.DrawingArea(content_height=262)
         self.preview.set_draw_func(self.draw_preview)
@@ -486,7 +504,7 @@ class Window(Adw.ApplicationWindow):
         give.append(self.share_button)
         give.append(save_file)
 
-        for w in (self.title_label, self.desc_label, self.preview, self.why, row, give, self.remove_button,
+        for w in (title_row, self.desc_label, self.preview, self.why, row, give, self.remove_button,
                   self.changes,
                   self.build_tmux(),
                   self.wall_label,
@@ -1021,6 +1039,34 @@ class Window(Adw.ApplicationWindow):
         dialog.set_close_response("cancel")
         dialog.connect("response", lambda _d, answer: answer == "remove" and self.remove_theme(p))
         dialog.present(self)
+
+    def start_rename(self) -> None:
+        self.rename_entry.set_text(self.current.palette.name)
+        self.rename_entry.grab_focus()
+        self.rename_entry.select_region(0, -1)
+
+    def finish_rename(self) -> None:
+        self.rename_pop.popdown()
+        p = self.current.palette
+        name = one_line(self.rename_entry.get_text(), NAME_MAX)
+        if not name or name == p.name:
+            return
+        try:
+            write_meta(library.editable(p.slug), "name", name)
+        except OSError as e:
+            self.stuck(f"Couldn't rename {p.name}", str(e))
+            return
+        library.changed()
+        q = Palette.from_toml(library.find(p.slug))
+        for i, item in enumerate(self.store):
+            if item.palette.slug == p.slug:
+                self.store.splice(i, 1, [ThemeItem(q)])
+                break
+        self.store.sort(lambda a, b: (a.palette.name.lower() > b.palette.name.lower())
+                        - (a.palette.name.lower() < b.palette.name.lower()))
+        self.select(q.slug)
+        self.on_selected()                   # the same row stays selected, so nothing else redraws the title
+        self.toasts.add_toast(Adw.Toast(title=f"Renamed to {GLib.markup_escape_text(q.name)}"))
 
     def remove_theme(self, p: Palette) -> None:
         try:
