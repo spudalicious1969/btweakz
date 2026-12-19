@@ -20,7 +20,7 @@ from pathlib import Path
 
 from . import library
 from .palette import BASE16_KEYS, IMAGE_EXTS, WALLPAPERS_DIR, Palette, write_wallpaper
-from .pictures import picture_format
+from .pictures import picture_format, too_big
 
 MIME = "application/x-btweakz"
 EXT = ".btweakz"
@@ -107,6 +107,9 @@ def read(data: bytes) -> Bundle:
     # Its name says picture.png; what matters is what the bytes are (GHSA-7mmm-r487-qqxv).
     if picture is not None and picture_format(picture) is None:
         raise BundleError("That theme's picture isn't a real picture, so the theme wasn't taken.")
+    if picture is not None and too_big(picture):   # GHSA-4wq9-7823-7q8f: pixels, not bytes
+        raise BundleError("That theme's picture has far more pixels than any screen, so the theme "
+                          "wasn't taken.")
     if not isinstance(meta, dict) or meta.get("format", 0) > FORMAT:
         raise BundleError("That theme was made by a newer Btweakz. Update Btweakz, then open it again.")
     slug = str(meta.get("slug", ""))
@@ -175,8 +178,9 @@ def have(b: Bundle) -> str | None:
     return None
 
 
-def lost_picture(b: Bundle, same: str | None) -> bool:
-    """The same theme is here without a picture, and this file has one to give it."""
+def missing_picture(b: Bundle, same: str | None) -> bool:
+    """The same theme is here without a picture, and this file has one. Whether that picture is
+    the theme's own, nobody can tell from here: see lost_picture()."""
     if not same or b.picture is None:
         return False
     try:
@@ -185,18 +189,34 @@ def lost_picture(b: Bundle, same: str | None) -> bool:
         return False
 
 
-def add(b: Bundle) -> str:
+def lost_picture(b: Bundle, same: str | None) -> bool:
+    """missing_picture(), and the theme really HAD one to lose (#11): its own `wallpaper` line
+    names a file that's gone, or the shipped original names one. Most shipped themes never had a
+    picture, so for them the file's picture is whatever the sender chose: an offer, not a repair."""
+    if not missing_picture(b, same):
+        return False
+    try:
+        if Palette.from_toml(library.find(same)).wallpaper:
+            return True
+        original = library.SHIPPED_DIR / f"{same}.toml"
+        return original.is_file() and bool(Palette.from_toml(original).wallpaper)
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def add(b: Bundle, take_picture: bool = False) -> str:
     """Put the theme (and its picture) on this computer. Returns its slug here.
 
     Never overwrites: a different theme that already has the slug gets this one beside it as
-    <slug>-2 (and "… (2)" if its name is taken too); the same theme already here is left alone.
+    <slug>-2 (and "… (2)" if its name is taken too); the same theme already here is left alone,
+    except for its picture: put back when it was lost, given when `take_picture` says so.
     """
     same = have(b)
     if same:
         # The same colours are here, but if that theme has lost its picture (Remove, or a copy
         # made without one), the picture in this file gives it back. Opening a theme's file
         # again is how a person tries to repair it.
-        if lost_picture(b, same):
+        if lost_picture(b, same) or (take_picture and missing_picture(b, same)):
             _give_picture(library.editable(same), same, b)
             library.changed()
         return same

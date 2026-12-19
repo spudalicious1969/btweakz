@@ -54,7 +54,15 @@ def ask(window, b: bundle.Bundle, path: str, same: str | None) -> bool:
     by = f"Shared by {b.by} · " if b.by else ""
     mode = "light" if _is_light(b) else "dark"
     repair = bundle.lost_picture(b, same)
-    if repair:
+    # The theme never had a picture (most shipped ones): this one is whatever the sender chose,
+    # so it's offered under their name, never as the theme's own (#11).
+    gift = not repair and bundle.missing_picture(b, same)
+    whose = f"{b.by}'s" if b.by else "this file's"
+    if gift:
+        heading = f"Add {whose} picture to {b.name}?"
+        body = f"{by}{mode}. You have this theme, without a picture. This file brings one, " \
+               "chosen by whoever shared it."
+    elif repair:
         heading = f"{b.name} has lost its picture"
         body = f"{by}{mode}. You have this theme, but without its picture. This file has it: " \
                "put it back?"
@@ -83,8 +91,11 @@ def ask(window, b: bundle.Bundle, path: str, same: str | None) -> bool:
     extra.append(strip)
     d.set_extra_child(extra)
 
-    d.add_response("close", "Close" if same and not repair else "Cancel")
-    if repair:
+    d.add_response("close", "Close" if same and not (repair or gift) else "Cancel")
+    if gift:
+        d.add_response("add", "Add the picture")
+        d.add_response("apply", "Add it and apply")
+    elif repair:
         d.add_response("add", "Put it back")
         d.add_response("apply", "Put it back and apply")
     elif same:
@@ -100,10 +111,10 @@ def ask(window, b: bundle.Bundle, path: str, same: str | None) -> bool:
     def chosen(_d, response: str) -> None:
         if response == "close":
             return
-        if same and not repair and response == "show":
+        if same and not (repair or gift) and response == "show":
             window.select(same)
             return
-        if same and not repair and response == "apply":
+        if same and not (repair or gift) and response == "apply":
             window.select(same)
             window.apply_current()
             return
@@ -116,12 +127,14 @@ def ask(window, b: bundle.Bundle, path: str, same: str | None) -> bool:
             window.theme_got(slug)
             if response == "apply":
                 window.apply_current()
+            elif gift:
+                window.toasts.add_toast(Adw.Toast(title=f"{GLib.markup_escape_text(b.name)} has the picture"))
             elif repair:
                 window.toasts.add_toast(Adw.Toast(title=f"{GLib.markup_escape_text(b.name)} has its picture back"))
             else:
                 window.toasts.add_toast(Adw.Toast(title=f"{GLib.markup_escape_text(b.name)} is in your themes"))
 
-        if not window.run_cli(["add", path], done):
+        if not window.run_cli(["add", path, *(["--with-picture"] if gift else [])], done):
             window.toasts.add_toast(Adw.Toast(title="One thing at a time: try again in a moment."))
 
     d.connect("response", chosen)

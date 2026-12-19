@@ -227,7 +227,11 @@ def cmd_restore(args):
 def cmd_tmux_follow(args):
     from .adapters import tmux
     if args.state:
-        tmux.set_follows_terminal(args.state == "on")
+        try:
+            tmux.set_follows_terminal(args.state == "on")
+        except OSError as err:   # read-only, or owned by a dotfile manager (#10): untouched
+            print(f"Couldn't change {tmux.TMUX_CONF}: {err.strerror or err}", file=sys.stderr)
+            sys.exit(1)
     if tmux.follows_terminal():
         print("On: tmux's bar uses the terminal's numbered colours, so over SSH it wears the theme\n"
               "of the computer you're looking from. That terminal needs colours 16-21: Ghostty or\n"
@@ -607,13 +611,20 @@ def cmd_add(args):
         b = bundle.load(args.file)
         same = bundle.have(b)
         repair = bundle.lost_picture(b, same)
-        slug = bundle.add(b)
+        offer = not repair and bundle.missing_picture(b, same)
+        slug = bundle.add(b, take_picture=args.with_picture)
     except bundle.BundleError as err:
         print(err, file=sys.stderr)
         sys.exit(1)
     p = Palette.from_toml(library.find(slug))
     if repair:
         print(f"You already have {p.name} ({slug}). It had lost its picture; it has it back.")
+    elif offer and args.with_picture:
+        print(f"You already have {p.name} ({slug}). It now has {_whose(b)} picture.")
+    elif offer:
+        print(f"You already have {p.name} ({slug}), without a picture. This file brings one "
+              f"({_whose(b)}), not necessarily the theme's own.\n"
+              f"To add it: btweakz add {args.file} --with-picture")
     elif same:
         print(f"You already have {p.name} ({slug}).")
     else:
@@ -622,6 +633,10 @@ def cmd_add(args):
         cmd_apply(argparse.Namespace(theme=slug, only=None, dry_run=False, json=False))
     elif not same:
         print(f"Apply it with: btweakz apply {slug}")
+
+
+def _whose(b) -> str:
+    return f"{b.by}'s" if b.by else "the sender's"
 
 
 def cmd_gui(args):
@@ -662,6 +677,29 @@ def cmd_gui(args):
     os.execve(python, [python, "-P", "-m", "btweakz.gui", *args.open], {**os.environ, "PYTHONPATH": str(root)})
 
 
+def _unreadable(image_path: Path, err: Exception):
+    """A picture match/build/from-wallpaper can't use: one line on stderr, exit 1 (#12)."""
+    from PIL import Image
+    from .pictures import NotAPicture
+    if isinstance(err, NotAPicture):
+        why = str(err)
+    elif isinstance(err, Image.DecompressionBombError):
+        why = f"{image_path.name} is too big for Btweakz to open safely (far more pixels than any screen)"
+    elif isinstance(err, subprocess.CalledProcessError):
+        why = f"{image_path.name} looks like an AVIF, but ImageMagick couldn't read it"
+    else:
+        why = f"{image_path.name} couldn't be read: {err}"
+    print(why, file=sys.stderr)
+    sys.exit(1)
+
+
+def _picture_errors():
+    """What reading a broken picture can raise. OSError covers a truncated file (Pillow)."""
+    from PIL import Image
+    from .pictures import NotAPicture
+    return (NotAPicture, Image.DecompressionBombError, subprocess.CalledProcessError, OSError)
+
+
 def cmd_match(args):
     import json
     from . import match
@@ -669,7 +707,10 @@ def cmd_match(args):
     if not image_path.exists():
         print(f"Image not found: {image_path}")
         sys.exit(1)
-    pic = match.read_picture(image_path, keep_dark=args.keep_dark)
+    try:
+        pic = match.read_picture(image_path, keep_dark=args.keep_dark)
+    except _picture_errors() as err:
+        _unreadable(image_path, err)
     rows = match.rank(pic, match.load_themes(library.files()))[: args.top]
 
     if args.json:
@@ -716,7 +757,10 @@ def cmd_build(args):
                 sys.exit(2)
             dots.append(build.Dot(role, x, y, pinned=pinned))
     else:
-        dots = build.auto_dots(image_path, keep_dark=not args.keep_light)
+        try:
+            dots = build.auto_dots(image_path, keep_dark=not args.keep_light)
+        except _picture_errors() as err:
+            _unreadable(image_path, err)
     name = args.name or image_path.stem.replace("-", " ").replace("_", " ").title()
     typed = {}
     for spec in args.set or []:
@@ -729,6 +773,8 @@ def cmd_build(args):
         typed[slot] = value.lower()
     try:
         b = build.build(image_path, dots, name=name, slug=args.slug, typed=typed)
+    except _picture_errors() as err:   # before ValueError: NotAPicture is one
+        _unreadable(image_path, err)
     except ValueError as e:
         print(e)
         sys.exit(2)
@@ -762,7 +808,10 @@ def cmd_from_wallpaper(args):
     if not image_path.exists():
         print(f"Image not found: {image_path}")
         sys.exit(1)
-    palette = wallpaper.extract_palette(image_path, name=args.name, slug=args.slug)
+    try:
+        palette = wallpaper.extract_palette(image_path, name=args.name, slug=args.slug)
+    except _picture_errors() as err:
+        _unreadable(image_path, err)
 
     print(f"Extracted palette from {image_path.name}")
     print(f"  name: {palette.name}    slug: {palette.slug}\n")
@@ -1203,6 +1252,8 @@ def build_parser() -> argparse.ArgumentParser:
     sp = sub.add_parser("add", help="add a theme from a .btweakz file or a btweakz:// link")
     sp.add_argument("file", help="a .btweakz file, or a btweakz://get/<theme> link")
     sp.add_argument("--apply", action="store_true", help="apply it straight away")
+    sp.add_argument("--with-picture", action="store_true",
+                    help="you have this theme without a picture: take the one in the file")
     sp.set_defaults(func=cmd_add)
 
     sp = sub.add_parser("gui", help="open the GTK gallery of schemes")

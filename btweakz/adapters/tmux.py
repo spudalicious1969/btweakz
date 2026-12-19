@@ -194,10 +194,25 @@ def _render(palette: Palette) -> str:
 
 
 # Match a `source-file ~/.tmux/themes/<x>.conf` line (with optional leading whitespace).
-# Anchored to the themes path so we don't clobber unrelated source-file lines.
+# Anchored to the themes path so we don't clobber unrelated source-file lines. tmux takes the
+# short form `source` too, and flags such as -q (#8): the command is kept as written.
 _SOURCE_RE = re.compile(
-    r"^(\s*)source-file\s+(['\"]?)(~?[^'\"]*\.tmux/themes/)([^'\"\s]+)(['\"]?)\s*$"
+    r"^(\s*)(source(?:-file)?(?:\s+-[A-Za-z]+)*)\s+(['\"]?)(~?[^'\"]*\.tmux/themes/)([^'\"\s]+)(['\"]?)\s*$"
 )
+
+
+def _read_conf() -> tuple[list[str], str]:
+    """~/.tmux.conf's lines, each with its OWN line ending, and the ending new lines should get.
+    A CRLF file stays CRLF (#9): only the lines Btweakz owns are ever touched."""
+    with open(TMUX_CONF, newline="") as f:
+        lines = f.read().splitlines(keepends=True)
+    eol = "\r\n" if lines and lines[0].endswith("\r\n") else "\n"
+    return lines, eol
+
+
+def _write_conf(lines: list[str]) -> None:
+    with open(TMUX_CONF, "w", newline="") as f:
+        f.write("".join(lines))
 
 
 def _set_source_line(theme_name: str) -> tuple[bool, str]:
@@ -211,27 +226,27 @@ def _set_source_line(theme_name: str) -> tuple[bool, str]:
         TMUX_CONF.write_text(f"source-file ~/.tmux/themes/{new_filename}\n")
         return True, ""
 
-    lines = TMUX_CONF.read_text().splitlines(keepends=True)
+    lines, eol = _read_conf()
     prior = ""
     for i, line in enumerate(lines):
         # Skip commented-out source lines so we don't reactivate a stale one.
         if line.lstrip().startswith("#"):
             continue
-        m = _SOURCE_RE.match(line.rstrip("\n"))
+        m = _SOURCE_RE.match(line.rstrip("\r\n"))
         if m:
-            indent, q1, prefix, fname, q2 = m.groups()
+            indent, cmd, q1, prefix, fname, q2 = m.groups()
             prior = fname
             if fname == new_filename:
                 return False, prior
-            lines[i] = f"{indent}source-file {q1}{prefix}{new_filename}{q2}\n"
-            TMUX_CONF.write_text("".join(lines))
+            ending = line[len(line.rstrip("\r\n")):] or eol
+            lines[i] = f"{indent}{cmd} {q1}{prefix}{new_filename}{q2}{ending}"
+            _write_conf(lines)
             return True, prior
 
-    text = "".join(lines)
-    if text and not text.endswith("\n"):
-        text += "\n"
-    text += f"source-file ~/.tmux/themes/{new_filename}\n"
-    TMUX_CONF.write_text(text)
+    if lines and not lines[-1].endswith("\n"):
+        lines[-1] += eol
+    lines.append(f"source-file ~/.tmux/themes/{new_filename}{eol}")
+    _write_conf(lines)
     return True, ""
 
 
@@ -262,15 +277,15 @@ def follows_terminal() -> bool:
 def set_follows_terminal(on: bool) -> None:
     """Add or remove the switch in ~/.tmux.conf (above the theme's source-file line, where the
     theme's %if can see it) and tell a running tmux."""
-    lines = TMUX_CONF.read_text().splitlines(keepends=True) if TMUX_CONF.exists() else []
-    lines = [line for line in lines if not _FOLLOW_RE.match(line.rstrip("\n"))]
+    lines, eol = _read_conf() if TMUX_CONF.exists() else ([], "\n")
+    lines = [line for line in lines if not _FOLLOW_RE.match(line.rstrip("\r\n"))]
     if on:
         at = next((i for i, line in enumerate(lines)
-                   if not line.lstrip().startswith("#") and _SOURCE_RE.match(line.rstrip("\n"))), len(lines))
+                   if not line.lstrip().startswith("#") and _SOURCE_RE.match(line.rstrip("\r\n"))), len(lines))
         if at == len(lines) and lines and not lines[-1].endswith("\n"):
-            lines[-1] += "\n"
-        lines.insert(at, _FOLLOW_LINE)
-    TMUX_CONF.write_text("".join(lines))
+            lines[-1] += eol
+        lines.insert(at, _FOLLOW_LINE.replace("\n", eol))
+    _write_conf(lines)
     if shutil.which("tmux"):
         # Removing the line doesn't unset it in a running server, so say it outright, then reload.
         cmd = ["set", "-g", FOLLOW_OPTION, "terminal"] if on else ["set", "-gu", FOLLOW_OPTION]

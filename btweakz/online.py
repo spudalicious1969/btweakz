@@ -24,7 +24,7 @@ from pathlib import Path
 
 from . import __version__, library
 from .palette import IMAGE_EXTS, WALLPAPERS_DIR, Palette, write_wallpaper
-from .pictures import picture_format
+from .pictures import picture_format, too_big
 
 GALLERY = os.environ.get("BTWEAKZ_GALLERY", "https://btweakz.spudalicio.us").rstrip("/")
 PICTURE_LIMIT = 10 * 1024 * 1024     # the gallery takes up to 11 MB; bigger pictures are shrunk first
@@ -214,6 +214,9 @@ def get(slug: str) -> Palette:
             pic = _fetch(entry["picture"], 40 * 1024 * 1024, timeout=180)
             if picture_format(pic) is None:  # GHSA-7mmm-r487-qqxv: the bytes, not the name
                 raise ShareError(f"The gallery's picture for {slug} isn't a real picture, so the theme wasn't taken.")
+            if too_big(pic):  # GHSA-4wq9-7823-7q8f
+                raise ShareError(f"The gallery's picture for {slug} has far more pixels than any screen, "
+                                 "so the theme wasn't taken.")
             WALLPAPERS_DIR.mkdir(parents=True, exist_ok=True)
             target.write_bytes(pic)
         keep = wall
