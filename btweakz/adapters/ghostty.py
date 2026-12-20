@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 import re
 import shutil
+import signal
 import subprocess
 from pathlib import Path
 
@@ -87,9 +88,24 @@ def _reload_running() -> str:
     m = re.search(r"Ghostty (\d+)\.(\d+)", out)
     if not m or (int(m[1]), int(m[2])) < (1, 2):
         return "Ghostty older than 1.2; reload it yourself (Ctrl+Shift+,)"
-    r = subprocess.run(["pkill", "-USR2", "-u", str(os.getuid()), "-x", "ghostty"],
-                       capture_output=True)
-    return "reloaded the running Ghostty" if r.returncode == 0 else ""
+    # Not `pkill -x ghostty`: Ghostty's own actions (`ghostty +list-themes`, `+boo`, ...) are
+    # processes named ghostty too, and SIGUSR2 kills them (#13). Only the GUI is signalled.
+    r = subprocess.run(["pgrep", "-u", str(os.getuid()), "-x", "ghostty"],
+                       capture_output=True, text=True)
+    sent = False
+    for pid in r.stdout.split():
+        try:
+            argv = Path(f"/proc/{pid}/cmdline").read_bytes().split(b"\0")
+        except OSError:
+            continue
+        if len(argv) > 1 and argv[1].startswith(b"+"):
+            continue
+        try:
+            os.kill(int(pid), signal.SIGUSR2)
+            sent = True
+        except (OSError, ValueError):
+            pass
+    return "reloaded the running Ghostty" if sent else ""
 
 
 def apply(palette: Palette, dry_run: bool = False) -> dict:
