@@ -820,7 +820,10 @@ def cmd_from_wallpaper(args):
         print(f"  {k}  {_swatch(hex_val, width=6)}  {hex_val}")
 
     if args.save:
+        wanted = palette.slug
         out = wallpaper.save_palette(palette, library.USER_DIR)
+        if palette.slug != wanted:
+            print(f"\nThere's already a theme called {wanted}, so this one is {palette.slug}.")
         library.changed()
         print(f"\nSaved to {out}")
         print(f"Apply with: btweakz apply {palette.slug}")
@@ -909,7 +912,10 @@ def cmd_from_prompt(args):
         print(f"  {k}  {_swatch(hex_val, width=6)}  {hex_val}")
 
     if args.save:
+        wanted = palette.slug
         out = ollama.save_palette(palette, library.USER_DIR)
+        if palette.slug != wanted:
+            print(f"\nThere's already a theme called {wanted}, so this one is {palette.slug}.")
         print(f"\nSaved to {out}")
         print(f"Apply with: btweakz apply {palette.slug}")
     else:

@@ -168,26 +168,26 @@ class Palette:
 
     def to_toml(self, path: Path) -> None:
         """Write this palette to <path> in our standard TOML format."""
-        name_esc = json.dumps(self.name, ensure_ascii=False)[1:-1]   # quotes AND backslashes
-        desc_esc = json.dumps(self.description, ensure_ascii=False)[1:-1]
         lines = [
             "[meta]",
-            f'name = "{name_esc}"',
-            f'description = "{desc_esc}"',
+            f"name = {_toml_str(self.name)}",
+            f"description = {_toml_str(self.description)}",
         ]
         if self.wallpaper:
-            lines.append(f"wallpaper = {json.dumps(self.wallpaper, ensure_ascii=False)}")
+            lines.append(f"wallpaper = {_toml_str(self.wallpaper)}")
         lines.extend(["", "[colors]"])
         for k in BASE16_KEYS:
             lines.append(f'{k} = "{self.colors[k]}"')
-        # Overrides: one [overrides.<adapter>] table per adapter that has any.
+        # Overrides: one [overrides.<adapter>] table per adapter that has any. Names, roles and
+        # values come from a theme file anyone can write, so each is quoted when it needs to be:
+        # this file is published to other programs and must always parse.
         for adapter_name in sorted(self.overrides):
             roles = self.overrides[adapter_name]
             if not roles:
                 continue
-            lines.extend(["", f"[overrides.{adapter_name}]"])
+            lines.extend(["", f"[overrides.{_toml_key(adapter_name)}]"])
             for role in sorted(roles):
-                lines.append(f'{role} = "{roles[role]}"')
+                lines.append(f"{_toml_key(role)} = {_toml_str(roles[role])}")
         path.write_text("\n".join(lines) + "\n")
 
     def wallpaper_path(self) -> Path | None:
@@ -227,6 +227,20 @@ class Palette:
 NAME_MAX = 80
 DESCRIPTION_MAX = 400
 _HEX = re.compile(r"#[0-9a-f]{6}")
+
+
+def _toml_str(s) -> str:
+    """A TOML basic string. JSON's escaping is TOML's, except that TOML also forbids a raw DEL."""
+    return json.dumps(str(s), ensure_ascii=False).replace("\x7f", "\\u007f")
+
+
+_BARE_KEY = re.compile(r"[A-Za-z0-9_-]+")
+
+
+def _toml_key(s) -> str:
+    """A TOML key: bare when it can be, quoted when it can't."""
+    s = str(s)
+    return s if _BARE_KEY.fullmatch(s) else _toml_str(s)
 
 
 def one_line(value, limit: int) -> str:

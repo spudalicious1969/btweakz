@@ -56,7 +56,7 @@ def manifest(p: Palette) -> dict:
     rgb = lambda h: list(hex_to_rgb(h))  # noqa: E731
     s = lambda slot: rgb(p.hex(slot))  # noqa: E731
 
-    accent = rgb(p.hex(o["accent"]) if "accent" in o else pick_accent(p))
+    accent = rgb(p.hex(o["accent"]) if o.get("accent") in p.colors else pick_accent(p))
     frame, bar, text = s("base00"), s("base01"), s("base05")
     return {
         "manifest_version": 3,

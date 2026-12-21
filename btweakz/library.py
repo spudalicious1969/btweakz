@@ -61,6 +61,29 @@ def shipped(slug: str) -> bool:
     return (SHIPPED_DIR / f"{slug}.toml").is_file()
 
 
+def free_slug(palette, themes_dir: Path = USER_DIR) -> bool:
+    """Give a newly made theme a slug no theme has yet, the way adding a shared theme does:
+    <slug>-2, -3…, and "… (2)" on its name when the name is taken too. Never overwrites a theme
+    someone may have tuned by hand. Changes `palette` in place; True when it had to move."""
+    def taken(s: str) -> bool:
+        return (themes_dir / f"{s}.toml").is_file() or exists(s)
+    base, n = palette.slug, 1
+    while taken(palette.slug):
+        n += 1
+        palette.slug = f"{base}-{n}"
+    if n > 1:
+        from .palette import Palette
+        names = set()
+        for f in [*files(), *themes_dir.glob("*.toml")]:
+            try:
+                names.add(Palette.from_toml(f).name.casefold())
+            except Exception:  # noqa: BLE001
+                pass
+        if palette.name.casefold() in names:
+            palette.name = f"{palette.name} ({n})"
+    return n > 1
+
+
 def new_path(slug: str) -> Path:
     """Where a newly made theme is written."""
     USER_DIR.mkdir(parents=True, exist_ok=True)

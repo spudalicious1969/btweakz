@@ -29,7 +29,9 @@ opt() { [[ -n "$TMUX" ]] && tmux show -gqv "$1" 2>/dev/null; }
 trim() {
 	local s="$1"
 	if ((${#s} > MAXLEN)); then s="${s:0:MAXLEN-1}…"; fi
-	printf '%s' "$s"
+	# tmux reads #[...] in status output as styling, and a title can come from any web page:
+	# ## draws as a single #, so a title shows as text and never restyles the bar.
+	printf '%s' "${s//\#/##}"
 }
 
 pill() {

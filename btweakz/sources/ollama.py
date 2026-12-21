@@ -202,6 +202,8 @@ def generate_palette(
 
 def save_palette(palette: Palette, themes_dir: Path) -> Path:
     themes_dir.mkdir(parents=True, exist_ok=True)
+    from .. import library
+    library.free_slug(palette, themes_dir)   # never over an existing theme
     out = themes_dir / f"{palette.slug}.toml"
     palette.to_toml(out)
     return out
