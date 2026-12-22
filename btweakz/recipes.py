@@ -128,8 +128,10 @@ class Recipe:
         hook = Path(os.path.expanduser(self.hook_file)) if self.hook_file else None
         if dry_run:
             out = {"name": self.id, "would_write": [str(dest)], "preview": text}
-            if hook and not _has_line(hook, self.hook_line):
-                out["would_add"] = f"{hook}: {self.hook_line}"
+            if hook:
+                new, prior = _hooked(hook, self.hook_line)
+                if new is not None:
+                    out["would_add"] = f"{hook}: {self.hook_line}" + (f" (in place of {prior})" if prior else "")
             return out
         owned = _owned()
         if dest.exists() and str(dest) not in owned and dest.read_text(errors="replace") != text:
@@ -139,12 +141,12 @@ class Recipe:
         dest.write_text(text)
         owned[str(dest)] = self.id
         result = {"name": self.id, "wrote": [str(dest)]}
-        if hook and not _has_line(hook, self.hook_line):
-            hook.parent.mkdir(parents=True, exist_ok=True)
-            before = hook.read_text() if hook.exists() else ""
-            sep = "" if not before or before.endswith("\n") else "\n"
-            hook.write_text(before + sep + self.hook_line + "\n")
-            result["config_set"] = f"{hook}: {self.hook_line}"
+        if hook:
+            new, prior = _hooked(hook, self.hook_line)
+            if new is not None:
+                hook.parent.mkdir(parents=True, exist_ok=True)
+                hook.write_text(new)
+                result["config_set"] = f"{hook}: {self.hook_line}" + (f" (was {prior})" if prior else "")
         _save_owned(owned)
         if self.reload:
             said = RELOADS[self.reload](dest)
@@ -495,11 +497,37 @@ def _save_owned(d: dict) -> None:
     STATE.write_text(json.dumps(d, indent=1, sort_keys=True))
 
 
-def _has_line(path: Path, line: str) -> bool:
+_TOML_TABLE = re.compile(r"\s*\[")
+_TOML_KEY = re.compile(r"\s*([A-Za-z0-9_-]+)\s*=")
+
+
+def _hooked(path: Path, line: str) -> tuple[str | None, str | None]:
+    """The hook file's text with the hook line in it, and the line it replaced; (None, None)
+    when the line is already there.
+
+    Most configs take the line added at the end. A TOML config can't: a key may appear only
+    once (leaf ignores its WHOLE config over a second `theme =`, with no error), and a line
+    after a `[table]` header belongs to that table. So in a .toml file the line replaces a
+    top-level line setting the same key, or goes in above the first table."""
     try:
-        return any(l.strip() == line.strip() for l in path.read_text(errors="replace").splitlines())
+        before = path.read_text(errors="replace")
     except OSError:
-        return False
+        before = ""
+    lines = before.splitlines()
+    if any(l.strip() == line.strip() for l in lines):
+        return None, None
+    key = _TOML_KEY.match(line)
+    if path.suffix.lower() == ".toml" and key:
+        for i, l in enumerate(lines):
+            if _TOML_TABLE.match(l):
+                lines.insert(i, line)
+                return "\n".join(lines) + "\n", None
+            m = _TOML_KEY.match(l)
+            if m and m.group(1) == key.group(1):
+                lines[i] = line
+                return "\n".join(lines) + "\n", l.strip()
+    sep = "" if not before or before.endswith("\n") else "\n"
+    return before + sep + line + "\n", None
 
 
 # ---- adding and removing the person's own

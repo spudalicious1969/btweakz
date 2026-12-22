@@ -179,7 +179,7 @@ but each of these adds to the effect if you use it:
 | **GNOME** | the accent colour, the wallpaper, the login screen. The top bar's menus need the **User Themes** extension |
 | **GNOME extensions** | **Dash to Panel** and **Open Bar**, if you have them |
 | **Folder icons** | the **Papirus** icon theme with `papirus-folders` ([installing Papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme#installation)) |
-| **Terminals** | **Ghostty**; inside it **tmux**, **btop**, **yazi**, **weechat**, **aerc**, **fastfetch**, **cmus** |
+| **Terminals** | **Ghostty**; inside it **tmux**, **btop**, **yazi**, **weechat**, **aerc**, **fastfetch**, **cmus**, **leaf** |
 | **Editors** | **VS Code** (installs and picks a theme called *Btweakz*), **MarkText** |
 | **Chrome / Chromium** | a theme in `~/.config/btweakz/chrome-theme/`, and **Dash**, a new-tab page in your colours, in `~/.config/btweakz/start-page/`: load each once (see below) |
 | **Reddit**, **Spotify** (the web player) | through userscripts (see below; also on the gallery, per theme) |
