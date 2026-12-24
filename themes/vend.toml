@@ -2,6 +2,7 @@
 name = "vend"
 description = "Extracted from vend.jpg"
 wallpaper = "vend.jpg"
+picture_credit = "shared by Jason"
 [colors]
 base00 = "#000d15"
 base01 = "#032c46"
