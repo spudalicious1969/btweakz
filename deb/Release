@@ -1,0 +1,20 @@
+Date: Thu, 24 Dec 2026 18:58:36 +0000
+Description: Btweakz updates
+Label: Btweakz
+Origin: Btweakz
+MD5Sum:
+ 5c4e783e6ac508f3b39bf4865039ace3             1184 Packages
+ 5a212af10501b42ddf42cb6c8ee6c54a              773 Packages.gz
+ 74cfd53a2e76a779a027a46b0e9c5d60               98 Release
+SHA1:
+ 921827d76cf53739b7388f112a90c615a0f5e126             1184 Packages
+ fbbd3b9025a36bff2cc82f86fb062f74008ecd27              773 Packages.gz
+ cce8c55ebfda5a4c2449e42aa52e84bd52441fed               98 Release
+SHA256:
+ 32cb6c5564414d65caa24470b61fe3a2111a2676d62621009d1406d9768b034f             1184 Packages
+ 5fc04f0c6bcd9823fbb9186087ad55403d8807de232ab664f5c8f27d2721f55b              773 Packages.gz
+ 0ac3bbc2ede8e5317ec420f4010dd1e0ff9a134467819ae83b7a60f0951951de               98 Release
+SHA512:
+ 85a345abb7a896b97c49fa9cabbfc98b637db85eb9a26fca4d90780161cb1ac0ffe6d349f1baef50a20a8d04432a3a61b87d60b36db6ad8893c74d8adade1ecf             1184 Packages
+ 2a43d0e1e978019127895ea41cc0c482f289b8e00a72e74083d2f35e303ace7c9e34399e6f1a25bece06fb34a9489e88278471ca21e529da0858da0786a98fdb              773 Packages.gz
+ 99f325f3501db2a283c7c4cfeb2b2bbc2251656aa57435a78530851cab369369ad0b522d8ca039d6db94aa66819a29947d1576c7da6addaf9b1967cd300c1974               98 Release
