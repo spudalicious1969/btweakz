@@ -136,9 +136,9 @@ set -g window-status-current-format "#[fg=${{active_window_color}},bg=${{bar_bg}
 set -g pane-border-style "fg=${{border_inactive}}"
 set -g pane-active-border-style "fg=${{border_active}}"
 
-# Command / message line
-set -g message-style "fg=${{bg}},bg=${{message_bg}},bold"
-set -g message-command-style "fg=${{message_bg}},bg=${{bar_bg}}"
+# Command / message line (without fill, tmux 3.8 leaves the bar showing behind the text)
+set -g message-style "fg=${{bg}},bg=${{message_bg}},bold,fill=${{message_bg}}"
+set -g message-command-style "fg=${{message_bg}},bg=${{bar_bg}},fill=${{bar_bg}}"
 
 # Visual selection (copy) mode
 set -g mode-style "fg=${{bg}},bg=${{message_bg}}"
