@@ -10,6 +10,9 @@ How the colours get everywhere: Tidal's page is coloured by two sets of variable
 those, so parts nobody listed follow too. The few things with colours of their own (menus, tabs, the
 artwork blur behind the player) are named at the end, by the readable half of their class: Tidal's
 builds change the other half. An artist's page that brings its own colours keeps them.
+
+The web player is the same page, so `userscripts/tidal.user.js` wears this stylesheet too (websites.py
+puts it in palette.js).
 """
 
 from __future__ import annotations
