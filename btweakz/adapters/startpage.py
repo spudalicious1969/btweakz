@@ -90,6 +90,13 @@ def _themes_json(dry_run: bool) -> bool:
     return True
 
 
+def themes_text() -> str:
+    """themes.json's text, brought up to date first (the Firefox part carries its own copy)."""
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    _themes_json(False)
+    return (OUT_DIR / "themes.json").read_text()
+
+
 def write_page(dry_run: bool = False) -> str:
     """index.html, the page Chrome opens as the new tab: Dash (dash.html), or the homepage chosen
     with `btweakz homepage use` (its files under homepages/<id>/, its page at the top with

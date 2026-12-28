@@ -90,6 +90,9 @@ APPS = [
         "Other apps", "start-page",
         commands=("google-chrome", "google-chrome-stable", "chromium", "chromium-browser"),
         packages={"dnf": "chromium"}, link="https://www.google.com/chrome/"),
+    App("firefox", "Firefox", "Your theme on the whole window. For Dash in its new tab, use the switch under "
+        "Your new tab, above.", "Other apps", "firefox", commands=("firefox",),
+        packages={"dnf": "firefox"}, link="https://www.firefox.com/"),
     App("vscode", "VS Code", "A code editor; Btweakz installs a theme called Btweakz into it.",
         "Other apps", "vscode", commands=("code",), link="https://code.visualstudio.com/download"),
     App("marktext", "MarkText", "A writing app for Markdown.", "Other apps", "marktext",

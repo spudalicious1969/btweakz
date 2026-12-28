@@ -240,6 +240,24 @@ def cmd_tmux_follow(args):
         print("Off: tmux's bar shows this computer's theme on every screen.")
 
 
+def cmd_firefox_tab(args):
+    from . import admin
+    from .adapters import firefox
+    if args.state == "on":
+        try:
+            shows = firefox.turn_on(_preview_palette(None))
+        except (admin.AdminError, OSError) as err:
+            print(err, file=sys.stderr)
+            sys.exit(1)
+        print(f"{shows} is Firefox's new tab and home page. Close Firefox and open it again to see it.")
+    elif args.state == "off":
+        firefox.turn_off()
+        print("Firefox has its own new tab back, the next time it starts.")
+    else:
+        print("On: Firefox's new tab is Btweakz's start page." if firefox.tab_on()
+              else "Off: Firefox has its own new tab. Turn it on with: btweakz firefox-tab on")
+
+
 def cmd_wallpaper(args):
     p = _load_palette(args.theme)
     if args.clear:
@@ -327,12 +345,16 @@ def cmd_homepage(args):
     from .adapters import startpage
 
     def show_new_tab():
-        if (startpage.OUT_DIR / "manifest.json").is_file():
+        from .adapters import firefox
+        in_firefox = firefox.refresh_tab(_preview_palette(None))
+        if in_firefox and not (startpage.OUT_DIR / "manifest.json").is_file():
+            print(f"Your new tab is now {in_firefox}. Open a new tab to see it.")
+        elif (startpage.OUT_DIR / "manifest.json").is_file():
             shows = startpage.write_page()
             print(f"Your new tab is now {shows}. Open a new tab to see it.")
         else:
             print("Btweakz hasn't written the start page on this computer yet (it needs Chrome or "
-                  "Chromium); the choice is kept for when it does.")
+                  "Chromium, or Firefox with `btweakz firefox-tab on`); the choice is kept for when it does.")
 
     if args.action == "list":
         cur = homepages.current()
@@ -1225,6 +1247,11 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("address", nargs="*", help="for set: where yours lives, e.g. mail.example.com")
     sp.add_argument("--json", action="store_true")
     sp.set_defaults(func=cmd_webapps)
+
+    sp = sub.add_parser("firefox-tab", help="make Dash (or the homepage you chose) Firefox's new tab and home "
+                                            "page (on), or give Firefox its own back (off)")
+    sp.add_argument("state", nargs="?", choices=("on", "off"), help="leave out to see which it is")
+    sp.set_defaults(func=cmd_firefox_tab)
 
     sp = sub.add_parser("homepage", help="homepages: a whole start page in HTML and CSS, instead of Dash (docs/homepages.md)")
     sp.add_argument("action", nargs="?", default="list", choices=["list", "check", "add", "use", "remove", "share"],

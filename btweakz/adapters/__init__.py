@@ -1,4 +1,4 @@
-from . import (active, aerc, background, btop, chrome, dash_to_panel, fastfetch, gdm, ghostty, gnome_accent,
+from . import (active, aerc, background, btop, chrome, dash_to_panel, fastfetch, firefox, gdm, ghostty, gnome_accent,
                marktext, openbar, papirus, shell_theme, tmux, weechat,
                startpage, vscode, websites, windows_terminal, yazi)
 
@@ -15,6 +15,9 @@ REGISTRY = {
     "background": background,
     # An unpacked theme Chrome loads once; each apply rewrites it, Chrome reloads it.
     "chrome": chrome,
+    # A stylesheet in each Firefox profile (read when Firefox starts), and Dash as its new tab once
+    # `btweakz firefox-tab on` has been run. Skips without a Firefox profile.
+    "firefox": firefox,
     # GNOME top bar, dock and menus via dconf; also switches off Open Bar's own
     # wallpaper auto-theme so the two can't fight. Skips without the extension.
     "openbar": openbar,

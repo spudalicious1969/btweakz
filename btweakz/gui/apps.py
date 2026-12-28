@@ -15,6 +15,7 @@ import threading
 from gi.repository import Adw, GLib, Gtk
 
 from .. import apps, homepages, recipes, webapps
+from ..adapters import firefox
 
 
 class Apps(Adw.Dialog):
@@ -37,7 +38,7 @@ class Apps(Adw.Dialog):
         self.newtab = Adw.PreferencesGroup(
             title="Your new tab",
             description="What Chrome shows in a new tab, once the start page is loaded (see Dash under "
-                        "Other apps). <b>Dash</b>, or a <b>homepage</b>: a whole page someone made in HTML "
+                        "Other apps), and Firefox too if you switch it on here. <b>Dash</b>, or a <b>homepage</b>: a whole page someone made in HTML "
                         "and CSS, wearing your theme. Nothing in a homepage can run.")
         self.page.add(self.newtab)
         self.tab_ids: list[str] = []
@@ -58,6 +59,13 @@ class Apps(Adw.Dialog):
         add.add_suffix(Gtk.Image(icon_name="folder-open-symbolic"))
         add.connect("activated", lambda *_: self.add_tab())
         self.newtab.add(add)
+        self.ff_quiet = False
+        self.ff_row = Adw.SwitchRow(title="Use it in Firefox", active=firefox.tab_on(),
+                                    subtitle="Its new tab and home page. Asks for your password the first time; "
+                                             "shows once Firefox is closed and opened again.")
+        self.ff_row.connect("notify::active", lambda *_: self.firefox_tab())
+        self.ff_row.set_visible(bool(firefox.profiles()))
+        self.newtab.add(self.ff_row)
         self.fill_tabs()
 
         self.groups = {}
@@ -145,6 +153,24 @@ class Apps(Adw.Dialog):
         if not self.window.run_cli(["homepage", "use", self.tab_ids[i]], self.tab_said):
             self.toasts.add_toast(Adw.Toast(title="One thing at a time: try again in a moment."))
             self.fill_tabs()
+
+    def firefox_tab(self) -> None:
+        if self.ff_quiet:
+            return
+        on = self.ff_row.get_active()
+
+        def settle() -> None:                      # the switch shows what's true, whatever happened
+            self.ff_quiet = True
+            self.ff_row.set_active(firefox.tab_on())
+            self.ff_quiet = False
+
+        def done(ok: bool, out: str) -> None:
+            self.tab_said(ok, out)
+            settle()
+
+        if not self.window.run_cli(["firefox-tab", "on" if on else "off"], done):
+            self.toasts.add_toast(Adw.Toast(title="One thing at a time: try again in a moment."))
+            settle()
 
     def share_tab(self) -> None:
         hid = homepages.current()

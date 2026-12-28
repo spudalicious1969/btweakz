@@ -182,6 +182,7 @@ but each of these adds to the effect if you use it:
 | **Terminals** | **Ghostty**; inside it **tmux**, **btop**, **yazi**, **weechat**, **aerc**, **fastfetch**, **cmus**, **leaf** |
 | **Editors** | **VS Code** (installs and picks a theme called *Btweakz*), **MarkText** |
 | **Chrome / Chromium** | a theme in `~/.config/btweakz/chrome-theme/`, and **Dash**, a new-tab page in your colours, in `~/.config/btweakz/start-page/`: load each once (see below) |
+| **Firefox** | the whole window, and **Dash** as its new tab if you switch it on (see below) |
 | **Reddit**, **Spotify** (the web player) | through userscripts (see below; also on the gallery, per theme) |
 | **Web apps** | **Element**, **Nexterm**, **Cypht** and **Mattermost**, at your own address (Element on app.element.io too), through userscripts (see below) |
 | **Anything else** | a **recipe** (above) teaches Btweakz a new app or website |
@@ -243,6 +244,18 @@ lands on your screen. The setting is off unless you turn it on.
 Open `chrome://extensions`, switch on **Developer mode**, click **Load unpacked** and choose the
 folder `~/.config/btweakz/chrome-theme`. After that each new theme replaces it; Chrome shows the
 change the next time it starts.
+
+### Firefox
+
+Nothing to load: Btweakz colours Firefox once you've opened it at least one time. **Close Firefox and
+open it again** after applying a theme; it reads its colours when it starts. Your own `userChrome.css`
+rules are kept.
+
+For **Dash in every new tab** (and as your home page), choose **☰ → Apps…** and switch on **Use it in
+Firefox** under *Your new tab*, then close Firefox and open it again. It asks for your password the first
+time, because Firefox only takes a new tab page from its system settings. A home page you set yourself
+stays. From a terminal: `btweakz firefox-tab on` (or `off`). Dash there keeps its own links, separate
+from Chrome's: **Export** and **Import** under its cog carry them across.
 
 ### Dash, your start page
 

@@ -1115,9 +1115,13 @@ async function loadThemes() {
   try { want0 = localStorage.getItem(STORE); } catch (e) {}
   if (here && !want0) applyTheme(here, true);
   try {
-    const res = await fetch("themes.json", { cache:"no-cache" });
-    if (!res.ok) throw new Error(res.status);
-    THEMES = (await res.json()).themes || [];
+    if (typeof BTZ_THEMES !== "undefined") {   // Firefox opens this as a file, where fetch isn't allowed
+      THEMES = BTZ_THEMES.themes || [];
+    } else {
+      const res = await fetch("themes.json", { cache:"no-cache" });
+      if (!res.ok) throw new Error(res.status);
+      THEMES = (await res.json()).themes || [];
+    }
     if (REMOTE) {   // the last list the gallery gave, if newer than the one it was downloaded with
       try { THEMES = cleanRemote(JSON.parse(localStorage.getItem(REMOTE_KEY) || "null")) || THEMES; } catch (e) {}
     }

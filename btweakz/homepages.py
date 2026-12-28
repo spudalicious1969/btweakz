@@ -451,6 +451,8 @@ def use(hid: str) -> None:
 
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; "
        "font-src 'self'; base-uri 'self'; form-action https:; connect-src 'none'; object-src 'none'")
+# As a file there's no 'self' for a <base>; the page's own files and what it may name are checked above.
+FILE_CSP = CSP.replace("font-src 'self'", "font-src 'self' data:").replace("base-uri 'self'", "base-uri file:")
 
 
 def as_new_tab(hp: Homepage, base: str) -> str:
@@ -462,6 +464,19 @@ def as_new_tab(hp: Homepage, base: str) -> str:
             f'<base href="{html_mod.escape(base)}">\n'
             '<link rel="stylesheet" href="/fonts.css">\n'
             '<script src="/palette.js"></script>\n<script src="/btz.js"></script>\n')
+    return _lead(head) + hp.files["index.html"].decode("utf-8")
+
+
+def as_file_tab(hp: Homepage, base: str) -> str:
+    """as_new_tab for Firefox, which opens the page as a file (adapters/firefox.py): there is no
+    site root, so Btweakz's own files are named relative to `base`, and the fonts are inside
+    fonts.css as data."""
+    up = "../" * base.count("/")
+    head = ('<meta charset="utf-8">\n'
+            f'<meta http-equiv="Content-Security-Policy" content="{FILE_CSP}">\n'
+            f'<base href="{html_mod.escape(base)}">\n'
+            f'<link rel="stylesheet" href="{up}fonts.css">\n'
+            f'<script src="{up}palette.js"></script>\n<script src="{up}btz.js"></script>\n')
     return _lead(head) + hp.files["index.html"].decode("utf-8")
 
 
