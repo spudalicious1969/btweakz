@@ -97,6 +97,11 @@ APPS = [
         "Other apps", "vscode", commands=("code",), link="https://code.visualstudio.com/download"),
     App("marktext", "MarkText", "A writing app for Markdown.", "Other apps", "marktext",
         commands=("marktext",), link="https://github.com/marktext/marktext/releases/latest"),
+    App("tidal", "TIDAL Hi-Fi", "A desktop app for Tidal. Pick btweakz once in its settings, under Theming.",
+        "Other apps", "tidal",
+        commands=("tidal-hifi", "/var/lib/flatpak/exports/bin/com.mastermindzh.tidal-hifi",
+                  str(Path.home() / ".local/share/flatpak/exports/bin/com.mastermindzh.tidal-hifi")),
+        link="https://flathub.org/apps/com.mastermindzh.tidal-hifi"),
 ]
 
 

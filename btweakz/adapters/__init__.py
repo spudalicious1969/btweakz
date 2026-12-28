@@ -1,5 +1,5 @@
 from . import (active, aerc, background, btop, chrome, dash_to_panel, discord, fastfetch, firefox, gdm, ghostty, gnome_accent,
-               marktext, openbar, papirus, shell_theme, tmux, weechat,
+               marktext, openbar, papirus, shell_theme, tidal, tmux, weechat,
                startpage, vscode, websites, windows_terminal, yazi)
 
 REGISTRY = {
@@ -33,6 +33,8 @@ REGISTRY = {
     "shell-theme": shell_theme,
     # A theme file for Vesktop, Vencord and the like, where one is already here. Never installs one.
     "discord": discord,
+    # A theme file for TIDAL Hi-Fi, which takes themes by design. Skips where it has never run.
+    "tidal": tidal,
     # Installs the btweakz .vsix and selects it.
     # Skips without the `code` CLI.
     "vscode": vscode,
