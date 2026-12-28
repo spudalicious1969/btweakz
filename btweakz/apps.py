@@ -102,6 +102,11 @@ APPS = [
         commands=("tidal-hifi", "/var/lib/flatpak/exports/bin/com.mastermindzh.tidal-hifi",
                   str(Path.home() / ".local/share/flatpak/exports/bin/com.mastermindzh.tidal-hifi")),
         link="https://flathub.org/apps/com.mastermindzh.tidal-hifi"),
+    App("high-tide", "High Tide", "A GNOME app for Tidal that can play on Chromecast and DLNA speakers. After a "
+        "theme change, close it and open it again.", "Other apps", "high-tide",
+        commands=("/var/lib/flatpak/exports/bin/io.github.nokse22.high-tide",
+                  str(Path.home() / ".local/share/flatpak/exports/bin/io.github.nokse22.high-tide")),
+        link="https://flathub.org/apps/io.github.nokse22.high-tide"),
     App("spotify", "Spotify", "The desktop app, through a separate tool called Spicetify. Spicetify changes "
         "Spotify's own files, which Spotify doesn't support, so getting it is up to you. Then Turn on, here.",
         "Other apps", "spotify", link="https://spicetify.app/docs/getting-started"),

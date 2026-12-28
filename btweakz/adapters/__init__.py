@@ -1,4 +1,4 @@
-from . import (active, aerc, background, btop, chrome, dash_to_panel, discord, fastfetch, firefox, gdm, ghostty, gnome_accent,
+from . import (active, aerc, background, btop, chrome, dash_to_panel, discord, fastfetch, firefox, gdm, ghostty, gnome_accent, high_tide,
                marktext, openbar, papirus, shell_theme, spotify, tidal, tmux, weechat,
                startpage, vscode, websites, windows_terminal, yazi)
 
@@ -35,6 +35,8 @@ REGISTRY = {
     "discord": discord,
     # A theme file for TIDAL Hi-Fi, which takes themes by design. Skips where it has never run.
     "tidal": tidal,
+    # A gtk.css only High Tide reads (read at its start). Skips without the Flatpak.
+    "high-tide": high_tide,
     # A Spicetify theme, for a Spotify somebody already patches with it. Never installs Spicetify.
     "spotify": spotify,
     # Installs the btweakz .vsix and selects it.
