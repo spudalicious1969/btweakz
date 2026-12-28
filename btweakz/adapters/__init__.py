@@ -1,5 +1,5 @@
 from . import (active, aerc, background, btop, chrome, dash_to_panel, discord, fastfetch, firefox, gdm, ghostty, gnome_accent,
-               marktext, openbar, papirus, shell_theme, tidal, tmux, weechat,
+               marktext, openbar, papirus, shell_theme, spotify, tidal, tmux, weechat,
                startpage, vscode, websites, windows_terminal, yazi)
 
 REGISTRY = {
@@ -35,6 +35,8 @@ REGISTRY = {
     "discord": discord,
     # A theme file for TIDAL Hi-Fi, which takes themes by design. Skips where it has never run.
     "tidal": tidal,
+    # A Spicetify theme, for a Spotify somebody already patches with it. Never installs Spicetify.
+    "spotify": spotify,
     # Installs the btweakz .vsix and selects it.
     # Skips without the `code` CLI.
     "vscode": vscode,
