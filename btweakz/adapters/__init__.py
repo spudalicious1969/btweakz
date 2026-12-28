@@ -1,4 +1,4 @@
-from . import (active, aerc, background, btop, chrome, dash_to_panel, fastfetch, firefox, gdm, ghostty, gnome_accent,
+from . import (active, aerc, background, btop, chrome, dash_to_panel, discord, fastfetch, firefox, gdm, ghostty, gnome_accent,
                marktext, openbar, papirus, shell_theme, tmux, weechat,
                startpage, vscode, websites, windows_terminal, yazi)
 
@@ -31,6 +31,8 @@ REGISTRY = {
     # onto the palette, loaded by User Themes from ~/.local/share/themes/btweakz. No sudo. Skips
     # without User Themes.
     "shell-theme": shell_theme,
+    # A theme file for Vesktop, Vencord and the like, where one is already here. Never installs one.
+    "discord": discord,
     # Installs the btweakz .vsix and selects it.
     # Skips without the `code` CLI.
     "vscode": vscode,

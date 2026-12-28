@@ -183,6 +183,7 @@ but each of these adds to the effect if you use it:
 | **Editors** | **VS Code** (installs and picks a theme called *Btweakz*), **MarkText** |
 | **Chrome / Chromium** | a theme in `~/.config/btweakz/chrome-theme/`, and **Dash**, a new-tab page in your colours, in `~/.config/btweakz/start-page/`: load each once (see below) |
 | **Firefox** | the whole window, and **Dash** as its new tab if you switch it on (see below) |
+| **Discord** | only if you already use a client that takes themes: **Vesktop**, **Vencord**, **Equibop**, **Equicord** or **BetterDiscord**. Switch **Btweakz** on once in its Themes settings. Discord's own app can't be themed, and those clients are against Discord's terms, so Btweakz never installs one |
 | **Reddit**, **Spotify** (the web player) | through userscripts (see below; also on the gallery, per theme) |
 | **Web apps** | **Element**, **Nexterm**, **Cypht** and **Mattermost**, at your own address (Element on app.element.io too), through userscripts (see below) |
 | **Anything else** | a **recipe** (above) teaches Btweakz a new app or website |
