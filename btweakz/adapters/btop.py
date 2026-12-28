@@ -1,5 +1,13 @@
+"""btop: a theme file, the color_theme line in btop.conf, and a running btop told to reload.
+
+btop writes btop.conf from memory when it quits, if anything in it is new to it. On its first run ever
+that's everything, so a theme applied before then was lost: the file is started here if it isn't there
+(btop fills in the rest), and an open btop reads it again at once.
+"""
 from __future__ import annotations
 
+import os
+import signal
 from pathlib import Path
 
 from ..palette import Palette
@@ -66,7 +74,8 @@ def _render_theme(palette: Palette) -> str:
 def _set_color_theme(theme_file: Path) -> tuple[bool, str]:
     target = str(theme_file)
     if not CONFIG_FILE.exists():
-        return False, ""
+        CONFIG_FILE.write_text(f'color_theme = "{target}"\n')
+        return True, ""
     lines = CONFIG_FILE.read_text().splitlines(keepends=True)
     for i, line in enumerate(lines):
         stripped = line.strip()
@@ -84,6 +93,24 @@ def _set_color_theme(theme_file: Path) -> tuple[bool, str]:
     return False, ""
 
 
+def _reload() -> bool:
+    """Have every open btop of this person's read its settings again. False if one is too old to."""
+    ok = True
+    for d in Path("/proc").glob("[0-9]*"):
+        try:
+            if d.stat().st_uid != os.getuid() or (d / "comm").read_text().strip() != "btop":
+                continue
+            caught = next(l for l in (d / "status").read_text().splitlines() if l.startswith("SigCgt:"))
+            # An older btop doesn't listen for SIGUSR2, and it would end it.
+            if int(caught.split()[1], 16) >> (signal.SIGUSR2 - 1) & 1:
+                os.kill(int(d.name), signal.SIGUSR2)
+            else:
+                ok = False
+        except (OSError, StopIteration, ValueError):
+            continue
+    return ok
+
+
 def apply(palette: Palette, dry_run: bool = False) -> dict:
     theme_path = _theme_path(palette.slug)
     theme_text = _render_theme(palette)
@@ -97,10 +124,13 @@ def apply(palette: Palette, dry_run: bool = False) -> dict:
     USER_THEMES_DIR.mkdir(parents=True, exist_ok=True)
     theme_path.write_text(theme_text)
     changed, prior = _set_color_theme(theme_path)
-    return {
+    result = {
         "name": NAME,
         "wrote": [str(theme_path)],
         "config_set": f'color_theme = "{theme_path}"',
         "prior": prior,
         "changed": changed,
     }
+    if not _reload():
+        result["note"] = "btop: close it and open it again to see the theme"
+    return result
