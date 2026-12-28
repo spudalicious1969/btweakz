@@ -85,7 +85,7 @@ Conventions worth knowing before you extend it:
 | `windows-terminal` | Upserts a scheme into `settings.json` (JSONC-tolerant). Works on Windows or from WSL; `BTWEAKZ_WINDOWS_TERMINAL_SETTINGS` overrides the path. |
 | `fastfetch` | Re-colours the ANSI-art logo itself (below). |
 | `background` | The GNOME wallpaper, when the theme has one. |
-| `gnome-accent` | GNOME's accent setting (nearest of the nine) and the exact colour for GTK 4 apps. |
+| `gnome-accent` | GNOME's accent setting (nearest of the nine) and the exact colour for GTK 4 apps, plus the title bar GNOME draws around X11 apps. That one restarts `mutter-x11-frames` with HUP; never TERM, GNOME doesn't bring it back after that. |
 | `shell-theme` | The shell's menus through the User Themes extension, from the stock theme's own CSS. |
 | `openbar`, `dash-to-panel` | Those extensions' colours, if installed. |
 | `gdm` | The login screen, wallpaper blurred and dimmed: Ubuntu through update-alternatives, Fedora through a resource overlay. Admin rights. |

@@ -176,7 +176,7 @@ but each of these adds to the effect if you use it:
 
 | | |
 |---|---|
-| **GNOME** | the accent colour, the wallpaper, the login screen. The top bar's menus need the **User Themes** extension |
+| **GNOME** | the accent colour, the wallpaper, the login screen, and the title bar GNOME puts on older apps that have none of their own (Spotify, for one). The top bar's menus need the **User Themes** extension |
 | **GNOME extensions** | **Dash to Panel** and **Open Bar**, if you have them |
 | **Folder icons** | the **Papirus** icon theme with `papirus-folders` ([installing Papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme#installation)) |
 | **Terminals** | **Ghostty**; inside it **tmux**, **btop**, **yazi**, **weechat**, **aerc**, **fastfetch**, **cmus**, **leaf** |

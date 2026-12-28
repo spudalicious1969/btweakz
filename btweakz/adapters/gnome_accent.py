@@ -18,6 +18,12 @@ Two halves, because GNOME offers two doors:
    when they start: an already-open window keeps the old accent until it's
    reopened.
 
+   The same file colours the title bar GNOME draws around older (X11) apps that
+   bring none of their own (Spotify, Steam...; asked for 2026-12-28). A small
+   program of GNOME's, mutter-x11-frames, draws those with GTK4, marks its
+   windows .ssd-frame, and reads the file only when it starts, so an apply
+   restarts it; GNOME brings it straight back.
+
 Asked for 2026-12-11, in place of a wallpaper-picking accent extension
 (User Accent Colors) — btweakz owns colour on this box, so the accent comes
 from the chosen scheme like everything else.
@@ -30,12 +36,14 @@ accent pin is honoured so the shell and the apps agree.
 from __future__ import annotations
 
 import colorsys
+import os
 import shutil
 import subprocess
 from pathlib import Path
 
 from ..exporters.dash import contrast, pick_accent
 from ..palette import Palette, hex_to_rgb, css_comment
+from .discord import _mix
 
 NAME = "gnome-accent"
 
@@ -110,7 +118,34 @@ def render_css(p: Palette) -> str:
         f"@define-color accent_bg_color {acc};\n"
         f"@define-color accent_fg_color {ink};\n"
         f"@define-color accent_color {acc};\n"
+        + frame_css(p)
     )
+
+
+def frame_css(p: Palette) -> str:
+    """The title bar GNOME gives an X11 app: the theme's deeper ground, as those apps' own top edge is."""
+    ground, bar = p.hex("base00"), p.hex("base01")
+    slots = [p.hex(k) for k in ("base05", "base06", "base07")]
+    ink = next((x for x in slots if contrast(x, ground) >= 6), max(slots, key=lambda x: contrast(x, ground)))
+    if contrast(ink, _mix(bar, ink, .13)) < 4.5:      # the same choice as Spotify's top edge, so the two meet
+        bar = ground
+    return (
+        f"/* the title bar GNOME draws around X11 apps */\n"
+        f".ssd-frame headerbar {{ background: {bar}; color: {ink}; border-color: transparent; box-shadow: none; }}\n"
+        f".ssd-frame headerbar button {{ color: {ink}; }}\n"
+        f".ssd-frame headerbar:backdrop {{ background: {bar}; color: {ink}; }}\n"
+        f".ssd-frame headerbar:backdrop > * {{ opacity: .7; }}\n"
+    )
+
+
+def _redraw_frames() -> None:
+    """Have GNOME start its frame drawer again, with the new colours. Nothing happens when it isn't running.
+
+    HUP, never the default TERM: mutter brings the drawer back after any signal except TERM and KILL
+    (on_frames_client_died in meta-x11-display.c), and after those X11 apps have no title bars until
+    the next login."""
+    if shutil.which("pkill"):
+        subprocess.run(["pkill", "-HUP", "-u", str(os.getuid()), "-f", "^/usr/libexec/mutter-x11-frames"], timeout=10)
 
 
 def _curated() -> bool:
@@ -132,5 +167,8 @@ def apply(palette: Palette, dry_run: bool = False) -> dict:
     if curated:
         return {"name": NAME, "config_set": f"accent-color = {preset}; gtk.css hand-written, left alone"}
     GTK4_CSS.parent.mkdir(parents=True, exist_ok=True)
+    before = GTK4_CSS.read_text(errors="replace") if GTK4_CSS.exists() else ""
     GTK4_CSS.write_text(render_css(palette))
+    if frame_css(palette) not in before:
+        _redraw_frames()
     return {"name": NAME, "config_set": f"accent-color = {preset}; GTK4 apps → {acc} (reopen them to see it)"}
