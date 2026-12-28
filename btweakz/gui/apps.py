@@ -15,7 +15,7 @@ import threading
 from gi.repository import Adw, GLib, Gtk
 
 from .. import apps, homepages, recipes, webapps
-from ..adapters import firefox
+from ..adapters import firefox, spotify
 
 
 class Apps(Adw.Dialog):
@@ -378,7 +378,7 @@ class Apps(Adw.Dialog):
             b = Gtk.Button(label="Turn on", valign=Gtk.Align.CENTER,
                            tooltip_text="Has Spicetify put your theme on Spotify. It changes Spotify's own files."
                            if app_id == "spotify" else "Installed but switched off. Turn it on in GNOME.")
-            b.connect("clicked", lambda *_: self.run(app_id, "on"))
+            b.connect("clicked", lambda *_: self.turn_on(app_id))
             self.set_suffix(app_id, b)
         elif r["how"] == "install":
             b = Gtk.Button(label="Install", valign=Gtk.Align.CENTER, css_classes=["suggested-action"],
@@ -435,6 +435,25 @@ class Apps(Adw.Dialog):
 
     # ---- changes
 
+    def turn_on(self, app_id: str) -> None:
+        self.rows[app_id].grab_focus()      # the button is about to go; losing focus with it scrolls the page to the top
+        folder = spotify.locked() if app_id == "spotify" else None
+        if not folder:
+            self.run(app_id, "on")
+            return
+        # GNOME's password prompt can't say what it's for, so this does, first.
+        d = Adw.AlertDialog(
+            heading="Unlock Spotify's files?",
+            body=f"Spotify's files are locked, so Spicetify can't change them. Unlocking makes your account the "
+                 f"owner of {folder} and the Apps folder in it. Nobody else on this computer gets access.\n\n"
+                 "Your password is asked for next.")
+        d.add_response("cancel", "Cancel")
+        d.add_response("unlock", "Unlock and turn on")
+        d.set_response_appearance("unlock", Adw.ResponseAppearance.SUGGESTED)
+        d.set_close_response("cancel")
+        d.connect("response", lambda _d, a: a == "unlock" and self.run(app_id, "on", "--unlock"))
+        d.present(self)
+
     def spotify_stuck(self, why: str, link: str) -> None:
         d = Adw.AlertDialog(heading="Spotify isn't wearing it yet", body=why)
         d.add_response("close", "Close")
@@ -444,7 +463,7 @@ class Apps(Adw.Dialog):
         d.connect("response", lambda _d, a: a == "page" and Gtk.UriLauncher(uri=link).launch(self.window, None, None))
         d.present(self)
 
-    def run(self, app_id: str, action: str) -> None:
+    def run(self, app_id: str, action: str, *extra: str) -> None:
         app = apps.find(app_id)
 
         def done(ok: bool, out: str) -> None:
@@ -471,7 +490,7 @@ class Apps(Adw.Dialog):
                                                 priority=Adw.ToastPriority.HIGH))
             self.load()
 
-        if not self.window.run_cli(["apps", action, app_id], done):
+        if not self.window.run_cli(["apps", action, app_id, *extra], done):
             self.toasts.add_toast(Adw.Toast(title="One thing at a time: try again in a moment."))
             return
         self.busy = app_id

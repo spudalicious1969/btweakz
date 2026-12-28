@@ -603,7 +603,7 @@ def cmd_apps(args):
         if not ACTIVE_FILE.exists():
             sys.exit("Apply a theme first, then turn on Spotify.")
         try:
-            print(spotify.choose(_load_palette(ACTIVE_FILE.read_text().strip())))
+            print(spotify.choose(_load_palette(ACTIVE_FILE.read_text().strip()), args.unlock))
         except spotify.SpotifyError as err:
             sys.exit(str(err))
         return
@@ -1246,6 +1246,8 @@ def build_parser() -> argparse.ArgumentParser:
                     help="list (default), install an app, or turn on an installed GNOME extension or Spotify's theme")
     sp.add_argument("app", nargs="?", help="the app's id, as `btweakz apps` lists it")
     sp.add_argument("--json", action="store_true")
+    sp.add_argument("--unlock", action="store_true",
+                    help="with `on spotify`: give your account Spotify's folder first (asks for your password)")
     sp.set_defaults(func=cmd_apps)
 
     sp = sub.add_parser("webapps", help="site scripts for web apps at your own address (Nexterm, Cypht, Mattermost…)")
