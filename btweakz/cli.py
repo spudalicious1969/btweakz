@@ -598,6 +598,15 @@ def cmd_apps(args):
     except apps.AppsError as err:
         print(err, file=sys.stderr)
         sys.exit(1)
+    if app.id == "spotify":                 # its own Turn on: Spicetify is told to wear the theme
+        from .adapters import spotify
+        if not ACTIVE_FILE.exists():
+            sys.exit("Apply a theme first, then turn on Spotify.")
+        try:
+            print(spotify.choose(_load_palette(ACTIVE_FILE.read_text().strip())))
+        except spotify.SpotifyError as err:
+            sys.exit(str(err))
+        return
     if app.extension:
         try:
             now = apps.turn_on(app)
@@ -1234,7 +1243,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     sp = sub.add_parser("apps", help="the apps Btweakz can theme: which you have, and getting the rest")
     sp.add_argument("action", nargs="?", default="list", choices=["list", "install", "on"],
-                    help="list (default), install an app, or turn on an installed GNOME extension")
+                    help="list (default), install an app, or turn on an installed GNOME extension or Spotify's theme")
     sp.add_argument("app", nargs="?", help="the app's id, as `btweakz apps` lists it")
     sp.add_argument("--json", action="store_true")
     sp.set_defaults(func=cmd_apps)

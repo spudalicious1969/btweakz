@@ -376,7 +376,8 @@ class Apps(Adw.Dialog):
                                               css_classes=["dim-label"]))
         elif state == "off":
             b = Gtk.Button(label="Turn on", valign=Gtk.Align.CENTER,
-                           tooltip_text="Installed but switched off. Turn it on in GNOME.")
+                           tooltip_text="Has Spicetify put your theme on Spotify. It changes Spotify's own files."
+                           if app_id == "spotify" else "Installed but switched off. Turn it on in GNOME.")
             b.connect("clicked", lambda *_: self.run(app_id, "on"))
             self.set_suffix(app_id, b)
         elif r["how"] == "install":
@@ -434,6 +435,15 @@ class Apps(Adw.Dialog):
 
     # ---- changes
 
+    def spotify_stuck(self, why: str, link: str) -> None:
+        d = Adw.AlertDialog(heading="Spotify isn't wearing it yet", body=why)
+        d.add_response("close", "Close")
+        d.add_response("page", "Open Spicetify's page")
+        d.set_response_appearance("page", Adw.ResponseAppearance.SUGGESTED)
+        d.set_close_response("close")
+        d.connect("response", lambda _d, a: a == "page" and Gtk.UriLauncher(uri=link).launch(self.window, None, None))
+        d.present(self)
+
     def run(self, app_id: str, action: str) -> None:
         app = apps.find(app_id)
 
@@ -441,8 +451,11 @@ class Apps(Adw.Dialog):
             self.busy = None
             if not ok:
                 last = out.strip().splitlines()[-1] if out.strip() else "it didn't work"
-                self.toasts.add_toast(Adw.Toast(title=GLib.markup_escape_text(last), timeout=0,
-                                                priority=Adw.ToastPriority.HIGH))
+                if app_id == "spotify":             # what to do about it is longer than a toast shows
+                    self.spotify_stuck(last, app.link)
+                else:
+                    self.toasts.add_toast(Adw.Toast(title=GLib.markup_escape_text(last), timeout=0,
+                                                    priority=Adw.ToastPriority.HIGH))
             else:
                 said = [l for l in out.splitlines() if l.startswith(app.name)]
                 title = said[-1] if said else f"{app.name} is ready"

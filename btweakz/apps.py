@@ -102,6 +102,9 @@ APPS = [
         commands=("tidal-hifi", "/var/lib/flatpak/exports/bin/com.mastermindzh.tidal-hifi",
                   str(Path.home() / ".local/share/flatpak/exports/bin/com.mastermindzh.tidal-hifi")),
         link="https://flathub.org/apps/com.mastermindzh.tidal-hifi"),
+    App("spotify", "Spotify", "The desktop app, through a separate tool called Spicetify. Spicetify changes "
+        "Spotify's own files, which Spotify doesn't support, so getting it is up to you. Then Turn on, here.",
+        "Other apps", "spotify", link="https://spicetify.app/docs/getting-started"),
 ]
 
 
@@ -176,7 +179,7 @@ def _has_nerd_font() -> bool:
 
 
 def state(app: App, enabled: list[str] | None = None) -> str:
-    """here | off (an extension that's installed but not on) | next-login | missing."""
+    """here | off (installed but not on: an extension, or Spotify's theme) | next-login | missing."""
     if app.extension:
         if not any((root / app.extension).is_dir() for root in EXT_ROOTS):
             return "missing"
@@ -184,6 +187,9 @@ def state(app: App, enabled: list[str] | None = None) -> str:
         if not on:
             return "off"
         return "next-login" if _shell_knows(app.extension) is False else "here"
+    if app.id == "spotify":
+        from .adapters import spotify
+        return spotify.state()
     if app.id == "papirus":
         return "here" if _has_papirus() else "missing"
     if app.id == "nerd-font":
