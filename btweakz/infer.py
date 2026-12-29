@@ -31,6 +31,10 @@ from dataclasses import dataclass
 from .palette import hex_to_rgb, rgb_to_hex
 
 FLOOR = 2.0
+# OKLCH chroma. At or under GREY is a grey: no voice in it. Between the two is a faint tint, heard
+# only when the picture has nothing over VIVID (a slate at .027 and black ink, 2026-12-29); next to
+# a real colour it would only muddy the voice.
+GREY, VIVID = 0.025, 0.03
 NAMES = {"base08": "red", "base09": "orange", "base0A": "yellow", "base0B": "green",
          "base0C": "cyan", "base0D": "blue", "base0E": "magenta", "base0F": "brown"}
 ACCENTS = list(NAMES)
@@ -160,7 +164,7 @@ def unusable(colors: dict[str, str], keep: set[str] = frozenset()) -> dict[str, 
             why[s] = f"a twin of the {NAMES[twin]}"
         elif contrast(c[s], ground) < FLOOR:
             why[s] = f"too dim ({contrast(c[s], ground):.1f}:1)"
-        elif s != "base0F" and C < 0.025:
+        elif s != "base0F" and C <= GREY:
             why[s] = "a grey"
         elif s != "base0F" and hue_gap(h, SLOT_H[s]) > 50:
             why[s] = f"not a {NAMES[s]}"
@@ -200,12 +204,13 @@ def glow(counts, given: dict[str, tuple], top: float = 0.02) -> dict[str, tuple]
     return out
 
 
-def lights(counts, total: int, ground, kept: list, share: float = 0.0005, top: float = 0.10) -> list:
+def lights(counts, total: int, ground, kept: list, share: float = 0.0005, top: float = 0.10,
+           tint: float = VIVID) -> list:
     """Readable light in hues no kept colour covers: per 30-degree band, pixels that clear FLOOR
     on the ground, the strongest 10% by chroma, their middle lightness. A band needs 0.05% of the
     picture, and the light it makes must really be coloured (C ≥ .06): Cabin Glow's snow glare
     was heard as a "yellow light" and whitened the invented yellow and green."""
-    kept_h = [lch(c)[2] for c in kept if lch(c)[1] > 0.03]
+    kept_h = [lch(c)[2] for c in kept if lch(c)[1] > tint]
     bands: dict[int, list] = {}
     for n, rgb in counts:
         L, C, h = lch(rgb)
@@ -246,8 +251,9 @@ def options(colors: dict[str, str], missing: dict[str, str], im=None) -> list[Op
     c = {k: hex_to_rgb(v) for k, v in colors.items()}
     ground, text = c["base00"], c["base05"]
     given = {s: c[s] for s in ACCENTS if s not in missing}
-    if not missing or not any(lch(v)[1] > 0.03 for v in given.values()):
+    if not missing or not any(lch(v)[1] > GREY for v in given.values()):
         return []
+    tint = VIVID if any(lch(v)[1] > VIVID for v in given.values()) else GREY
     up = lch(ground)[0] < 0.5
 
     def make(L: float, rel: float, h: float):
@@ -268,15 +274,15 @@ def options(colors: dict[str, str], missing: dict[str, str], im=None) -> list[Op
     if im is not None:
         counts, total = _counts(im)
     heard = glow(counts, given) if counts else dict(given)
-    light = lights(counts, total, ground, list(heard.values())) if counts else []
+    light = lights(counts, total, ground, list(heard.values()), tint=tint) if counts else []
 
     parts = [lch(v) for v in heard.values()]
-    vivid = [p for p in parts if p[1] > 0.03] or parts
+    vivid = [p for p in parts if p[1] > tint] or parts
     vL = sum(L - _natural(h) for L, _, h in vivid) / len(vivid)
     v_rel = max(0.05, min(1.0, sum(C / max(_max_chroma(L, h), 1e-6) for L, C, h in vivid) / len(vivid)))
     # Oklab chroma is comparable ACROSS hues; "97% of what deep blue can reach" is not.
     vC = sorted(C for _, C, _ in vivid)[len(vivid) // 2]
-    given_h = [lch(v)[2] for v in given.values() if lch(v)[1] > 0.03]
+    given_h = [lch(v)[2] for v in given.values() if lch(v)[1] > tint]
     brown = make(max(0.38, vL - 0.2), min(0.55, v_rel * 0.6), 55)
 
     def invent(key, title, blurb, colour, h_of, restyle=None) -> Option:
@@ -312,7 +318,7 @@ def options(colors: dict[str, str], missing: dict[str, str], im=None) -> list[Op
         # Every real light: the kept colours as heard, plus light in hues they don't cover. An
         # invented hue blends the nearest light on each side (green sits between Open Door's
         # yellow door and its cyan headphones). Brent, 2026-12-17: not a switch, not a card.
-        lit = [lch(v) for v in heard.values() if lch(v)[1] > 0.03] + [lch(v) for v in light]
+        lit = [lch(v) for v in heard.values() if lch(v)[1] > tint] + [lch(v) for v in light]
 
         def src(h: float) -> tuple[float, float]:
             def signed(p):
