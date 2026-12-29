@@ -27,6 +27,7 @@
 // The palette comes from palette.js (the @require above), which every
 // `btweakz apply` rewrites on this computer, so a theme change shows on the
 // next page load. Btweakz writes this script per user, filling in that path.
+// (In Firefox, and from the gallery, the palette is in the script instead.)
 
 (function () {
   'use strict';
@@ -246,4 +247,6 @@
 
   document.addEventListener('DOMContentLoaded', paint);
   window.addEventListener('load', paint);
+  // Firefox can start a script after the page has loaded; neither of those comes then.
+  if (document.readyState !== 'loading') paint();
 })();

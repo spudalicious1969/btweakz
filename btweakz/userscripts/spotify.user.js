@@ -363,4 +363,6 @@
     if (document.documentElement) { obs.disconnect(); start(); }
   }).observe(document, { childList: true });
   document.addEventListener('DOMContentLoaded', () => { scan(); extras(); });
+  // Firefox can start a script after the page has loaded; that doesn't come then.
+  if (document.readyState !== 'loading') { scan(); extras(); }
 })();

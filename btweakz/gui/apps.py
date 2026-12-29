@@ -1,6 +1,7 @@
 """The Apps page: what Btweakz can theme, which of them this computer has, and getting the rest.
 
-The last group, Web apps, is the site scripts (webapps.py): Tampermonkey, then one row per script,
+The last group, Web apps, is the site scripts (webapps.py): the browser (a choice when there's both a
+Chrome and a Firefox), the extension that runs them, then one row per script,
 with an address box for a web app people run themselves and Add to browser.
 
 One row per app. Install uses the system's own software through `bin/btweakz apps install` (GNOME's
@@ -84,17 +85,13 @@ class Apps(Adw.Dialog):
                 share.connect("clicked", lambda _b, r=r: self.ask_share(r))
                 row.add_suffix(share)
 
-        # Web apps: site scripts, run in the browser by Tampermonkey. Built when the survey's in,
+        # Web apps: site scripts, run in the browser by an extension. Built when the survey's in,
         # since the list includes the person's own scripts.
         self.web = Adw.PreferencesGroup(
-            title="Web apps",
-            description="Websites in your theme, in Chrome or Chromium, through the Tampermonkey "
-                        "extension. Once, in <tt>chrome://extensions</tt> → Tampermonkey → "
-                        "<b>Details</b>, switch on <b>Allow User Scripts</b> and <b>Allow access to "
-                        "file URLs</b>. For an app you run yourself, type its address; then "
-                        "<b>Add to browser</b> and press Install there.")
+            title="Web apps")
         self.page.add(self.web)
         self.web_rows: list[Gtk.Widget] = []
+        self.browser: str | None = None     # "chrome" or "firefox", once known; the person's pick stays
 
         self.toasts = Adw.ToastOverlay(child=self.page)
         view = Adw.ToolbarView(content=self.toasts)
@@ -111,7 +108,8 @@ class Apps(Adw.Dialog):
 
         def work() -> None:
             rows = apps.survey()
-            web = (webapps.tampermonkey(), webapps.survey())
+            web = (webapps.tampermonkey(), webapps.firefox_extension(), webapps.default_is_firefox(),
+                   webapps.survey())
             GLib.idle_add(self.surveyed, rows, web)
 
         threading.Thread(target=work, daemon=True).start()
@@ -258,20 +256,50 @@ class Apps(Adw.Dialog):
 
     # ---- web apps
 
-    def show_web(self, tm: bool | None, scripts: list[dict]) -> None:
+    CHROME_HOW = ("Websites in your theme, through the Tampermonkey extension. Once, in "
+                  "<tt>chrome://extensions</tt> → Tampermonkey → <b>Details</b>, switch on <b>Allow User "
+                  "Scripts</b> and <b>Allow access to file URLs</b>. For an app you run yourself, type "
+                  "its address; then <b>Add to browser</b> and press Install there.")
+    FIREFOX_HOW = ("Websites in your theme, through the Violentmonkey extension. For an app you run "
+                   "yourself, type its address; then <b>Add to browser</b> and press Install there. "
+                   "Firefox's scripts carry their colours, so after you change theme, press "
+                   "<b>Update</b> here for each one you use.")
+
+    def pick_browser(self, row: Adw.ComboRow, web: tuple) -> bool:
+        self.browser = "firefox" if row.get_selected() == 1 else "chrome"
+        self.show_web(*web)
+        return False
+
+    def show_web(self, tm: bool | None, ff: str | None, ff_default: bool, scripts: list[dict]) -> None:
+        both = tm is not None and ff is not None
+        if not both:
+            self.browser = "firefox" if ff is not None else "chrome"
+        elif self.browser is None:
+            self.browser = "firefox" if ff_default else "chrome"
+        firefox = self.browser == "firefox"
+        self.web.set_description(self.FIREFOX_HOW if firefox else self.CHROME_HOW)
         for w in self.web_rows:
             self.web.remove(w)
         self.web_rows = []
 
-        row = Adw.ActionRow(title="Tampermonkey", subtitle="The browser extension that runs these.",
-                            subtitle_lines=2)
-        if tm:
+        if both:
+            pick = Adw.ComboRow(title="Browser", subtitle="Where to add these",
+                                model=Gtk.StringList.new(["Chrome or Chromium", "Firefox"]),
+                                selected=1 if firefox else 0)
+            # Rebuilding the rows from inside this row's own signal would pull it out from under itself.
+            pick.connect("notify::selected", lambda r, _p: GLib.idle_add(
+                self.pick_browser, r, (tm, ff, ff_default, scripts)))
+            self.add_web(pick)
+
+        row = Adw.ActionRow(title=(ff or "Violentmonkey") if firefox else "Tampermonkey",
+                            subtitle="The browser extension that runs these.", subtitle_lines=2)
+        if ff if firefox else tm:
             box = Gtk.Box(spacing=6, valign=Gtk.Align.CENTER, css_classes=["dim-label"])
             box.append(Gtk.Image(icon_name="object-select-symbolic"))
             box.append(Gtk.Label(label="Installed"))
             row.add_suffix(box)
         else:
-            row.add_suffix(self.link_button(webapps.TAMPERMONKEY_LINK))
+            row.add_suffix(self.link_button(webapps.VIOLENTMONKEY_LINK if firefox else webapps.TAMPERMONKEY_LINK))
         self.add_web(row)
 
         for r in scripts:
@@ -291,8 +319,11 @@ class Apps(Adw.Dialog):
                                    tooltip_text=f"Share your {rec.name} recipe on the gallery")
                 share.connect("clicked", lambda _b, rec=rec: self.ask_share(rec))
                 row.add_suffix(share)
-            b = Gtk.Button(label="Add to browser", valign=Gtk.Align.CENTER,
-                           tooltip_text="Opens the script in your browser, where Tampermonkey offers "
+            behind = firefox and r["firefox"] == "behind"
+            b = Gtk.Button(label="Update" if behind else "Add to browser", valign=Gtk.Align.CENTER,
+                           tooltip_text="Firefox has this with older colours or another address. Opens it "
+                                        "with what you have now: press Install there." if behind else
+                                        "Opens the script in your browser, where the extension offers "
                                         "Install. Again after changing the address.")
             b.connect("clicked", lambda _b, r=r, e=entry: self.add_to_browser(r, e))
             if entry is not None:
@@ -314,7 +345,8 @@ class Apps(Adw.Dialog):
         return b
 
     def add_to_browser(self, r: dict, entry: Gtk.Entry | None) -> None:
-        args = ["webapps", "open", r["id"]]
+        browser = self.browser or "chrome"
+        args = ["webapps", "open", r["id"], "--browser", browser]
         if entry is not None:
             typed = [a for a in entry.get_text().replace(",", " ").split() if a]
             if not typed:
@@ -326,8 +358,9 @@ class Apps(Adw.Dialog):
         def done(ok: bool, out: str) -> None:
             lines = [l for l in out.strip().splitlines() if l.strip()]
             if ok:
-                title = (f"Opened {r['name']} in your browser: press Install there. Plain text "
-                         "instead? Tampermonkey needs Allow access to file URLs.")
+                title = (f"Opened {r['name']} in your browser: press Install there. Plain text instead? "
+                         + ("Get Violentmonkey first." if browser == "firefox"
+                            else "Tampermonkey needs Allow access to file URLs."))
                 self.toasts.add_toast(Adw.Toast(title=GLib.markup_escape_text(title), timeout=10,
                                                 priority=Adw.ToastPriority.HIGH))
                 self.load()

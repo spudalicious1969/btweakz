@@ -15,13 +15,19 @@ The `websites` adapter writes a web app's script only once it has an address, wi
 line per address. The script's own text never changes per theme (the colours come from
 palette.js), so a script is installed in the browser once per address change, not per apply.
 
+Firefox can't read palette.js, so its copy of a script carries the colours: `open_in_firefox()` makes
+one for the current theme, and FIREFOX_NOTE remembers which colours each was given, so the window can
+say when one is behind.
+
 Nothing here knows any particular app: a friend's template with the blank is a web app too.
 """
 from __future__ import annotations
 
+import json
 import re
 import shutil
 import subprocess
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -37,6 +43,16 @@ MATCH_PLACEHOLDER = "__BTWEAKZ_MATCH__"
 TAMPERMONKEY_IDS = ("dhdgffkkebhmkfjojejmpbldmpobfkfo", "gcalenpjmijncebpfijmoaglllgpjagf")
 TAMPERMONKEY_LINK = ("https://chromewebstore.google.com/detail/tampermonkey/"
                      "dhdgffkkebhmkfjojejmpbldmpobfkfo")
+VIOLENTMONKEY_LINK = "https://addons.mozilla.org/firefox/addon/violentmonkey/"
+# Either runs Btweakz's scripts in Firefox. Violentmonkey is the one Btweakz points to: open source.
+FIREFOX_EXTENSIONS = {"{aecec67f-0d10-4fa7-b7c7-609a2db280cf}": "Violentmonkey",
+                      "firefox@tampermonkey.net": "Tampermonkey"}
+FIREFOX_NOTE = CONFIG_DIR / "firefox-scripts.json"
+FIREFOX_APPS = ("firefox_firefox.desktop", "firefox.desktop", "org.mozilla.firefox.desktop",
+                "firefox-esr.desktop", "mozilla-firefox.desktop")
+CHROME_APPS = ("google-chrome.desktop", "com.google.Chrome.desktop", "chromium_chromium.desktop",
+               "chromium.desktop", "chromium-browser.desktop", "org.chromium.Chromium.desktop",
+               "brave-browser.desktop", "microsoft-edge.desktop", "vivaldi-stable.desktop")
 BROWSER_DIRS = ("google-chrome", "google-chrome-beta", "chromium", "BraveSoftware/Brave-Browser",
                 "microsoft-edge", "vivaldi")
 
@@ -111,9 +127,13 @@ def find(script_id: str) -> Script | None:
 def survey() -> list[dict]:
     """Every site script with its addresses, for the window and `btweakz webapps`."""
     where = addresses()
+    given, now = firefox_given(), current_stamp()
     return [{"id": s.id, "name": s.name, "what": s.what, "addressed": s.addressed, "site": s.site,
              "own": s.own, "recipe": s.recipe, "addresses": where.get(s.id, []),
-             "script": str(s.out) if s.out.exists() else None} for s in scripts()]
+             "script": str(s.out) if s.out.exists() else None,
+             # What Firefox was last handed: "current", "behind" (the theme or address changed) or None.
+             "firefox": None if s.id not in given else
+                        "current" if given[s.id] == firefox_stamp(now, where.get(s.id, [])) else "behind"} for s in scripts()]
 
 
 # ---- addresses
@@ -222,22 +242,128 @@ def tampermonkey() -> bool | None:
     return False
 
 
-def open_in_browser(path: Path) -> str:
-    """Open a written script in the default web browser, where Tampermonkey offers Install.
-    Returns the browser's name. Not xdg-open: that hands a .js file to a text editor."""
-    uri = path.as_uri()
+def firefox_extension() -> str | None:
+    """The extension that runs userscripts in a Firefox here, by name; "" when there's none, None
+    when Firefox hasn't been used here."""
+    from .adapters import firefox
+    profiles = firefox.profiles()
+    if not profiles:
+        return None
+    for p in profiles:
+        try:
+            addons = json.loads((p / "extensions.json").read_text()).get("addons", [])
+        except (OSError, ValueError):
+            continue
+        for a in addons:
+            if a.get("id") in FIREFOX_EXTENSIONS and a.get("active"):
+                return FIREFOX_EXTENSIONS[a["id"]]
+    return ""
+
+
+def _gio():
     try:
         import gi
         gi.require_version("Gio", "2.0")
         from gi.repository import Gio
-        app = Gio.AppInfo.get_default_for_uri_scheme("https")
-        if app is not None and app.launch_uris([uri], None):
-            return app.get_display_name()
-    except Exception:  # no PyGObject, or the launch failed: try a browser by name
-        pass
-    for cmd in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser"):
+        return Gio
+    except (ImportError, ValueError):
+        return None
+
+
+def _desktop_app(app_id: str):
+    try:
+        from gi.repository import GioUnix      # where newer PyGObject keeps it
+        return GioUnix.DesktopAppInfo.new(app_id)
+    except (ImportError, AttributeError):
+        from gi.repository import Gio
+        return Gio.DesktopAppInfo.new(app_id)
+
+
+def default_is_firefox() -> bool:
+    """Does this desktop open web pages in Firefox? Without a default to read: is it the only one?"""
+    Gio = _gio()
+    app = Gio.AppInfo.get_default_for_uri_scheme("https") if Gio else None
+    if app is not None:
+        return "firefox" in (app.get_id() or "").lower()
+    return firefox_extension() is not None and tampermonkey() is None
+
+
+def _launch(uri: str, ids: tuple[str, ...], commands: tuple[str, ...]) -> str:
+    """Open an address in the first of these browsers that's here; the default one goes first when
+    it's among them. Returns its name."""
+    Gio = _gio()
+    if Gio:
+        default = Gio.AppInfo.get_default_for_uri_scheme("https")
+        i = default.get_id() or "" if default is not None else ""
+        # A default browser we don't know by name is some kind of Chrome: only Firefox is different.
+        first = [i] if i in ids or (i and ids is CHROME_APPS and "firefox" not in i.lower()) else []
+        for i in first + list(ids):
+            try:
+                app = _desktop_app(i)
+                if app is not None and app.launch_uris([uri], None):
+                    return app.get_display_name()
+            except Exception:  # not here (new() raises TypeError), or it wouldn't start: the next one
+                continue
+    for cmd in commands:
         if shutil.which(cmd):
             subprocess.Popen([cmd, uri], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                              start_new_session=True)
             return cmd
-    raise OSError(f"no web browser found; open {uri} in yours")
+    raise OSError(f"couldn't start the browser; open {uri} in yours")
+
+
+def open_in_browser(path: Path) -> str:
+    """Open a written script in Chrome (or its kin), where Tampermonkey offers Install. Returns the
+    browser's name. Not xdg-open: that hands a .js file to a text editor."""
+    return _launch(path.as_uri(), CHROME_APPS,
+                   ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser"))
+
+
+# ---- Firefox: the script carries its colours
+
+def current_stamp() -> str:
+    """What the colours are now: changes whenever an apply writes a different palette."""
+    import hashlib
+    try:
+        return hashlib.sha256((OUT_DIR / "palette.js").read_bytes()).hexdigest()[:16]
+    except OSError:
+        return ""
+
+
+def firefox_stamp(colours: str, where: list[str]) -> str:
+    return " ".join([colours, *where])
+
+
+def firefox_given() -> dict[str, str]:
+    try:
+        data = json.loads(FIREFOX_NOTE.read_text())
+    except (OSError, ValueError):
+        return {}
+    return {k: v for k, v in data.items() if isinstance(v, str)} if isinstance(data, dict) else {}
+
+
+def open_in_firefox(script: Script, palette) -> str:
+    """Make this script's copy for the current theme and offer it to Firefox. Returns its name."""
+    from .adapters import websites
+    where = addresses().get(script.id, [])
+    text = websites.baked(script, palette, where)
+    if text is None:
+        raise OSError(f"{script.name} needs its address first")
+    server = subprocess.Popen([sys.executable, "-I", str(Path(__file__).with_name("handoff.py")), script.out.name],
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                              start_new_session=True)
+    server.stdin.write(text.encode())
+    server.stdin.close()
+    uri = server.stdout.readline().decode().strip()
+    server.stdout.close()
+    if not uri:
+        raise OSError("couldn't hand the script to Firefox")
+    try:
+        name = _launch(uri, FIREFOX_APPS, ("firefox", "firefox-esr"))
+    except OSError:
+        server.terminate()
+        raise
+    given = firefox_given()
+    given[script.id] = firefox_stamp(current_stamp(), where)
+    FIREFOX_NOTE.write_text(json.dumps(given, indent=1) + "\n")
+    return name

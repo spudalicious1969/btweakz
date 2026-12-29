@@ -295,7 +295,9 @@ to the other computer, then in VS Code: **Extensions** → **⋯** → **Install
 Btweakz writes userscripts that paint websites in your theme: Reddit, the Spotify and Tidal web players, and web apps people run at
 their own address: **Element** (Matrix chat; `app.element.io` works too), **Nexterm** (the web
 terminal), **Cypht** (webmail) and **Mattermost** (chat: this computer gets its own theme while your
-account's theme stays as it is everywhere else). In Chrome or Chromium:
+account's theme stays as it is everywhere else).
+
+**In Chrome or Chromium:**
 
 1. Install the **Tampermonkey** extension from the Chrome Web Store.
 2. In `chrome://extensions`, open Tampermonkey's **Details** and switch on **Allow User Scripts**
@@ -305,8 +307,15 @@ account's theme stays as it is everywhere else). In Chrome or Chromium:
    opens.
 
 From then on those sites wear whatever theme you apply; reload the page to see a change. Change
-an address and add it again. A web recipe you've added shows up in the same list. From a terminal: `btweakz webapps`, `btweakz webapps set cypht
-mail.example.com`, `btweakz webapps open cypht`.
+an address and add it again.
+
+**In Firefox:** install the [Violentmonkey](https://addons.mozilla.org/firefox/addon/violentmonkey/)
+extension, then do step 3 (if you have Chrome as well, pick **Firefox** under **Browser** first).
+Firefox doesn't let an extension read files, so there each script carries your theme's colours inside
+it. After you change theme, press **Update** beside each one you use, and Install again.
+
+A web recipe you've added shows up in the same list. From a terminal: `btweakz webapps`, `btweakz webapps set cypht
+mail.example.com`, `btweakz webapps open cypht` (`--browser firefox` to choose).
 
 ## Something not working?
 

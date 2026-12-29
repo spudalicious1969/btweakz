@@ -528,15 +528,22 @@ def cmd_webapps(args):
     if args.action == "list":
         rows = webapps.survey()
         if args.json:
-            print(json.dumps({"tampermonkey": webapps.tampermonkey(), "scripts": rows}, indent=1))
+            print(json.dumps({"tampermonkey": webapps.tampermonkey(), "firefox": webapps.firefox_extension(),
+                              "scripts": rows}, indent=1))
             return
         tm = webapps.tampermonkey()
-        print("Tampermonkey: " + ("installed" if tm else f"not found; get it at {webapps.TAMPERMONKEY_LINK}"))
+        ff = webapps.firefox_extension()
+        if tm is not None or ff is None:
+            print("Chrome: " + ("Tampermonkey installed" if tm else f"no Tampermonkey; get it at {webapps.TAMPERMONKEY_LINK}"))
+        if ff is not None:
+            print("Firefox: " + (f"{ff} installed" if ff else f"no Violentmonkey; get it at {webapps.VIOLENTMONKEY_LINK}"))
         for r in rows:
             where = (", ".join(r["addresses"]) or "needs your address") if r["addressed"] else r["site"] or ""
             print(f"  {r['id']:<12} {r['name']:<16} {where}")
             if r["script"]:
                 print(f"  {'':<12} {'':<16} file://{r['script']}")
+            if r["firefox"] == "behind":
+                print(f"  {'':<12} {'':<16} Firefox has older colours: btweakz webapps open {r['id']} --browser firefox")
         return
 
     script = webapps.find(args.script or "")
@@ -559,11 +566,16 @@ def cmd_webapps(args):
             sys.exit(f"{script.name} isn't written yet: "
                      + (f"give it an address first (`btweakz webapps set {script.id} <address>`)"
                         if script.addressed else "apply a theme first"))
+        firefox = args.browser == "firefox" or (args.browser is None and webapps.default_is_firefox())
         try:
-            browser = webapps.open_in_browser(script.out)
+            if firefox:
+                browser = webapps.open_in_firefox(script, _load_palette(ACTIVE_FILE.read_text().strip()))
+            else:
+                browser = webapps.open_in_browser(script.out)
         except OSError as e:
             sys.exit(str(e))
-        print(f"Opened {script.name} in {browser}: press Install there.")
+        print(f"Opened {script.name} in {browser}: press Install there."
+              + (" Its colours are this theme's: after changing theme, add it again." if firefox else ""))
 
 
 def cmd_apps(args):
@@ -1257,6 +1269,8 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("script", nargs="?", help="the script's id, as `btweakz webapps` lists it")
     sp.add_argument("address", nargs="*", help="for set: where yours lives, e.g. mail.example.com")
     sp.add_argument("--json", action="store_true")
+    sp.add_argument("--browser", choices=["chrome", "firefox"],
+                    help="open: which browser to add it to (default: the one web pages open in)")
     sp.set_defaults(func=cmd_webapps)
 
     sp = sub.add_parser("firefox-tab", help="make Dash (or the homepage you chose) Firefox's new tab and home "
