@@ -188,7 +188,7 @@ but each of these adds to the effect if you use it:
 | **Tidal**, the GNOME way | **[High Tide](https://flathub.org/apps/io.github.nokse22.high-tide)** from Flathub: nothing to set up. After a theme change, close it and open it again |
 | **Google Messages** | **[Android Messages](https://flathub.org/apps/io.github.OrangeDrangon.android-messages-desktop)** from Flathub, an unofficial window for texting from an Android phone. In the app, switch on **Settings → Custom Stylesheet → Enable Custom Stylesheet** once. An open window changes by itself; its title bar and menus follow when you quit it and open it again |
 | **Spotify** (the desktop app) | only if you already use **[Spicetify](https://spicetify.app)**. Press **Turn on** beside Spotify in **☰ → Apps…** once (or run `btweakz apps on spotify`), then restart Spotify. If Spotify's files are locked, as they are after a normal install, it offers to make your account their owner, with your password. After that an open Spotify changes by itself. When Spotify updates, its plain look comes back: apply a theme and restart it. Spicetify changes Spotify's own files, which Spotify doesn't support, so Btweakz never installs it |
-| **Reddit**, **Spotify** and **Tidal** (the web players) | through userscripts (see below; also on the gallery, per theme) |
+| **Reddit**, **Google Meet**, and **Spotify** and **Tidal** (the web players) | through userscripts (see below; also on the gallery, per theme) |
 | **Web apps** | **Element**, **Nexterm**, **Cypht** and **Mattermost**, at your own address (Element on app.element.io too), through userscripts (see below) |
 | **Anything else** | a **recipe** (above) teaches Btweakz a new app or website |
 | **Your own websites** | if you run sites of your own, they can follow your theme too: **Sites built for Btweakz** under Web apps ([docs/websites.md](docs/websites.md)) |
@@ -293,7 +293,7 @@ to the other computer, then in VS Code: **Extensions** → **⋯** → **Install
 
 ### Reddit and web apps
 
-Btweakz writes userscripts that paint websites in your theme: Reddit, the Spotify and Tidal web players, and web apps people run at
+Btweakz writes userscripts that paint websites in your theme: Reddit, Google Meet, the Spotify and Tidal web players, and web apps people run at
 their own address: **Element** (Matrix chat; `app.element.io` works too), **Nexterm** (the web
 terminal), **Cypht** (webmail) and **Mattermost** (chat: this computer gets its own theme while your
 account's theme stays as it is everywhere else).
