@@ -1,4 +1,4 @@
-from . import (active, aerc, background, btop, chrome, dash_to_panel, discord, fastfetch, firefox, gdm, ghostty, gnome_accent, high_tide,
+from . import (active, aerc, android_messages, background, btop, chrome, dash_to_panel, discord, fastfetch, firefox, gdm, ghostty, gnome_accent, high_tide,
                marktext, openbar, papirus, shell_theme, spotify, tidal, tmux, weechat,
                startpage, vscode, websites, windows_terminal, yazi)
 
@@ -37,6 +37,8 @@ REGISTRY = {
     "tidal": tidal,
     # A gtk.css only High Tide reads (read at its start). Skips without the Flatpak.
     "high-tide": high_tide,
+    # The stylesheet Android Messages (Google Messages in a window) reads. Skips where it has never run.
+    "android-messages": android_messages,
     # A Spicetify theme, for a Spotify somebody already patches with it. Never installs Spicetify.
     "spotify": spotify,
     # Installs the btweakz .vsix and selects it.

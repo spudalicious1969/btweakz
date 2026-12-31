@@ -107,6 +107,11 @@ APPS = [
         commands=("/var/lib/flatpak/exports/bin/io.github.nokse22.high-tide",
                   str(Path.home() / ".local/share/flatpak/exports/bin/io.github.nokse22.high-tide")),
         link="https://flathub.org/apps/io.github.nokse22.high-tide"),
+    App("android-messages", "Android Messages", "Google Messages in a window of its own, for texting from an Android phone. "
+        "In the app, switch on Settings, Custom Stylesheet, Enable Custom Stylesheet, once.", "Other apps", "android-messages",
+        commands=("/var/lib/flatpak/exports/bin/io.github.OrangeDrangon.android-messages-desktop",
+                  str(Path.home() / ".local/share/flatpak/exports/bin/io.github.OrangeDrangon.android-messages-desktop")),
+        link="https://flathub.org/apps/io.github.OrangeDrangon.android-messages-desktop"),
     App("spotify", "Spotify", "The desktop app, through a separate tool called Spicetify. Spicetify changes "
         "Spotify's own files, which Spotify doesn't support, so getting it is up to you. Then Turn on, here.",
         "Other apps", "spotify", link="https://spicetify.app/docs/getting-started"),
