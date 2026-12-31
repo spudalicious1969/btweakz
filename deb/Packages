@@ -1,0 +1,25 @@
+Package: btweakz
+Architecture: all
+Version: 0.1.56
+Priority: optional
+Section: x11
+Maintainer: spudalicious <spudalicious1969@users.noreply.github.com>
+Installed-Size: 47716
+Depends: python3 (>= 3.11), python3-gi, python3-gi-cairo, gir1.2-gtk-4.0, gir1.2-adw-1, python3-yaml, python3-pil, python3-textual, playerctl
+Recommends: pkexec, libgio-2.0-dev-bin, imagemagick
+Suggests: papirus-icon-theme
+Filename: ./btweakz_0.1.56_all.deb
+Size: 44110152
+MD5sum: d6e01ff8975087a783098e313a9ab4a8
+SHA1: 2dbedb5232d19e89b1b52639e3733757026e988c
+SHA256: 92272d3a2f4bc0df5e2b3817bff5000b344c3dabc1b31ec8c14cd94d99449dda
+SHA512: 51263bf599b9281226697cc0914e82b37097e0a68eda5021a19510dd670ed9565d54c87404798278cdcfbb37de59b7cf0477a49edbe02e59af247f13c88ec11c
+Homepage: https://github.com/spudalicious1969/btweakz
+Description: one colour theme for your whole desktop
+ Pick a theme and Btweakz paints it everywhere at once: GNOME's accent, the
+ top bar's menus, the login screen, folder icons, the wallpaper, and terminal
+ apps such as Ghostty, tmux, btop and yazi.
+ .
+ Hundreds of themes come with it. Drop in a picture to find the themes that
+ match it, or point at its colours to build your own.
+

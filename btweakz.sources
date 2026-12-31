@@ -1,0 +1,6 @@
+# Btweakz updates, through Ubuntu's own Software Updates.
+# Added by the btweakz package. Delete this file to stop them; it stays deleted.
+Types: deb
+URIs: https://spudalicious1969.github.io/btweakz/deb/
+Suites: ./
+Signed-By: /etc/apt/keyrings/btweakz.gpg
